@@ -136,3 +136,35 @@ class Payouts(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class Published(unittest.TestCase):
+    """What ships with the page: the project card, the hero and flip-game
+    pictures, the write-up and the README entry."""
+
+    def test_projects_page_links_skill_jam(self):
+        html = (ROOT / "pages" / "projects.html").read_text(encoding="utf-8")
+        card = re.search(r'<article class="project-card">\s*<a class="card-cover" href="skill-jam.html".*?</article>', html, re.S)
+        self.assertIsNotNone(card)
+        img = re.search(r'<img src="\.\./([^"]+)"', card.group(0)).group(1)
+        self.assertTrue((ROOT / img).exists(), img)
+
+    def test_flip_game_has_skill_jam_image(self):
+        js = (ROOT / "scripts" / "flip-game.js").read_text(encoding="utf-8")
+        m = re.search(r"key: 'skill-jam', src: IMG_BASE \+ '([^']+)'", js)
+        self.assertIsNotNone(m)
+        self.assertTrue((ROOT / m.group(1)).exists())
+
+    def test_hero_image_exists(self):
+        html = PAGE.read_text(encoding="utf-8")
+        m = re.search(r'<figure class="project-hero__media"><img src="\.\./([^"]+)"', html)
+        self.assertIsNotNone(m)
+        self.assertTrue((ROOT / m.group(1)).exists())
+
+    def test_write_up_sections(self):
+        html = PAGE.read_text(encoding="utf-8")
+        for heading in ("What", "How it&rsquo;s built", "My contributions", "Highlights"):
+            self.assertIn('<span data-lang="en">' + heading + "</span>", html)
+
+    def test_readme_lists_skill_jam(self):
+        self.assertIn("Skill Jam", (ROOT / "README.md").read_text(encoding="utf-8"))

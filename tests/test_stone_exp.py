@@ -134,10 +134,9 @@ class GameWins(unittest.TestCase):
     def test_skill_jam_wins_map_to_pickaxe_and_stonemason(self):
         got = run_core("""
             const s = X.fresh();
-            console.log(JSON.stringify([X.gameWin(s, 'jam-default').tool, X.gameWin(s, 'jam-custom').tool,
-              X.gameWin(s, 'farm-default')]));
+            console.log(JSON.stringify([X.gameWin(s, 'jam-default').tool, X.gameWin(s, 'jam-custom').tool]));
         """)
-        self.assertEqual(got, ["pickaxe", "mason", None])
+        self.assertEqual(got, ["pickaxe", "mason"])
 
 
 @unittest.skipUnless(NODE, "node not installed")

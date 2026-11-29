@@ -34,6 +34,7 @@
 
     <main>
       <section class="project-hero">
+        <span class="sr-only" role="img" aria-label="Skill Jam in edit mode: a ring of coloured stones above a parking lot jammed with cars named after skills, beside the editor's tools and a check that reads Solvable." data-al-en="Skill Jam in edit mode: a ring of coloured stones above a parking lot jammed with cars named after skills, beside the editor's tools and a check that reads Solvable." data-al-zh="Skill Jam 编辑模式：一圈彩色石头下方是塞满技能车的停车场，旁边是编辑器工具和显示&ldquo;有解&rdquo;的校验结果。"></span>
         <div class="project-hero__content">
           <h2 class="project-hero__title">Skill Jam</h2>
           <div class="project-hero__meta">
@@ -42,6 +43,7 @@
             <div class="project-hero__meta-item"><span data-lang="en">Type: Browser puzzle with a live level editor, Nov 2026</span><span data-lang="zh">类型：带实时关卡编辑器的网页益智游戏，2026 年 11 月</span></div>
           </div>
         </div>
+        <figure class="project-hero__media"><img src="../images/skill_jam.jpg" alt="" /></figure>
       </section>
 
       <section class="sj" aria-labelledby="sj-title">
@@ -161,6 +163,58 @@
       </section>
 
       <section class="project-body">
+
+        <section class="project-block">
+          <div class="two-col">
+            <div>
+              <h3><span data-lang="en">What</span><span data-lang="zh">做了什么</span></h3>
+              <p class="meta"><span data-lang="en">Skill Jam is a small puzzle game that runs in this page. Under a ring of coloured stones sits a parking lot jammed with cars, each named after one of my skills. A car is as long as its name: C and R are short, Python is medium, Project management is long, and longer cars carry more. Tap a car and it drives straight ahead; it only gets out if nothing is in its way and the road has room. On the road it collects stones of its colour from the inner ring, and the ring refills from outside. The puzzle is the order: unjam the lot so each car leaves while its colour is showing.</span><span data-lang="zh">Skill Jam（技能停车场）是一款直接在本页运行的小型益智游戏。一圈彩色石头下方，是一个塞满车的停车场，每辆车都以我的一项技能命名。车的长短跟名字一样：C、R 是短车，Python 是中车，项目管理是长车，车越长装得越多。点一辆车，它会朝车头方向直开出去；前方没有车挡路、道路上也有空位，才能开出停车场。上路后，车会收走内圈中与自己同色的石头，外圈的石头随后向内补位。谜题在于出车顺序：一边疏通停车场，一边让每辆车在自己的颜色露出来时出发。</span></p>
+              <p class="meta"><span data-lang="en">The page also holds the tool I build levels with. Switch to Edit to paint stones, park and turn cars, or change the board, the road and where cars come from. After every change, a checker running in the background says whether the level can still be cleared.</span><span data-lang="zh">页面里同时带着我用来做关卡的工具。切到"编辑"，就能摆放石头、停车和调整车头方向，也可以修改棋盘、道路和来车方式。每改一处，后台运行的校验器都会告诉你这一关是否还能通关。</span></p>
+            </div>
+
+            <div>
+              <h3><span data-lang="en">My contributions</span><span data-lang="zh">我的贡献</span></h3>
+              <ul>
+                <li data-lang="en">Designed and built all of it: the rules, the parking-lot mechanic, the canvas view and its animation, the editor, the checker and its Web Worker, and the tests.</li>
+                <li data-lang="zh">独立设计并实现了全部内容：游戏规则、停车场玩法、Canvas 画面与动画、关卡编辑器、校验器及其 Web Worker，以及自动化测试。</li>
+                <li data-lang="en">Designed the default level with the checker: four rings, 60 stones and 18 skill cars, almost all boxed in at the start.</li>
+                <li data-lang="zh">借助校验器设计了默认关卡：四圈共 60 颗石头、18 辆技能车，开局时几乎所有车都被堵住。</li>
+                <li data-lang="en">Tied it into this site: clearing the default level unlocks the Pickaxe in the stone EXP bar at the top of every page, and clearing a level you built (20+ stones) unlocks the Stonemason.</li>
+                <li data-lang="zh">把它接入了本站：通关默认关卡会解锁每页顶部石头经验条里的镐，通关自己做的关卡（20 颗石头以上）会解锁石匠。</li>
+              </ul>
+
+              <h3><span data-lang="en">Highlights</span><span data-lang="zh">亮点</span></h3>
+              <p class="pill-list">
+                <span class="pill">Gameplay systems</span>
+                <span class="pill">Level editor</span>
+                <span class="pill">Solver</span>
+                <span class="pill">Data-driven levels</span>
+                <span class="pill">Web Workers</span>
+                <span class="pill">Canvas 2D</span>
+                <span class="pill">JavaScript</span>
+                <span class="pill">Testing</span>
+              </p>
+            </div>
+          </div>
+        </section>
+
+        <section class="project-block">
+          <h3><span data-lang="en">How it&rsquo;s built</span><span data-lang="zh">如何实现</span></h3>
+
+          <h4><span data-lang="en">One set of rules, three users</span><span data-lang="zh">一套规则，三处使用</span></h4>
+          <p class="meta"><span data-lang="en">The rules are plain JavaScript with no drawing in them: time only enters through a tick function, and the view learns what happened through events. The same files run the game in this page, the checker in a Web Worker, and a Node test suite. Times and positions are kept as 32-bit floats, so a level plays out in exactly the same frame every time, which is what lets the checker's answer be trusted.</span><span data-lang="zh">游戏规则是纯 JavaScript，不包含任何绘制代码：时间只通过 tick 函数进入，画面通过事件得知发生了什么。同一套文件既在本页运行游戏，也在 Web Worker 中运行校验器，还在 Node 中跑测试。时间和位置统一使用 32 位浮点数，同一关每次都会在完全相同的帧上得出结果，校验器的结论因此可信。</span></p>
+
+          <h4><span data-lang="en">Car sources you can swap</span><span data-lang="zh">可替换的来车方式</span></h4>
+          <p class="meta"><span data-lang="en">Where the next car comes from is one small interface. The parking lot is one implementation; a SEND CAR button, a timer and a three-column queue are others. The board, the road and the rules don&rsquo;t know which one feeds them. Choose Ring or Lane in the level menu to play the other sources, or switch a level&rsquo;s source in the editor and replay it.</span><span data-lang="zh">"下一辆车从哪里来"只是一个很小的接口。停车场是其中一种实现，发车按钮、定时来车和三列排队是另外几种；棋盘、道路和规则都不关心车从哪种方式来。在关卡菜单里选"圆环"或"货道"可以体验其他来车方式，也可以在编辑器里给同一关换一种来车方式再玩一遍。</span></p>
+
+          <h4><span data-lang="en">A checker that plays the level</span><span data-lang="zh">会自己玩一遍的校验器</span></h4>
+          <p class="meta"><span data-lang="en">The checker searches the moments where a player must choose (which parked car, which queue column) depth first, replaying the level for each branch. It drops branches where some colour can no longer get enough car room, remembers positions already proven to be dead ends, and stops at a node budget with &ldquo;couldn&rsquo;t decide&rdquo; rather than freezing the page. In the editor it runs in a Web Worker after each change, and only the answer for the latest version of the level is shown.</span><span data-lang="zh">校验器对玩家需要做选择的时刻（开哪辆车、取哪一列）做深度优先搜索，每个分支都从头重放一遍关卡。某种颜色已不可能凑够车容量的分支会被剪掉，已证明走不通的局面会被记住，搜索达到节点上限时会给出"无法判断"，而不会卡住页面。在编辑器里，校验器在每次修改后于 Web Worker 中运行，并且只显示最新版本关卡的结果。</span></p>
+          <p class="meta"><span data-lang="en">I built the default level&rsquo;s lot backwards with it. Starting from a leaving order that clears the board, the last car to leave is placed first, and every earlier car must have a clear way out while blocking some of the cars that leave after it. The search kept layouts where random tapping loses but a player who sends the colours that are showing usually wins.</span><span data-lang="zh">默认关卡的停车场就是用它倒着搭出来的：先找一个能清空棋盘的离场顺序，从最后离场的车开始摆放，之后每辆更早离场的车都必须有一条畅通的出路，同时挡住一些比它晚走的车。最后保留下来的布局是：随便乱点会输，而优先派出颜色已经露出来的车，通常能赢。</span></p>
+
+          <h4><span data-lang="en">Levels as data</span><span data-lang="zh">关卡即数据</span></h4>
+          <p class="meta"><span data-lang="en">A level is a short JSON file: the board as strings with one letter per stone, then the road, the car source, and either the lot or the list of cars. The editor keeps your level in this browser and can export, import or copy it. Every edit produces a new level object, so undo is just a stack.</span><span data-lang="zh">一个关卡就是一个简短的 JSON 文件：棋盘用字符串表示，一个字母代表一颗石头，再加上道路、来车方式，以及停车场或车辆列表。编辑器会把关卡保存在本浏览器中，也可以导出、导入或复制。每一次修改都会生成一个新的关卡对象，所以撤销只是一个栈。</span></p>
+        </section>
+
         <p class="page-links">
           <a href="projects.html"><span data-lang="en">← Back to Projects</span><span data-lang="zh">← 返回项目</span></a>
         </p>
