@@ -329,6 +329,12 @@
     // ----- Checks (in a Web Worker; only the latest answer counts) -----
     function scheduleCheck() {
       clearTimeout(ed.timer);
+      ed.seq++;                            // any answer still on its way is now for an older level
+      if (ed.worker && ed.busy) {          // and a search still running for it is wasted work
+        ed.worker.terminate();
+        ed.worker = null;
+      }
+      ed.busy = false;
       var v = q('[data-sj-verdict]');
       v.textContent = T().checking;
       v.className = 'sj-verdict';          // no stale ✓ / ✕ while the new answer is on its way
@@ -339,11 +345,14 @@
       if (ed.worker === null && typeof Worker !== 'undefined') {
         try {
           ed.worker = new Worker('../scripts/skilljam/worker.js');
-          ed.worker.onmessage = function (m) { if (m.data.id === ed.seq) renderChecks(m.data.result); };
+          ed.worker.onmessage = function (m) {
+            ed.busy = false;
+            if (m.data.id === ed.seq) renderChecks(m.data.result);
+          };
           ed.worker.onerror = function () { ed.worker = false; runCheck(); };
         } catch (e) { ed.worker = false; }
       }
-      if (ed.worker) { ed.worker.postMessage({ id: id, doc: JSON.parse(SJ.levelToJson(doc)) }); return; }
+      if (ed.worker) { ed.busy = true; ed.worker.postMessage({ id: id, doc: JSON.parse(SJ.levelToJson(doc)) }); return; }
       setTimeout(function () { if (id === ed.seq) renderChecks(SJ.checkLevel(doc)); }, 0);
     }
 
@@ -425,6 +434,10 @@
       file.text().then(function (text) {
         var p = SJ.parseLevel(text);
         if (p.error) { say(T().importFailed(p.error)); return; }
+        try {                                   // a dry run: the rules must be able to start it
+          var cfg = SJ.makeConfig(p.doc);
+          SJ.createSource(cfg, new SJ.GameModel(cfg));
+        } catch (err) { say(T().importFailed(err && err.message ? err.message : String(err))); return; }
         commit(p.doc);
         say(T().imported);
       });

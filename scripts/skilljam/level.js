@@ -207,6 +207,7 @@
       });
     }
     doc.lot = readLot(o.lot);
+    if (doc.source === 'parking' && !doc.lot) doc.lot = { width: 6, height: 6, cars: [] };
     return doc;
   }
 
@@ -224,7 +225,7 @@
     }
   };
 
-  // Numbers the way C's %g prints them (6 significant digits, no trailing zeros).
+  // Numbers with up to 6 significant digits and no trailing zeros.
   function num(n) { return String(Number(n.toPrecision(6))); }
   var q = JSON.stringify;
 

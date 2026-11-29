@@ -183,7 +183,9 @@
       this.height = lot.height;
       this.cars = lot.cars.map(function (c) { return Object.assign({}, c); });
       this.pending = null;
-      this.version = 0;
+      this.version = 0;            // bumps whenever a car leaves
+      this.freeAt = -1;            // the version `free` was worked out for
+      this.free = [];
     }
     car(id) {
       for (var i = 0; i < this.cars.length; i++) if (this.cars[i].id === id) return this.cars[i];
@@ -201,9 +203,13 @@
       return sink.canAccept() ? 'free' : 'full';
     }
     freeCars() {
-      var self = this;
-      return this.cars.filter(function (c) { return SJ.carBlocker(self, self.cars, c) === null; })
-        .map(function (c) { return c.id; });
+      if (this.freeAt !== this.version) {
+        var self = this;
+        this.free = this.cars.filter(function (c) { return SJ.carBlocker(self, self.cars, c) === null; })
+          .map(function (c) { return c.id; });
+        this.freeAt = this.version;
+      }
+      return this.free.slice();
     }
     gridlocked() { return this.cars.length > 0 && this.freeCars().length === 0; }
     request(id) { this.pending = id; }

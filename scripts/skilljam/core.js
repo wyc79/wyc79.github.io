@@ -12,9 +12,8 @@
   SJ.CAPACITY = [3, 6, 9];        // small / medium / large
   SJ.NO_COLOR = -1;
 
-  // Time, timers and positions are 32-bit floats, so levels clear in exactly
-  // the same frame everywhere (a 1.2 s timer in float math fires a frame later
-  // than in doubles, which adds up over a whole level).
+  // Time, timers and positions are 32-bit floats. The precision is part of
+  // the rules: the clear times and car lists the tests pin depend on it.
   var f32 = Math.fround;
   SJ.f32 = f32;
 

@@ -130,6 +130,36 @@ class Labels(unittest.TestCase):
 
 
 @needs_node
+class Smoke(unittest.TestCase):
+    def test_parking_level_without_lot_gets_an_empty_one(self):
+        got = run_sj(PRELUDE + """
+            console.log(JSON.stringify(SJ.parseLevel({ layout: 'ring', board: ['GG'], source: 'parking' }).doc.lot));
+        """)
+        self.assertEqual(got, {"width": 6, "height": 6, "cars": []})
+
+    def test_every_source_runs_from_a_minimal_level(self):
+        # parse -> config -> source -> model ticks, for every car source, from the smallest file.
+        got = run_sj(PRELUDE + """
+            const out = {};
+            ['button', 'timed', 'queue', 'parking'].forEach(source => {
+              try {
+                const doc = SJ.parseLevel({ layout: 'ring', board: ['GGGG'], source, scripts: { oneway: 'GS GS' } }).doc;
+                const cfg = SJ.makeConfig(doc), m = new SJ.GameModel(cfg), src = SJ.createSource(cfg, m);
+                for (let i = 0; i < 600 && m.result === 'playing'; i++) {
+                  if (src.request) src.request(source === 'queue' ? 0 : source === 'parking' ? 0 : undefined);
+                  src.tick(DT, m); m.tick(DT);
+                }
+                out[source] = m.result;
+              } catch (e) { out[source] = 'THREW: ' + e.message; }
+            });
+            console.log(JSON.stringify(out));
+        """)
+        for source, result in got.items():
+            with self.subTest(source=source):
+                self.assertNotIn("THREW", result)
+
+
+@needs_node
 class Rejects(unittest.TestCase):
     CASES = [
         ("bad_layout", '{"layout": "hex", "board": ["GG"]}', '"layout"'),

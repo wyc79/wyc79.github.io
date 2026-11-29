@@ -207,10 +207,11 @@
   var memory = null;
   var storageOk = true;
   function load() {
-    if (storageOk) {
-      try { return normalize(JSON.parse(localStorage.getItem(KEY))); } catch (e) { storageOk = false; }
-    }
-    return normalize(memory);
+    if (!storageOk) return normalize(memory);
+    var raw;
+    try { raw = localStorage.getItem(KEY); } catch (e) { storageOk = false; return normalize(memory); }
+    // A corrupt value reads as a fresh start; the next save overwrites it.
+    try { return normalize(JSON.parse(raw)); } catch (e) { return normalize(memory); }
   }
   function save(s) {
     memory = s;

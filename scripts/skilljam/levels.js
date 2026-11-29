@@ -79,7 +79,7 @@
   function keyOf(level) { return SJ.levelKey(SJ.parseLevel(level).doc); }
 
   // Which stone EXP reward a win on `doc` earns: the default level always pays
-  // 'jam-default'; the original boards pay nothing; any other level pays
+  // 'jam-default'; the built-in Ring and Lane pay nothing; any other level pays
   // 'jam-custom' once, if it starts with at least 20 stones. `paid` lists the
   // keys of custom levels that already paid. Names don't count: a renamed
   // copy is the same level.

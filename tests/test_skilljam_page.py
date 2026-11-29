@@ -117,7 +117,7 @@ class Payouts(unittest.TestCase):
         """)
         self.assertEqual(got, ["jam-default", "jam-default", "jam-default"])
 
-    def test_original_boards_pay_nothing(self):
+    def test_built_in_ring_and_lane_pay_nothing(self):
         got = run_sj(self.PRELUDE + "console.log(JSON.stringify([pay(ring), pay(SJ.parseLevel(SJ.BUILTIN_LEVELS.lane).doc)]))")
         self.assertEqual(got, [None, None])
 

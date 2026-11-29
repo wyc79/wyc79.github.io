@@ -24,13 +24,13 @@ const RUNS = [['ring', 'loop'], ['ring', 'oneway'], ['lane', 'loop'], ['lane', '
 
 @needs_node
 class Timed(unittest.TestCase):
-    def test_simulate_timed_matches_reference(self):
+    def test_simulate_timed_clear_times(self):
         got = run_sj(PRELUDE + """
             console.log(JSON.stringify(RUNS.map(([n, p]) => { const r = SJ.simulateTimed(cfgOf(n, p)); return [r.win, Math.round(r.time * 10) / 10]; })));
         """)
         self.assertEqual(got, [[True, 20.3], [True, 21.6], [True, 32.5], [True, 32.1]])
 
-    def test_generate_matches_reference(self):
+    def test_generated_car_lists(self):
         got = run_sj(PRELUDE + """
             console.log(JSON.stringify(RUNS.map(([n, p]) => SJ.scriptToString(SJ.generateScript(cfgOf(n, p)).script))));
         """)
@@ -44,7 +44,7 @@ class Timed(unittest.TestCase):
 
 @needs_node
 class Queue(unittest.TestCase):
-    def test_queue_solver_matches_reference(self):
+    def test_queue_solver_node_counts(self):
         got = run_sj(PRELUDE + """
             console.log(JSON.stringify(RUNS.map(([n, p]) => { const r = SJ.checkQueue(cfgOf(n, p), 3); return [r.verdict, r.nodes]; })));
         """, timeout=300)
@@ -99,6 +99,18 @@ class Parking(unittest.TestCase):
             console.log(JSON.stringify([r.verdict, r.nodes]));
         """)
         self.assertEqual(got, ["unsolvable", 1])
+
+
+@needs_node
+class Speed(unittest.TestCase):
+    def test_parking_check_is_fast_on_a_hard_edit(self):
+        # One recoloured stone sends the search to its node budget; it must still answer quickly.
+        got = run_sj("""
+            const doc = SJ.editPaint(SJ.parseLevel(SJ.BUILTIN_LEVELS.default).doc, { lane: 0, depth: 3 }, 'B');
+            const t0 = Date.now(), r = SJ.checkParking(SJ.makeConfig(doc));
+            console.log(JSON.stringify([r.verdict, Date.now() - t0]));
+        """, timeout=300)
+        self.assertLess(got[1], 5000)
 
 
 @needs_node

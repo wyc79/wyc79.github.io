@@ -31,7 +31,7 @@ function recorder() {
 
 @needs_node
 class RandomNumbers(unittest.TestCase):
-    def test_mt19937_matches_reference(self):
+    def test_mt19937_known_outputs(self):
         got = run_sj("""
             const a = new SJ.MT19937(5489); const first = a.next();
             const b = new SJ.MT19937(5489); let v = 0; for (let i = 0; i < 10000; i++) v = b.next();

@@ -82,12 +82,26 @@
       if (opt) opt.hidden = !savedLevel();
     }
 
-    // Starts `doc` from the beginning.
+    // Starts `doc` from the beginning. A level the rules can't run falls back
+    // to the default level rather than leaving the page without a game.
     function start(doc) {
+      var cfg, model, source;
+      try {
+        cfg = SJ.makeConfig(doc);
+        model = new SJ.GameModel(cfg);
+        source = SJ.createSource(cfg, model);
+      } catch (e) {
+        var def = SJ.parseLevel(SJ.BUILTIN_LEVELS.default).doc;
+        if (doc === def || state.fallingBack) throw e;
+        state.fallingBack = true;
+        try { start(def); } finally { state.fallingBack = false; }
+        return;
+      }
       state.doc = doc;
-      state.cfg = SJ.makeConfig(doc);
-      state.model = new SJ.GameModel(state.cfg);
-      state.source = SJ.createSource(state.cfg, state.model);
+      state.cfg = cfg;
+      state.model = model;
+      state.source = source;
+      state.paid = false;
       state.time = 0;
       state.acc = 0;
       state.shown = false;
@@ -159,16 +173,27 @@
       }
     }
 
+    // Pays the stone EXP reward for this game's win, once.
+    function payOut() {
+      if (state.paid || state.model.result !== 'win') return;
+      state.paid = true;
+      var pay = SJ.payoutFor(state.doc, paidKeys());
+      if (!pay) return;
+      if (pay.game === 'jam-custom') remember(pay.key);
+      window.dispatchEvent(new CustomEvent('yc-game-win', { detail: { game: pay.game } }));
+    }
+
     function finish() {
+      showResult();
+      payOut();
+    }
+
+    // The result card, in the current language (redrawn when the language changes).
+    function showResult() {
       var r = state.model.result, t = T();
       if (r === 'win') {
         el.resultTitle.textContent = t.cleared;
         el.resultText.textContent = t.clearedIn(Math.round(state.time));
-        var pay = SJ.payoutFor(state.doc, paidKeys());
-        if (pay) {
-          if (pay.game === 'jam-custom') remember(pay.key);
-          window.dispatchEvent(new CustomEvent('yc-game-win', { detail: { game: pay.game } }));
-        }
       } else {
         var reason = state.model.loseReason || 'outOfCars';
         el.resultTitle.textContent = t[reason];
@@ -246,7 +271,7 @@
       el.speed.setAttribute('aria-pressed', state.speed === 2 ? 'true' : 'false');
     });
 
-    window.addEventListener('yc-langchange', function () { view.setLang(lang()); if (state.shown) finish(); });
+    window.addEventListener('yc-langchange', function () { view.setLang(lang()); if (state.shown) showResult(); });
     new MutationObserver(palette).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
 
     // What the editor uses to play the level it is editing (and to stop the
