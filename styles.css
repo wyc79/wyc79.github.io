@@ -565,6 +565,8 @@ html[data-theme="dark"] #themeToggle [data-opt="dark"] {
 /* Owned tools work the block: draw back along the handle, strike, spark. */
 .xp-tool.is-working .xp-strike { animation: xp-strike 1.8s cubic-bezier(.5, 0, .5, 1) infinite; }
 .xp-tool.is-working .xp-spark { animation: xp-spark 1.8s linear infinite; }
+.xp-art .xp-pound { transform: translateY(-4px); }
+.xp-tool.is-working .xp-pound { animation: xp-pound 1.8s cubic-bezier(.5, 0, .5, 1) infinite; }
 .xp-tool:nth-child(2).is-working .xp-strike,
 .xp-tool:nth-child(2).is-working .xp-spark { animation-delay: -.6s; }
 .xp-tool:nth-child(3).is-working .xp-strike,
@@ -573,6 +575,13 @@ html[data-theme="dark"] #themeToggle [data-opt="dark"] {
   0%, 30%, 72%, 100% { transform: none; }
   50% { transform: translate(4px, -4px) rotate(-10deg); }
   60% { transform: translate(-1px, 1px) rotate(2deg); }
+}
+/* The pile driver's ram: hauled up the rails, then dropped onto the pile. */
+@keyframes xp-pound {
+  0%, 30%, 100% { transform: translateY(-4px); }
+  45% { transform: translateY(-7px); }
+  56% { transform: translateY(3px); }
+  64% { transform: translateY(2px); }
 }
 @keyframes xp-spark {
   0%, 58% { opacity: 0; }
@@ -627,6 +636,7 @@ html[data-theme="dark"] #themeToggle [data-opt="dark"] {
   .xp-toast { transition: none; }
   .xp.is-levelup .xp-fill,
   .xp-tool.is-working .xp-strike,
+  .xp-tool.is-working .xp-pound,
   .xp-tool.is-working .xp-spark,
   .xp-toast { animation: none; }
 }
@@ -962,19 +972,29 @@ main { display: block; padding-top: var(--s8); }
 
 /* ---------- Skills ---------- */
 #skills { counter-reset: skill; }
-#skills .two-col {
+/* Four blocks. Wide screens: Game Development | Programming & Tools, whose
+   list is about twice as long, in two columns | Research over Languages.
+   Narrower: two blocks a row, then the last two stacked on phones. */
+#skills .skills-grid {
   display: grid;
   grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
   column-gap: var(--gap);
   row-gap: var(--s7);
+  align-items: start;
 }
-#skills .two-col > div {
-  grid-column: span 6;
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  grid-template-rows: auto 1fr;
-  grid-auto-flow: column;
-  column-gap: var(--gap);
+#skills .skills-block { grid-column: span 3; min-width: 0; }
+@media (min-width: 1024px) {
+  #skills .skills-block { grid-row: 1 / span 2; }
+  #skills .skills-block--wide { grid-column: span 6; }
+  #skills .skills-block--wide p { columns: 2; column-gap: var(--gap); }
+  #skills .skills-block--wide .pill { break-inside: avoid; }
+  #skills .skills-block--research { grid-column: 10 / span 3; grid-row: 1; }
+  #skills .skills-block--languages { grid-column: 10 / span 3; grid-row: 2; }
+}
+@media (max-width: 639px) {
+  #skills .skills-block { grid-column: span 2; }
+  #skills .skills-block--research,
+  #skills .skills-block--languages { grid-column: 1 / -1; }
 }
 #skills h3 {
   counter-increment: skill;
@@ -999,17 +1019,6 @@ main { display: block; padding-top: var(--s8); }
   border: 0;
   border-bottom: 1px solid var(--rule-soft);
   font-size: var(--fs-body);
-}
-@media (max-width: 1023px) {
-  #skills .two-col > div { grid-column: 1 / -1; }
-}
-@media (max-width: 639px) {
-  #skills .two-col > div:last-child {
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: none;
-    grid-auto-flow: row;
-  }
-  #skills .two-col > div:last-child h3 + p { margin-bottom: var(--s7); }
 }
 
 /* ---------- Education ---------- */
@@ -1975,11 +1984,19 @@ html[data-theme="light"] .p3-row.active .p3-label {
 /* Homepage ground: the same paper / ink as every page. */
 .p3-body { background: var(--paper); color: var(--ink); }
 
-/* ---------- Skill Jam (pages/skill-jam.html) ----------
+/* ---------- Skill Jam (pages/skills.html, below the skills) ----------
    The stage is a canvas drawn by scripts/skilljam/view.js; everything around
    it - level picker, buttons, status, result card, editor panel - is plain
    markup in the site's style. */
 .sj { margin-top: var(--s8); }
+.sj-head { margin-bottom: var(--s5); }
+.wrap .sj-head h3 {
+  margin: 0 0 var(--s3);
+  padding-bottom: var(--s3);
+  border-bottom: 1px solid var(--ink);
+  font-size: var(--fs-h4);
+}
+.wrap .sj-head .meta { margin: 0; max-width: var(--measure); }
 .sj-bar {
   display: flex;
   flex-wrap: wrap;
@@ -2055,27 +2072,42 @@ html[data-theme="light"] .p3-row.active .p3-label {
 }
 /* Skill Jam editor: Play / Edit, tools, palette, the level form and checks. */
 .sj-modes, .sj-tools { display: flex; flex-wrap: wrap; gap: var(--s2); }
-.wrap .sj-modes .toggle[aria-pressed="true"],
-.wrap .sj-tools .toggle[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
+/* Colour-blind mode: the whole game in grey; stone shapes tell the colours apart. */
+.sj.sj-cb { filter: grayscale(1); }
+/* Pressed stays pressed: Play / Edit, the tool, x2 and colour-blind. */
+.wrap .sj .toggle[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
 .sj-editing .sj-canvas { cursor: crosshair; }
 .sj-editor { display: grid; gap: var(--s6); }
 .sj-editor[hidden], .sj-how[hidden] { display: none; }
 .wrap .sj-editor h4 { margin: 0 0 var(--s3); }
+.sj-group-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s2) var(--s4);
+  margin-bottom: var(--s3);
+}
+.wrap .sj-group-head h4 { margin: 0; }
 .sj-tools { margin-bottom: var(--s3); }
 .sj-palette { display: flex; flex-wrap: wrap; gap: var(--s2); }
 .wrap .sj-swatch {
+  position: relative;
   width: 2.25rem;
   height: 2.25rem;
   padding: 0;
   border: 0;
   border-radius: 50%;
+  background: none;
   font-size: var(--fs-small);
   font-weight: 700;
   cursor: pointer;
 }
+.sj-swatch svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.sj-swatch span { position: relative; }
 .wrap .sj-swatch[aria-pressed="true"] { outline: 2px solid var(--ink); outline-offset: 3px; }
 .wrap .sj-swatch:focus-visible { outline: 2px solid var(--accent-ui); outline-offset: 3px; }
-.sj-carpick { display: flex; flex-wrap: wrap; gap: var(--s3); margin-top: var(--s3); }
+.sj-carpick { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--s3); margin-top: var(--s3); }
 .sj-carpick[hidden] { display: none; }
 .wrap .sj-hint { margin: var(--s3) 0 0; }
 .sj-form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s3) var(--s4); align-items: end; }

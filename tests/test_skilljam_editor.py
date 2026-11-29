@@ -113,5 +113,81 @@ class Settings(unittest.TestCase):
         self.assertIsNone(got)
 
 
+@needs_node
+class CarEditing(unittest.TestCase):
+    """Parking a car near the clicked cell when the exact spot can't hold it,
+    and changing a parked car's skill, colour or facing in place."""
+
+    LOT = PRELUDE + """
+        // 4 x 4 lot:  . . C .   (C: one cell)
+        //             J . . .   (J: Java, two cells, upright)
+        //             J . . .
+        //             . . . .
+        const lot = SJ.editPlaceCar(SJ.editPlaceCar(parkDoc, { skill: 'C', color: 'G', x: 2, y: 0, dir: 'E' }),
+                                    { skill: 'Java', color: 'Y', x: 0, y: 1, dir: 'S' });
+        // 3 x 3 lot with one free cell, at (2, 2).
+        const full = SJ.parseLevel({ layout: 'ring', board: ['GG'], source: 'parking', lot: { width: 3, height: 3, cars: [
+          { skill: 'Python', color: 'G', x: 0, y: 0, dir: 'E' }, { skill: 'C', color: 'G', x: 2, y: 0, dir: 'E' },
+          { skill: 'Python', color: 'G', x: 0, y: 1, dir: 'E' }, { skill: 'C', color: 'G', x: 2, y: 1, dir: 'E' },
+          { skill: 'Python', color: 'G', x: 0, y: 2, dir: 'E' }] } }).doc;
+        const last = d => { const c = d.lot.cars[d.lot.cars.length - 1]; return [c.skill, c.color, c.x, c.y, c.dir]; };
+        const car = (d, i) => { const c = d.lot.cars[i]; return [c.skill, c.color, c.x, c.y, c.dir]; };
+    """
+
+    def test_place_near_shifts_back_along_the_car(self):
+        # Python facing east at (3, 2) would hang off the lot; one cell back it fits.
+        got = run_sj(self.LOT + """
+            const d = SJ.editPlaceCarNear(lot, { skill: 'Python', color: 'B', x: 3, y: 2, dir: 'E' });
+            console.log(JSON.stringify([last(d), d.lot.cars.length]));
+        """)
+        self.assertEqual(got, [["Python", "B", 2, 2, "E"], 3])
+
+    def test_place_near_turns_the_car_when_its_facing_cannot_fit(self):
+        # At (3, 0) east is off the lot or into C, so it parks facing south.
+        got = run_sj(self.LOT + """
+            console.log(JSON.stringify(last(SJ.editPlaceCarNear(lot, { skill: 'Python', color: 'B', x: 3, y: 0, dir: 'E' }))));
+        """)
+        self.assertEqual(got, ["Python", "B", 3, 0, "S"])
+
+    def test_place_near_fails_on_a_taken_cell_or_no_room(self):
+        got = run_sj(self.LOT + """
+            const before = freeze(full);
+            console.log(JSON.stringify([
+              SJ.editPlaceCarNear(lot, { skill: 'R', color: 'B', x: 2, y: 0, dir: 'E' }),
+              SJ.editPlaceCarNear(full, { skill: 'Python', color: 'B', x: 2, y: 2, dir: 'E' }),
+              last(SJ.editPlaceCarNear(full, { skill: 'R', color: 'B', x: 2, y: 2, dir: 'N' })),
+              freeze(full) === before]));
+        """)
+        self.assertEqual(got, [None, None, ["R", "B", 2, 2, "N"], True])
+
+    def test_change_colour_keeps_the_car_where_it_is(self):
+        got = run_sj(self.LOT + """
+            const before = freeze(lot);
+            const d = SJ.editChangeCar(lot, 1, { color: 'P' });
+            console.log(JSON.stringify([car(d, 1), car(lot, 1), freeze(lot) === before]));
+        """)
+        self.assertEqual(got, [["Java", "P", 0, 1, "S"], ["Java", "Y", 0, 1, "S"], True])
+
+    def test_change_skill_to_a_longer_car_shifts_it_back_to_fit(self):
+        got = run_sj(self.LOT + """
+            const a = SJ.editPlaceCar(lot, { skill: 'C', color: 'R', x: 3, y: 1, dir: 'E' });
+            console.log(JSON.stringify([car(SJ.editChangeCar(a, 2, { skill: 'Python' }), 2),
+              car(SJ.editChangeCar(lot, 1, { skill: 'Project management' }), 1)]));
+        """)
+        self.assertEqual(got, [["Python", "R", 2, 1, "E"], ["Project management", "Y", 0, 1, "S"]])
+
+    def test_change_that_cannot_fit_returns_null(self):
+        got = run_sj(self.LOT + """
+            console.log(JSON.stringify([SJ.editChangeCar(full, 1, { skill: 'Python' }), SJ.editChangeCar(full, 9, { color: 'R' })]));
+        """)
+        self.assertEqual(got, [None, None])
+
+    def test_change_facing_turns_the_car_in_place(self):
+        got = run_sj(self.LOT + """
+            console.log(JSON.stringify([car(SJ.editChangeCar(lot, 1, { dir: 'E' }), 1), car(SJ.editChangeCar(lot, 1, { dir: 'N' }), 1)]));
+        """)
+        self.assertEqual(got, [["Java", "Y", 0, 1, "E"], ["Java", "Y", 0, 1, "N"]])
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -1,18 +1,18 @@
 // Skill Jam's canvas view. It draws the rules' state and animates what the
 // rules report (stones moving, being collected, cars leaving); it never
 // changes the rules' state itself. Taps are turned into targets the page
-// acts on: a parked car, a queue column, or the SEND CAR button.
+// acts on: a parked car, a queue column, or a car in the row.
+// Colour-blind mode (setColorBlind) gives each colour its own stone shape and
+// puts that shape on every car; the page greys the whole game out with CSS.
 (function (SJ) {
   'use strict';
 
   var HEX = ['#5BAA3C', '#E2B42B', '#E07B22', '#C9302C', '#3570D4', '#8A4FC8'];
   var DARK_TEXT = [true, true, true, false, false, false];   // ink on green/yellow/orange, white on red/blue/purple
   var FONT = 'Inter, "Helvetica Neue", Helvetica, Arial, "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif';
-  // A rock outline in a 16-unit box, the same shape as the EXP bar's stone glyph.
-  var ROCK = [[1.5, 12.5], [3, 6.5], [7, 3], [12, 3.5], [14.5, 8], [13.5, 13.5]];
   var TEXT = {
-    en: { inn: 'IN', out: 'OUT', send: 'SEND CAR', done: 'NO MORE CARS' },
-    zh: { inn: '入口', out: '出口', send: '发车', done: '车已发完' }
+    en: { inn: 'IN', out: 'OUT', done: 'NO MORE CARS', pick: 'TAP A CAR TO SEND IT' },
+    zh: { inn: '入口', out: '出口', done: '车已发完', pick: '点一辆车把它发出去' }
   };
 
   function ease(t) { return 1 - Math.pow(1 - t, 3); }
@@ -25,6 +25,8 @@
     this.lang = 'en';
     this.palette = { paper: '#F2F0E9', ink: '#111111', ink2: '#5C5A55', rule: 'rgba(17,17,17,.18)', accent: '#A51C30', dark: false };
     this.model = null;
+    this.cb = false;
+    this.shapes = new Map();
   }
 
   // Reads the site's colour tokens so the stage follows light / dark.
@@ -40,6 +42,7 @@
 
   View.prototype.setPalette = function (p) { this.palette = p; };
   View.prototype.setLang = function (l) { this.lang = l === 'zh' ? 'zh' : 'en'; };
+  View.prototype.setColorBlind = function (on) { this.cb = !!on; };
 
   View.prototype.load = function (cfg, model, source) {
     if (this.model) this.model.removeObserver(this);
@@ -53,9 +56,11 @@
     this.canvas.height = Math.round(this.L.height * dpr);
     var self = this;
     this.stones = new Map();
+    this.shapes = new Map();
     model.board.forEachFruit(function (cell, f) {
       var p = self.L.cellPos(cell);
-      self.stones.set(f.id, { color: f.color, x: p.x, y: p.y, r: self.L.cellRadius(cell), ax: p.x, ay: p.y, t: 1, dur: 0, grow: 1 });
+      self.stones.set(f.id, { id: f.id, color: f.color, x: p.x, y: p.y, r: self.L.cellRadius(cell),
+        ax: p.x, ay: p.y, t: 1, dur: 0, grow: 1 });
     });
     this.fx = [];
     this.anim = {};
@@ -80,7 +85,7 @@
   View.prototype.onFruitSpawned = function (fruit, cell, dur) {
     var p = this.L.cellPos(cell), start = p;
     for (var i = 0; i < this.L.spawns.length; i++) if (this.L.spawns[i].lane === cell.lane) start = this.L.spawns[i];
-    var s = { color: fruit.color, x: start.x, y: start.y, r: this.L.cellRadius(cell), grow: 0.3 };
+    var s = { id: fruit.id, color: fruit.color, x: start.x, y: start.y, r: this.L.cellRadius(cell), grow: 0.3 };
     this.stones.set(fruit.id, s);
     this.retarget(s, p, dur);
   };
@@ -93,7 +98,7 @@
     var s = this.stones.get(id);
     if (!s) return;
     this.stones.delete(id);
-    if (!this.reduced) this.fx.push({ type: 'fly', color: s.color, x: s.x, y: s.y, r: s.r, vehicleId: vehicleId, t: 0, dur: 0.25 });
+    if (!this.reduced) this.fx.push({ type: 'fly', color: s.color, id: s.id, x: s.x, y: s.y, r: s.r, vehicleId: vehicleId, t: 0, dur: 0.25 });
   };
 
   View.prototype.onVehicleEntered = function (id, spec) {
@@ -147,9 +152,15 @@
       var car = this.carAt(hit.x, hit.y);
       return car ? { kind: 'car', id: car.id } : null;
     }
-    if (hit.kind === 'column' || hit.kind === 'send') return hit;
+    if (hit.kind === 'column') return hit;
+    if (hit.kind === 'row' && this.source.row) {
+      var p = this.toStage(clientX, clientY), i = this.L.rowAt(p.x, p.y, sizesOf(this.source.row));
+      return i >= 0 ? { kind: 'pick', index: i } : null;
+    }
     return null;
   };
+
+  function sizesOf(specs) { return specs.map(function (spec) { return spec.size; }); }
 
   // Everything a keyboard user can tap, in reading order.
   View.prototype.targets = function () {
@@ -162,7 +173,7 @@
       return [0, 1, 2].filter(function (i) { return src.columns[i].length; })
         .map(function (i) { return { kind: 'column', index: i }; });
     }
-    return this.L.sendButton ? [{ kind: 'send' }] : [];
+    return (src.row || []).map(function (spec, i) { return { kind: 'pick', index: i }; });
   };
 
   // ----- Drawing -----
@@ -178,11 +189,11 @@
     this.drawRoad();
     this.drawSpawners();
     var self = this;
-    this.stones.forEach(function (s) { self.drawStone(s.x, s.y, s.r * (s.grow || 1), s.color, 1); });
+    this.stones.forEach(function (s) { self.drawStone(s.x, s.y, s.r * (s.grow || 1), s.color, s.id, 1); });
     this.drawRoadCars();
     if (this.cfg.source === 'parking') this.drawLot();
     else if (this.cfg.source === 'queue') this.drawQueue();
-    else this.drawPreview();
+    else this.drawRow();
     this.drawFx();
     this.drawFocus();
     if (this.overlay) this.overlay(c, this.L);
@@ -288,38 +299,59 @@
     });
   };
 
-  View.prototype.drawStone = function (x, y, r, color, alpha) {
-    var c = this.ctx, k = r / 6.6;
+  // A stone: a pebble of its own (SJ.stoneShape, seeded by the stone's id),
+  // or its colour's shape in colour-blind mode. Shapes are worked out once.
+  View.prototype.shapeOf = function (color, id) {
+    var key = id + (this.cb ? 'c' : 'p'), shape = this.shapes.get(key);
+    if (!shape) { shape = SJ.stoneShape(color, id, this.cb); this.shapes.set(key, shape); }
+    return shape;
+  };
+
+  function trace(c, shape, r) {
+    var pts = shape.points, n = pts.length;
+    c.beginPath();
+    if (shape.smooth) {
+      var mid = function (a, b) { return [(a[0] + b[0]) / 2 * r, (a[1] + b[1]) / 2 * r]; };
+      var m0 = mid(pts[n - 1], pts[0]);
+      c.moveTo(m0[0], m0[1]);
+      for (var i = 0; i < n; i++) {
+        var m = mid(pts[i], pts[(i + 1) % n]);
+        c.quadraticCurveTo(pts[i][0] * r, pts[i][1] * r, m[0], m[1]);
+      }
+    } else {
+      for (var k = 0; k < n; k++) {
+        if (k) c.lineTo(pts[k][0] * r, pts[k][1] * r); else c.moveTo(pts[k][0] * r, pts[k][1] * r);
+      }
+    }
+    c.closePath();
+  }
+
+  View.prototype.drawStone = function (x, y, r, color, id, alpha) {
+    var c = this.ctx;
     c.save();
     c.globalAlpha = alpha;
     c.translate(x, y);
-    c.beginPath();
-    ROCK.forEach(function (p, i) {
-      var px = (p[0] - 8) * k, py = (p[1] - 8.5) * k;
-      if (i) c.lineTo(px, py); else c.moveTo(px, py);
-    });
-    c.closePath();
+    trace(c, this.shapeOf(color, id), r);
     c.fillStyle = HEX[color];
     c.fill();
-    this.drawMark(0, r * 0.08, r * 0.34, color);
     c.restore();
   };
 
-  // A small shape per colour, so colour is never the only cue.
-  View.prototype.drawMark = function (x, y, m, color) {
-    var c = this.ctx;
+  // Colour-blind mode only: the colour's stone shape on a car, so you can
+  // see which stones it collects without telling colours apart. It sits on a
+  // disc, so a triangle reads as a stone, not as the car's nose.
+  View.prototype.drawBadge = function (x, y, r, color) {
+    if (!this.cb) return;
+    var c = this.ctx, P = this.palette;
     c.save();
-    c.fillStyle = c.strokeStyle = textOn(color);
-    c.lineWidth = Math.max(1.5, m * 0.32);
+    c.translate(x, y);
     c.beginPath();
-    switch (color) {
-      case 0: c.arc(x, y, m * 0.42, 0, Math.PI * 2); c.fill(); break;                              // dot
-      case 1: c.rect(x - m * 0.7, y - m * 0.2, m * 1.4, m * 0.4); c.fill(); break;                   // bar
-      case 2: c.moveTo(x, y - m * 0.6); c.lineTo(x + m * 0.65, y + m * 0.5); c.lineTo(x - m * 0.65, y + m * 0.5); c.closePath(); c.fill(); break;   // triangle
-      case 3: c.moveTo(x - m * 0.5, y - m * 0.5); c.lineTo(x + m * 0.5, y + m * 0.5); c.moveTo(x + m * 0.5, y - m * 0.5); c.lineTo(x - m * 0.5, y + m * 0.5); c.stroke(); break;   // cross
-      case 4: c.arc(x, y, m * 0.5, 0, Math.PI * 2); c.stroke(); break;                               // ring
-      default: c.moveTo(x, y - m * 0.65); c.lineTo(x + m * 0.55, y); c.lineTo(x, y + m * 0.65); c.lineTo(x - m * 0.55, y); c.closePath(); c.fill();   // diamond
-    }
+    c.arc(0, 0, r * 1.45, 0, Math.PI * 2);
+    c.fillStyle = P.paper;
+    c.fill();
+    trace(c, SJ.stoneShape(color, null, true), r);
+    c.fillStyle = P.ink;
+    c.fill();
     c.restore();
   };
 
@@ -376,6 +408,7 @@
       c.fill();
       c.globalAlpha = alpha;
     }
+    this.drawBadge(-2 * s, 0, 6.5 * s, spec.color);
     c.fillStyle = textOn(spec.color);
     c.beginPath();
     c.moveTo(len / 2 - 2 * s, 0);
@@ -458,29 +491,29 @@
     if (car.dir === 'N') { c.moveTo(cx, n * 0.6); c.lineTo(cx - n, n * 1.8); c.lineTo(cx + n, n * 1.8); }
     c.closePath();
     c.fill();
-    // Colour mark near the back, label in the middle (turned for upright cars).
-    var back = { E: [n * 1.6, cy], W: [r.w - n * 1.6, cy], S: [cx, n * 1.6], N: [cx, r.h - n * 1.6] }[car.dir];
+    // The skill's name in the middle, turned for upright cars.
     c.fillStyle = textOn(car.color);
     c.textAlign = 'center';
     c.textBaseline = 'middle';
     if (car.size === 0) {
-      // A one-cell car: upright label clear of the nose, mark tucked in the corner away from it.
-      // The nose takes one side only: shift the label away from it.
+      // A one-cell car: an upright label, shifted away from the nose.
       var horiz = car.dir === 'E' || car.dir === 'W';
       var label1 = this.fitText(this.label(car), horiz ? r.w - n * 2.6 : r.w - 8, Math.round(Math.min(r.h * 0.32, 18)));
       c.fillText(label1, cx + (car.dir === 'E' ? -n * 0.9 : car.dir === 'W' ? n * 0.9 : 0),
         cy + 1 + (car.dir === 'S' ? -n * 0.6 : car.dir === 'N' ? n * 0.6 : 0));
-      var corner = car.dir === 'N' ? [n * 1.4, r.h - n * 1.4] : [n * 1.4, n * 1.4];
-      if (car.dir === 'W') corner = [r.w - n * 1.4, n * 1.4];
-      this.drawMark(corner[0], corner[1], cell * 0.08, car.color);
+      var corner = car.dir === 'N' ? [n * 1.4, r.h - n * 1.4] : car.dir === 'W' ? [r.w - n * 1.4, n * 1.4] : [n * 1.4, n * 1.4];
+      this.drawBadge(corner[0], corner[1], cell * 0.08, car.color);
       c.restore();
       return;
     }
-    this.drawMark(back[0], back[1], cell * 0.13, car.color);
+    var back = { E: [n * 1.6, cy], W: [r.w - n * 1.6, cy], S: [cx, n * 1.6], N: [cx, r.h - n * 1.6] }[car.dir];
+    this.drawBadge(back[0], back[1], cell * 0.12, car.color);
+    c.fillStyle = textOn(car.color);
     c.translate(cx, cy);
     if (vertical) c.rotate(-Math.PI / 2);
-    var label = this.fitText(this.label(car), long - n * 6.5, Math.round(Math.min(short * 0.36, 20)));
-    c.fillText(label, car.dir === 'W' || car.dir === 'S' ? n * 0.8 : -n * 0.8, 0);
+    // Shifted off the nose; centred between nose and badge in colour-blind mode.
+    var label = this.fitText(this.label(car), long - n * (this.cb ? 7 : 4.5), Math.round(Math.min(short * 0.36, 20)));
+    c.fillText(label, this.cb ? 0 : car.dir === 'W' || car.dir === 'S' ? n * 0.8 : -n * 0.8, 0);
     c.restore();
   };
 
@@ -492,56 +525,64 @@
       var col = L.queueColumn(i), cars = self.source.columns[i];
       c.strokeStyle = self.palette.rule;
       c.lineWidth = 1;
-      roundRect(c, col.x, col.y - 6, col.w, col.h + 12, 8);
+      roundRect(c, col.x, col.y, col.w, col.h, 8);
       c.stroke();
-      cars.forEach(function (spec, k) {
-        var h = 40, w = col.w - 20, x = col.x + 10, y = col.y + k * L.queueRow + (L.queueRow - h) / 2;
-        self.drawSpecBox(spec, x, y, w, h, k === 0 ? 1 : 0.62);
+      L.queueBoxes(i, sizesOf(cars)).forEach(function (b, k) {
+        self.drawSpecBox(cars[k], b.x, b.y, b.w, b.h, k === 0 ? 1 : 0.62);
       });
     });
   };
 
+  // A waiting car: a tab in its colour, its skill's name, and in colour-blind
+  // mode its colour's shape at the left.
   View.prototype.drawSpecBox = function (spec, x, y, w, h, alpha) {
-    var c = this.ctx;
+    var c = this.ctx, badge = this.cb ? Math.min(h * 0.22, w * 0.22, 9) : 0;
     c.save();
     c.globalAlpha = alpha;
     roundRect(c, x, y, w, h, 7);
     c.fillStyle = HEX[spec.color];
     c.fill();
-    this.drawMark(x + h * 0.5, y + h / 2, h * 0.2, spec.color);
+    if (badge) this.drawBadge(x + 6 + badge * 1.45, y + h / 2, badge, spec.color);
     c.fillStyle = textOn(spec.color);
     c.textAlign = 'center';
     c.textBaseline = 'middle';
-    var t = this.fitText(this.label(spec), w - h * 1.3, Math.round(h * 0.4));
-    c.fillText(t, x + w / 2 + h * 0.25, y + h / 2 + 1);
+    var room = w - 12 - (badge ? 3 * badge + 6 : 0);
+    var t = this.fitText(this.label(spec), room, Math.round(Math.min(h * 0.55, 20)));
+    c.fillText(t, x + w / 2 + (badge ? 1.5 * badge + 3 : 0), y + h / 2 + 1);
     c.restore();
   };
 
-  View.prototype.drawPreview = function () {
-    var c = this.ctx, L = this.L, src = this.source, P = this.palette;
-    var upcoming = [];
-    var sup = src.supply;
-    if (sup.script) upcoming = sup.script.slice(sup.next, sup.next + 5);
-    else if (sup.peek()) upcoming = [sup.peek()];
-    var box = L.preview, w = (box.w - 4 * 10) / 5;
-    var self = this;
-    upcoming.forEach(function (spec, i) { self.drawSpecBox(spec, box.x + i * (w + 10), box.y + 4, w, box.h - 8, i ? 0.55 : 1); });
-    if (this.cfg.source === 'timed' && src.timer !== undefined && upcoming.length) {
-      c.fillStyle = P.rule;
-      c.fillRect(box.x, box.y + box.h + 6, box.w, 3);
-      c.fillStyle = P.accent;
-      c.fillRect(box.x, box.y + box.h + 6, box.w * clamp01(src.timer / src.interval), 3);
+  // The row of next cars, each tab as wide as the room its car takes. With a
+  // RowSource you tap any of them; on a timer it just shows what comes next.
+  View.prototype.drawRow = function () {
+    var c = this.ctx, L = this.L, r = L.row, src = this.source, P = this.palette, self = this, t = TEXT[this.lang];
+    var specs = src.row;
+    if (!specs) {
+      specs = [];
+      var sup = src.supply, list = sup.script ? sup.script.slice(sup.next) : sup.peek() ? [sup.peek()] : [], room = SJ.ROW_ROOM;
+      for (var i = 0; i < list.length && SJ.ROW_WIDTH[list[i].size] <= room; i++) { specs.push(list[i]); room -= SJ.ROW_WIDTH[list[i].size]; }
     }
-    if (L.sendButton) {
-      var b = L.sendButton, done = src.exhausted(), t = TEXT[this.lang];
-      roundRect(c, b.x, b.y, b.w, b.h, 10);
-      c.fillStyle = done ? P.rule : P.ink;
-      c.fill();
-      c.fillStyle = done ? P.ink2 : P.paper;
-      c.font = '700 22px ' + FONT;
-      c.textAlign = 'center';
-      c.textBaseline = 'middle';
-      c.fillText(done ? t.done : t.send, b.x + b.w / 2, b.y + b.h / 2 + 1);
+    c.save();
+    c.strokeStyle = P.rule;
+    c.lineWidth = 1;
+    c.setLineDash([5, 5]);
+    roundRect(c, r.x - 6, r.y - 6, r.w + 12, r.h + 12, 12);
+    c.stroke();
+    c.restore();
+    L.rowBoxes(sizesOf(specs)).forEach(function (b, k) {
+      self.drawSpecBox(specs[k], b.x, b.y, b.w, b.h, src.row || k === 0 ? 1 : 0.55);
+    });
+    c.fillStyle = P.ink2;
+    c.font = '700 13px ' + FONT;
+    c.textAlign = 'center';
+    c.textBaseline = 'middle';
+    if (!specs.length && src.exhausted()) c.fillText(t.done, r.x + r.w / 2, r.y + r.h / 2);
+    else if (src.row) c.fillText(t.pick, r.x + r.w / 2, r.y + r.h + 20);
+    if (this.cfg.source === 'timed' && src.timer !== undefined && specs.length) {
+      c.fillStyle = P.rule;
+      c.fillRect(r.x, r.y + r.h + 14, r.w, 3);
+      c.fillStyle = P.accent;
+      c.fillRect(r.x, r.y + r.h + 14, r.w * clamp01(src.timer / src.interval), 3);
     }
   };
 
@@ -553,7 +594,7 @@
       var k = clamp01(f.t / f.dur);
       if (f.type === 'fly') {
         var to = self.lastPos[f.vehicleId] || f;
-        self.drawStone(f.x + (to.x - f.x) * ease(k), f.y + (to.y - f.y) * ease(k), f.r * (1 - 0.7 * k), f.color, 1 - k * 0.5);
+        self.drawStone(f.x + (to.x - f.x) * ease(k), f.y + (to.y - f.y) * ease(k), f.r * (1 - 0.7 * k), f.color, f.id, 1 - k * 0.5);
       } else if (f.type === 'leave') {
         var d = 50 * L.scale * ease(k);
         self.drawCarAt(f.x + Math.cos(f.a) * d, f.y + Math.sin(f.a) * d, f.a, f.spec, f.load, 1 - k, 1 - 0.4 * k);
@@ -597,8 +638,8 @@
       if (car) r = this.lotCarRect(car);
     } else if (t.kind === 'column' && L.queueColumn) {
       r = L.queueColumn(t.index);
-    } else if (t.kind === 'send' && L.sendButton) {
-      r = L.sendButton;
+    } else if (t.kind === 'pick' && L.row && this.source.row) {
+      r = L.rowBoxes(sizesOf(this.source.row))[t.index] || null;
     }
     if (!r) return;
     c.save();

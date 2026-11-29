@@ -2,9 +2,10 @@
 //   simulateTimed  - does this car list clear the level, sent on a timer?
 //   generateScript - a car list that clears it (always send the colour most
 //                    exposed and least claimed by cars already on the road)
+//   checkRow       - is there an order of picks from the row of next cars that clears it?
 //   checkQueue     - is there an order of queue picks that clears it?
 //   checkParking   - is there an order of parked cars that clears it?
-// The two searches go depth first over the moments a player must choose,
+// The searches go depth first over the moments a player must choose,
 // replaying the level from the start for each branch; they prune branches
 // that can't have enough car capacity left, skip positions already proven
 // dead, and give up as "unknown" after a node budget.
@@ -177,6 +178,44 @@
     return search(simulate, budget || BUDGET);
   };
 
+  function specKey(spec) { return spec.color + '/' + spec.size + '/' + spec.capacity; }
+
+  // Picks from the row (SJ.RowSource). Two equal cars in the row lead to the
+  // same futures, so only one of them is tried. The car the level's list
+  // would send next goes first (a list may be written to be sent as is),
+  // then the colours most exposed and least claimed.
+  SJ.checkRow = function (cfg, budget) {
+    if (cfg.supply === 'endless') return { verdict: 'unknown', nodes: 0, solution: [] };
+    var scripted = [0, 0, 0, 0, 0, 0];
+    cfg.vehicles.forEach(function (v) { scripted[v.color] += v.capacity; });
+
+    function simulate(prefix) {
+      var model = new SJ.GameModel(cfg), entered = enteredCounter();
+      model.addObserver(entered);
+      var source = new SJ.RowSource(new SJ.ScriptedSupply(cfg.vehicles));
+      return replay(cfg, source, model, prefix, function (i) { source.request(i); }, function () {
+        var n = tally(model);
+        var node = { key: source.supply.next + '|' + source.row.map(specKey).sort().join(',') + '|' + boardKey(model) };
+        for (var c = 0; c < 6; c++) {
+          if (n.onBoard[c] && scripted[c] - entered.cap[c] + n.pending[c] < n.onBoard[c]) { node.hopeless = true; return node; }
+        }
+        var cands = [], seen = {};
+        source.row.forEach(function (spec, i) {
+          if (seen[specKey(spec)]) return;
+          seen[specKey(spec)] = true;
+          cands.push({ index: i, score: n.exposed[spec.color] - n.pending[spec.color] });
+        });
+        cands.sort(function (a, b) {
+          if (a.index === 0 || b.index === 0) return a.index - b.index;
+          return a.score !== b.score ? b.score - a.score : a.index - b.index;
+        });
+        node.order = cands.map(function (c) { return c.index; });
+        return node;
+      });
+    }
+    return search(simulate, budget || BUDGET);
+  };
+
   SJ.checkParking = function (cfg, budget) {
     function simulate(prefix) {
       var model = new SJ.GameModel(cfg);
@@ -256,6 +295,10 @@
     if (doc.source === 'queue') {
       r = SJ.checkQueue(cfg, 3);
       return { errors: [], capacity: capacity, verdict: { kind: 'queue', ok: okOf(r.verdict), result: r.verdict, nodes: r.nodes } };
+    }
+    if (doc.source === 'button') {
+      r = SJ.checkRow(cfg);
+      return { errors: [], capacity: capacity, verdict: { kind: 'pick', ok: okOf(r.verdict), result: r.verdict, nodes: r.nodes } };
     }
     r = SJ.simulateTimed(cfg);
     return { errors: [], capacity: capacity, verdict: { kind: 'timed', ok: r.win, time: Math.round(r.time * 10) / 10 } };

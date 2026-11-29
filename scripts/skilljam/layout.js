@@ -2,8 +2,9 @@
 //
 // The stage is 720 units wide, y pointing down. The board (ring or lanes)
 // and its road sit at the top, scaled to fit; the car area sits below it:
-// the parking lot, the queue's columns, or the SEND CAR button with a row of
-// upcoming cars. Road node i of the rules is points[i] here.
+// the parking lot, the queue's columns, or the row of next cars. Tabs in the
+// queue and the row are as long as their car. Road node i of the rules is
+// points[i] here.
 (function (SJ) {
   'use strict';
 
@@ -12,6 +13,75 @@
   var DEG = Math.PI / 180;
 
   function lerp(a, b, t) { return { x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t }; }
+
+  // ----- Stone shapes -----
+  // Every stone is a pebble: an oval of its own length, lying its own way,
+  // with knobbly sides, seeded by the stone's id so it never flickers. In
+  // colour-blind mode each colour has its own shape as well, since grey alone
+  // can't tell them apart. Points are at unit radius, y down; a seed of null
+  // gives the plain shape (car badges, the editor's swatches).
+  var PEBBLE = { sides: 10, r: 0.9, smooth: true };
+  var SHAPES = [
+    { sides: 3, turn: -90, r: 1.12 },                         // green: triangle, point up (less area, so larger)
+    { sides: 4, turn: 90, r: 1.06, sx: 0.84 },                // yellow: diamond, taller than wide
+    { sides: 4, turn: 45, r: 0.95 },                          // orange: square
+    { sides: 10, turn: 0, r: 0.9, sy: 0.84, smooth: true },   // red: round pebble
+    { sides: 6, turn: 90, r: 0.94 },                          // blue: hexagon, point down
+    { sides: 8, turn: 22.5, r: 0.92 }                         // purple: octagon, flat top
+  ];
+
+  // mulberry32: a tiny seeded generator, only for how stones look.
+  function looks(seed) {
+    var a = seed >>> 0;
+    return function () {
+      a = (a + 0x6D2B79F5) >>> 0;
+      var t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  SJ.stoneShape = function (color, seed, shaped) {
+    var plain = seed === null || seed === undefined;
+    var rnd = plain ? function () { return 0.5; } : looks(Math.imul(seed | 0, 2654435761) ^ Math.imul(color + 1, 40503));
+    var points = [], i, a, r;
+    if (!shaped) {
+      var lie = (rnd() - 0.5) * Math.PI, flat = 0.76 + rnd() * 0.16, cos = Math.cos(lie), sin = Math.sin(lie);
+      for (i = 0; i < PEBBLE.sides; i++) {
+        a = (i * 360 / PEBBLE.sides + (rnd() - 0.5) * 9) * DEG;
+        r = PEBBLE.r * (1 + (rnd() - 0.5) * 0.14);
+        var x = Math.cos(a) * r, y = Math.sin(a) * r * flat;
+        points.push([x * cos - y * sin, x * sin + y * cos]);
+      }
+      return { points: points, smooth: true };
+    }
+    var k = SHAPES[color] || SHAPES[0];
+    var spin = (rnd() - 0.5) * 14, wobble = 180 / k.sides * 0.24;
+    for (i = 0; i < k.sides; i++) {
+      a = (k.turn + spin + i * 360 / k.sides + (rnd() - 0.5) * wobble) * DEG;
+      r = k.r * (1 + (rnd() - 0.5) * 0.14);
+      points.push([Math.cos(a) * r * (k.sx || 1), Math.sin(a) * r * (k.sy || 1)]);
+    }
+    return { points: points, smooth: !!k.smooth };
+  };
+
+  // A shape as SVG path data at `scale` (also fed to the canvas as a Path2D).
+  // Smooth shapes curve through the midpoints of their sides.
+  SJ.stonePath = function (shape, scale) {
+    var pts = shape.points, n = pts.length, i;
+    var f = function (v) { return Math.round(v * scale * 100) / 100; };
+    var xy = function (p) { return f(p[0]) + ' ' + f(p[1]); };
+    var mid = function (p, q) { return xy([(p[0] + q[0]) / 2, (p[1] + q[1]) / 2]); };
+    var d;
+    if (shape.smooth) {
+      d = 'M' + mid(pts[n - 1], pts[0]);
+      for (i = 0; i < n; i++) d += 'Q' + xy(pts[i]) + ' ' + mid(pts[i], pts[(i + 1) % n]);
+    } else {
+      d = 'M' + xy(pts[0]);
+      for (i = 1; i < n; i++) d += 'L' + xy(pts[i]);
+    }
+    return d + 'Z';
+  };
 
   // Extends a one-way road with an entry stub before node 0 and an exit stub
   // after the last node, each continuing the end segment's direction.
@@ -41,14 +111,17 @@
     } else {
       addStubs(points);
     }
-    var outer = radius(cfg.depth - 1) + cellR(cfg.depth - 1) + 10;
+    // The fan behind the stones reaches past the end stones and the outer
+    // ring's edge, with room for colour-blind shapes (up to 1.2 x a cell).
+    var outer = radius(cfg.depth - 1) + cellR(cfg.depth - 1) * 1.2 + 8;
+    var pad = Math.asin(Math.min(1, k * 0.45 * 1.2)) + 0.04;
     return {
       points: points,
       cell: function (c) {
         var a = angle(c.lane), r = radius(c.depth);
         return { x: Math.cos(a) * r, y: -Math.sin(a) * r, r: cellR(c.depth) };
       },
-      ground: [{ type: 'arc', x: 0, y: 0, r0: roadR - ROAD_HALF - 6, r1: outer, a0: 200 * DEG, a1: -20 * DEG }],
+      ground: [{ type: 'arc', x: 0, y: 0, r0: roadR - ROAD_HALF - 6, r1: outer, a0: 200 * DEG + pad, a1: -20 * DEG - pad }],
       spawns: []
     };
   }
@@ -99,6 +172,14 @@
     cells.forEach(function (c) { var p = raw.cell(c); grow(p.x, p.y, p.r); });
     raw.points.forEach(function (p) { grow(p.x, p.y, ROAD_HALF + 3); });
     raw.spawns.forEach(function (s) { grow(s.x, s.y, 16); });
+    raw.ground.forEach(function (g) {
+      if (g.type !== 'arc') return;
+      for (var t = 0; t <= 48; t++) {
+        var a = g.a0 + (g.a1 - g.a0) * t / 48;
+        grow(Math.cos(a) * g.r1, -Math.sin(a) * g.r1, 0);
+        grow(Math.cos(a) * g.r0, -Math.sin(a) * g.r0, 0);
+      }
+    });
     var s = Math.min(MAX_SCALE, (W - 2 * MARGIN) / (maxX - minX), BOARD_MAX_H / (maxY - minY));
     var ox = (W - (maxX - minX) * s) / 2 - minX * s, oy = MARGIN - minY * s;
     var tx = function (p) { return { x: ox + p.x * s, y: oy + p.y * s }; };
@@ -146,19 +227,44 @@
       L.serviceLane = { x: L.lot.x - 20, y: L.lot.y - 20, w: lw * cell + 40, h: lh * cell + 40 };
       L.height = L.lot.y + lh * cell + 20 + 24;
     } else if (cfg.source === 'queue') {
-      var colW = 170, gap = 30, x0 = (W - 3 * colW - 2 * gap) / 2, qy = top + 16;
-      L.queueRow = 54;
-      L.queueColumn = function (i) { return { x: x0 + i * (colW + gap), y: qy, w: colW, h: 4 * L.queueRow }; };
-      L.height = qy + 4 * L.queueRow + 24;
+      // Three columns of four waiting cars. A tab's height follows its car's
+      // room in the row (SJ.ROW_WIDTH: 2 / 3 / 5 units), so four long cars
+      // fill a column and shorter ones leave part of it empty.
+      var colW = 170, gap = 30, x0 = (W - 3 * colW - 2 * gap) / 2, qy = top + 16, QU = 17, QGAP = 6, QPAD = 6;
+      var colH = 4 * SJ.ROW_WIDTH[2] * QU - QGAP + 2 * QPAD;
+      L.queueColumn = function (i) { return { x: x0 + i * (colW + gap), y: qy, w: colW, h: colH }; };
+      L.queueBoxes = function (i, sizes) {
+        var col = L.queueColumn(i), y = col.y + QPAD;
+        return sizes.map(function (size) {
+          var h = SJ.ROW_WIDTH[size] * QU - QGAP, b = { x: col.x + 10, y: y, w: col.w - 20, h: h };
+          y += h + QGAP;
+          return b;
+        });
+      };
+      L.height = qy + colH + 24;
     } else {
-      L.preview = { x: 60, y: top + 8, w: W - 120, h: 48 };
-      if (cfg.source !== 'timed') L.sendButton = { x: (W - 300) / 2, y: top + 76, w: 300, h: 72 };
-      L.height = (L.sendButton ? L.sendButton.y + L.sendButton.h : L.preview.y + L.preview.h) + 28;
+      // The row of next cars (SJ.RowSource; for a timer, just what comes next).
+      // Its width is SJ.ROW_ROOM units: five short cars or two long ones fill it.
+      L.row = { x: 60, y: top + 14, w: W - 120, h: 64, gap: 12 };
+      L.height = L.row.y + L.row.h + (cfg.source === 'timed' ? 44 : 32);
+      L.rowBoxes = function (sizes) {
+        var r = L.row, unit = (r.w + r.gap) / SJ.ROW_ROOM, x = r.x;
+        return sizes.map(function (size) {
+          var w = SJ.ROW_WIDTH[size] * unit - r.gap, b = { x: x, y: r.y, w: w, h: r.h };
+          x += w + r.gap;
+          return b;
+        });
+      };
+      L.rowAt = function (x, y, sizes) {
+        var boxes = L.rowBoxes(sizes);
+        for (var i = 0; i < boxes.length; i++) if (inRect(boxes[i], x, y)) return i;
+        return -1;
+      };
     }
 
     function inRect(r, x, y) { return r && x >= r.x && y >= r.y && x < r.x + r.w && y < r.y + r.h; }
 
-    // What is under a stage point: a board cell, a lot cell, a queue column or the button.
+    // What is under a stage point: a board cell, a lot cell, a queue column or the row.
     L.cellAt = function (x, y) {
       var best = null, bestD = Infinity;
       cells.forEach(function (c) {
@@ -171,7 +277,7 @@
         if (inRect(lr, x, y)) return { kind: 'lot', x: Math.floor((x - lr.x) / L.lot.cell), y: Math.floor((y - lr.y) / L.lot.cell) };
       }
       if (L.queueColumn) for (var i = 0; i < 3; i++) if (inRect(L.queueColumn(i), x, y)) return { kind: 'column', index: i };
-      if (inRect(L.sendButton, x, y)) return { kind: 'send' };
+      if (inRect(L.row, x, y)) return { kind: 'row' };
       return null;
     };
     return L;

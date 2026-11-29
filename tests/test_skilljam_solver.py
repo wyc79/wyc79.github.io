@@ -62,6 +62,26 @@ class Queue(unittest.TestCase):
 
 
 @needs_node
+class Row(unittest.TestCase):
+    def test_row_search_finds_the_order(self):
+        # Sending the list in order loses; picking the green car out of the row first wins.
+        got = run_sj(PRELUDE + """
+            const lv = Object.assign({}, ORDER_BOARD, { source: 'button', scripts: { loop: 'RS GS' } });
+            const r = SJ.checkRow(cfgFrom(lv)), inOrder = SJ.simulateTimed(cfgFrom(lv));
+            const none = SJ.checkRow(cfgFrom(Object.assign({}, lv, { scripts: { loop: 'GS' } })));
+            const endless = SJ.checkRow(cfgFrom(Object.assign({}, lv, { supply: 'endless' })));
+            console.log(JSON.stringify([r.verdict, r.solution, inOrder.win, none.verdict, endless.verdict]));
+        """)
+        self.assertEqual(got, ["solvable", [1, 0], False, "unsolvable", "unknown"])
+
+    def test_built_in_lane_level_checks_quickly(self):
+        got = run_sj(PRELUDE + """
+            console.log(JSON.stringify(RUNS.filter(([n]) => n === 'lane').map(([n, p]) => { const r = SJ.checkRow(cfgOf(n, p)); return [r.verdict, r.nodes < 200]; })));
+        """, timeout=300)
+        self.assertEqual(got, [["solvable", True], ["solvable", True]])
+
+
+@needs_node
 class Parking(unittest.TestCase):
     def test_parking_solver_finds_order(self):
         got = run_sj(PRELUDE + """
@@ -126,7 +146,7 @@ class CheckLevel(unittest.TestCase):
               lane.verdict.kind, lane.verdict.ok, park.verdict.kind, park.verdict.ok, endless.verdict.kind,
               broken.errors.length, broken.verdict, empty.errors.length, empty.verdict]));
         """, timeout=300)
-        self.assertEqual(got, [[], "queue", "solvable", True, "timed", True, "parking", True, "endless",
+        self.assertEqual(got, [[], "queue", "solvable", True, "pick", True, "parking", True, "endless",
                                1, None, 1, None])
 
     def test_capacity_table(self):

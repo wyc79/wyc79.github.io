@@ -1,5 +1,5 @@
 // Skill Jam's level editor. Edit mode stops the game clock and shows the
-// level as it starts; the tools paint stones, park and turn cars, or erase.
+// level as it starts; the tools paint stones, park, edit and turn cars, or erase.
 // Every change is a new level (scripts/skilljam/edit.js), so undo is a stack.
 // The level is saved in this browser as "My level", and a Web Worker checks
 // after each change whether it can be cleared (scripts/skilljam/worker.js).
@@ -14,11 +14,13 @@
       dirs: { E: 'East →', S: 'South ↓', W: 'West ←', N: 'North ↑' },
       hint: {
         stone: 'Click or drag on the board to place stones of the chosen colour.',
-        car: 'Click an empty lot cell to park a car there; click a car to turn it.',
+        car: 'Click an empty lot cell to park a car with the colour, skill and facing chosen here. Click a parked car to edit it.',
         erase: 'Click stones or cars to remove them.'
       },
+      editing: function (name) { return 'Editing ' + name + ': change its colour, skill or facing here. Click it again to turn it.'; },
       noLot: 'Switch the car source to Parking lot to park cars.',
-      doesntFit: "That car doesn't fit there.",
+      doesntFit: function (name, n) { return 'No room there for ' + name + ' (' + n + (n > 1 ? ' cells' : ' cell') + ' long). Pick a shorter skill or clear some space.'; },
+      noRoom: 'No room for that change where the car stands.',
       checking: 'Checking…',
       timedOk: function (s) { return 'Clears in ' + s + ' s with this car list.'; },
       timedNo: "Doesn't clear with this car list.",
@@ -40,11 +42,13 @@
       dirs: { E: '朝东 →', S: '朝南 ↓', W: '朝西 ←', N: '朝北 ↑' },
       hint: {
         stone: '在棋盘上点击或拖动，放下所选颜色的石头。',
-        car: '点停车场空格停一辆车；点已有的车可以转向。',
+        car: '点停车场空格，按这里选的颜色、技能和朝向停一辆车；点已停的车可以修改它。',
         erase: '点石头或车把它删掉。'
       },
+      editing: function (name) { return '正在修改' + name + '：在这里改颜色、技能或朝向；再点一次这辆车可以转向。'; },
       noLot: '先把来车方式改成"停车场"，才能停车。',
-      doesntFit: '那里放不下这辆车。',
+      doesntFit: function (name, n) { return '那里放不下' + name + '（' + n + ' 格长）。换个短一点的技能，或者先腾出空位。'; },
+      noRoom: '车停的位置放不下这样的修改。',
       checking: '校验中…',
       timedOk: function (s) { return '按这份车辆表，' + s + ' 秒通关。'; },
       timedNo: '按这份车辆表无法通关。',
@@ -73,7 +77,7 @@
     var canvas = root.querySelector('.sj-canvas');
     var view = page.view;
     var q = function (sel) { return panel.querySelector(sel); };
-    var ed = { on: false, doc: null, undo: [], tool: 'stone', color: 'G', skill: 'Python', dir: 'E',
+    var ed = { on: false, doc: null, undo: [], tool: 'stone', color: 'G', skill: 'Python', dir: 'E', sel: -1,
       stroke: false, hover: null, seq: 0, worker: null, timer: 0, lastCell: null };
 
     // ----- Building the controls that depend on data -----
@@ -87,9 +91,10 @@
         b.setAttribute('data-sj-color', letter);
         b.setAttribute('aria-pressed', letter === ed.color ? 'true' : 'false');
         b.setAttribute('aria-label', T().colors[i]);
-        b.style.background = SJ.View.HEX[i];
         b.style.color = SJ.View.textOn(i);
-        b.textContent = letter;
+        var shape = SJ.stoneShape(i, null, !!(page.colorBlind && page.colorBlind()));
+        b.innerHTML = '<svg viewBox="-120 -120 240 240" aria-hidden="true" focusable="false"><path fill="' + SJ.View.HEX[i] +
+          '" d="' + SJ.stonePath(shape, 118) + '"/></svg><span>' + letter + '</span>';
         box.appendChild(b);
       });
     }
@@ -146,7 +151,44 @@
     function undo() {
       if (!ed.undo.length) return;
       ed.doc = ed.undo.pop();
+      ed.sel = -1;
       changed();
+    }
+
+    // ----- The selected car (Cars tool): the colour, skill and facing
+    // controls show it, and changing them changes it. -----
+    function selectedCar() { return ed.sel >= 0 && ed.doc && ed.doc.lot ? ed.doc.lot.cars[ed.sel] || null : null; }
+    function select(i) {
+      ed.sel = i;
+      var c = selectedCar();
+      if (!c) ed.sel = -1;
+      else { ed.skill = c.skill; ed.color = c.color; ed.dir = c.dir; }
+      syncCarPick();
+      view.draw(0);
+    }
+    function changeSelected(changes) {
+      if (ed.tool !== 'car' || !selectedCar()) return;
+      var next = SJ.editChangeCar(ed.doc, ed.sel, changes);
+      if (next) commit(next);
+      else say(T().noRoom);
+      select(ed.sel);                      // the controls show the car as it now is
+    }
+    function removeSelected() {
+      var c = selectedCar();
+      if (!c) return;
+      ed.sel = -1;
+      commit(SJ.editRemoveAt(ed.doc, c.x, c.y));
+    }
+    function syncCarPick() {
+      var c = selectedCar(), t = T();
+      q('[data-sj-skill]').value = ed.skill;
+      q('[data-sj-dir]').value = ed.dir;
+      panel.querySelectorAll('[data-sj-color]').forEach(function (x) {
+        x.setAttribute('aria-pressed', x.getAttribute('data-sj-color') === ed.color ? 'true' : 'false');
+      });
+      q('[data-sj-act="removecar"]').disabled = !c;
+      q('[data-sj-hint]').textContent = ed.tool === 'car' && ed.doc && ed.doc.source !== 'parking' ? t.noLot
+        : c ? t.editing(view.label(c)) : t.hint[ed.tool];
     }
 
     // ----- Edit mode on / off -----
@@ -163,6 +205,7 @@
       if (edit) {
         ed.doc = page.current();
         ed.undo = [];
+        ed.sel = -1;
         syncForm();
         page.preview(ed.doc);
         scheduleCheck();
@@ -182,9 +225,11 @@
         var idx = SJ.carIndexAt(doc, cell.x, cell.y);
         if (ed.tool === 'erase') { commit(SJ.editRemoveAt(doc, cell.x, cell.y)); return; }
         if (ed.tool !== 'car') return;
-        if (idx >= 0) { commit(SJ.editRotateCar(doc, idx)); return; }
-        var next = SJ.editPlaceCar(doc, { skill: ed.skill, color: ed.color, x: cell.x, y: cell.y, dir: ed.dir });
-        if (next) commit(next); else say(T().doesntFit);
+        if (idx >= 0 && idx === ed.sel) { commit(SJ.editRotateCar(doc, idx)); select(idx); return; }   // a second click turns it
+        if (idx >= 0) { select(idx); return; }
+        var next = SJ.editPlaceCarNear(doc, { skill: ed.skill, color: ed.color, x: cell.x, y: cell.y, dir: ed.dir });
+        if (next) { commit(next); select(next.lot.cars.length - 1); }
+        else say(T().doesntFit(view.label({ skill: ed.skill }), SJ.skillSize(ed.skill) + 1));
       }
     }
     function sameCell(a, b) {
@@ -236,19 +281,31 @@
         c.stroke();
       } else if (h && h.kind === 'lot' && L.lot) {
         if (ed.tool === 'car' && SJ.carIndexAt(ed.doc, h.x, h.y) < 0) {
-          var ghost = { skill: ed.skill, x: h.x, y: h.y, dir: ed.dir };
-          var ok = !!SJ.editPlaceCar(ed.doc, Object.assign({ color: ed.color }, ghost));
-          var cells = SJ.lotCells(ghost), a = L.lotCellRect(cells[0][0], cells[0][1]);
-          var z = L.lotCellRect(cells[cells.length - 1][0], cells[cells.length - 1][1]);
-          c.setLineDash(ok ? [] : [6, 5]);
-          view.roundRect(a.x + 4, a.y + 4, z.x + z.w - a.x - 8, z.y + z.h - a.y - 8, 10);
+          // Where the car would actually park (it may shift or turn to fit); dashed when it can't.
+          var ghost = { skill: ed.skill, color: ed.color, x: h.x, y: h.y, dir: ed.dir };
+          var placed = SJ.editPlaceCarNear(ed.doc, ghost);
+          if (placed) ghost = placed.lot.cars[placed.lot.cars.length - 1];
+          c.setLineDash(placed ? [] : [6, 5]);
+          carOutline(c, L, ghost, 4);
           c.stroke();
         } else {
           var r = L.lotCellRect(h.x, h.y);
           c.strokeRect(r.x + 2, r.y + 2, r.w - 4, r.h - 4);
         }
       }
+      var sel = ed.tool === 'car' && L.lot ? selectedCar() : null;
+      if (sel) {
+        c.setLineDash([]);
+        c.lineWidth = 3.5;
+        carOutline(c, L, sel, -3);
+        c.stroke();
+      }
       c.restore();
+    }
+    function carOutline(c, L, car, inset) {
+      var cells = SJ.lotCells(car), a = L.lotCellRect(cells[0][0], cells[0][1]);
+      var z = L.lotCellRect(cells[cells.length - 1][0], cells[cells.length - 1][1]);
+      view.roundRect(a.x + inset, a.y + inset, z.x + z.w - a.x - 2 * inset, z.y + z.h - a.y - 2 * inset, 10);
     }
 
     // ----- The settings form -----
@@ -283,7 +340,8 @@
       });
       panel.setAttribute('data-layout', d.layout);
       q('[data-sj-carpick]').hidden = ed.tool !== 'car';
-      q('[data-sj-hint]').textContent = ed.tool === 'car' && d.source !== 'parking' ? T().noLot : T().hint[ed.tool];
+      if (!selectedCar()) ed.sel = -1;
+      syncCarPick();
       q('[data-sj-act="undo"]').disabled = !ed.undo.length;
     }
 
@@ -322,6 +380,7 @@
       // Hand-typed fields can describe an impossible level; keep the last good one and say why.
       var check = next && SJ.parseLevel(SJ.levelToJson(next));
       if (check && check.error) { renderChecks({ errors: [check.error], capacity: [], verdict: null }); return; }
+      if (next && next !== d) ed.sel = -1;     // resizing the lot can drop cars, so a selection may point elsewhere
       commit(next);
     }
     panel.addEventListener('change', onField);
@@ -392,19 +451,23 @@
       if (!b) return;
       if (b.hasAttribute('data-sj-tool')) {
         ed.tool = b.getAttribute('data-sj-tool');
+        ed.sel = -1;
         panel.querySelectorAll('[data-sj-tool]').forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
         syncForm();
+        view.draw(0);
         return;
       }
       if (b.hasAttribute('data-sj-color')) {
         ed.color = b.getAttribute('data-sj-color');
         panel.querySelectorAll('[data-sj-color]').forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+        changeSelected({ color: ed.color });
         return;
       }
       var act = b.getAttribute('data-sj-act'), t = T();
       if (act === 'undo') undo();
       else if (act === 'play') setMode(false);
-      else if (act === 'reset') commit(SJ.parseLevel(SJ.BUILTIN_LEVELS.default).doc);
+      else if (act === 'removecar') removeSelected();
+      else if (act === 'reset') { ed.sel = -1; commit(SJ.parseLevel(SJ.BUILTIN_LEVELS.default).doc); }
       else if (act === 'autofill') {
         var g = SJ.generateScript(SJ.makeConfig(ed.doc));
         if (!g) { say(t.autofillNone); return; }
@@ -438,12 +501,16 @@
           var cfg = SJ.makeConfig(p.doc);
           SJ.createSource(cfg, new SJ.GameModel(cfg));
         } catch (err) { say(T().importFailed(err && err.message ? err.message : String(err))); return; }
+        ed.sel = -1;
         commit(p.doc);
         say(T().imported);
       });
     });
-    q('[data-sj-skill]').addEventListener('change', function (e) { ed.skill = e.target.value; });
-    q('[data-sj-dir]').addEventListener('change', function (e) { ed.dir = e.target.value; });
+    q('[data-sj-skill]').addEventListener('change', function (e) { ed.skill = e.target.value; changeSelected({ skill: ed.skill }); });
+    q('[data-sj-dir]').addEventListener('change', function (e) { ed.dir = e.target.value; changeSelected({ dir: ed.dir }); });
+    canvas.addEventListener('keydown', function (e) {
+      if (ed.on && (e.key === 'Delete' || e.key === 'Backspace') && selectedCar()) { e.preventDefault(); removeSelected(); }
+    });
 
     root.querySelectorAll('[data-sj-mode]').forEach(function (b) {
       b.addEventListener('click', function () {
@@ -456,6 +523,7 @@
       if (!ed.on) return;
       ed.doc = page.current();
       ed.undo = [];
+      ed.sel = -1;
       syncForm();
       scheduleCheck();
     });
@@ -466,6 +534,7 @@
       e.preventDefault();
       undo();
     });
+    root.addEventListener('sj-cbchange', buildPalette);
     window.addEventListener('yc-langchange', function () {
       buildPalette();
       buildSkills();

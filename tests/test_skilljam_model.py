@@ -1,5 +1,5 @@
-"""Skill Jam rules: the game model, car supplies, and the button / timed /
-queue car sources, on tiny levels."""
+"""Skill Jam rules: the game model, car supplies, and the pick-a-car row /
+timed / queue car sources, on tiny levels."""
 
 import unittest
 
@@ -89,20 +89,61 @@ class Model(unittest.TestCase):
 
 @needs_node
 class Sources(unittest.TestCase):
-    def test_tap_source_drops_blocked_taps(self):
-        got = run_sj(TINY + """
-            const cfg = tiny('ring', [[G], [G], [G], [G], [G], [G]], { vehicles: [car(G, S), car(Y, S)] });
-            const m = new SJ.GameModel(cfg), src = new SJ.TapSource(new SJ.ScriptedSupply(cfg.vehicles)), out = [];
-            for (let i = 0; i < 120; i++) src.tick(DT, m);
-            out.push(m.usedSlots());
-            src.request(); src.tick(0, m); out.push(m.usedSlots());
-            src.request(); src.tick(0, m); src.tick(0, m); out.push(m.usedSlots());   // entry taken: tap dropped
-            for (let i = 0; i < 60; i++) m.tick(DT);
-            src.tick(0, m); out.push(m.usedSlots());                                  // no replay of the dropped tap
-            src.request(); src.tick(0, m); out.push(m.usedSlots(), m.vehicles[1].spec.color);
-            console.log(JSON.stringify(out));
+    ROW = TINY + """
+        const row = specs => {
+          const cfg = tiny('ring', [[G], [G], [G], [G], [G], [G]], { vehicles: specs });
+          return { m: new SJ.GameModel(cfg), src: new SJ.RowSource(new SJ.ScriptedSupply(specs)) };
+        };
+        const sizes = src => src.row.map(s => s.size);
+    """
+
+    def test_row_holds_as_many_cars_as_fit(self):
+        # Room for 10: a short car takes 2, a medium 3, a long 5; the row keeps the list's order.
+        got = run_sj(self.ROW + """
+            const of = list => sizes(row(list.map(s => car(G, s))).src);
+            console.log(JSON.stringify([of([S, S, S, S, S, S]), of([L, L, L]), of([M, M, M, S, S]), of([L, S, L, S]),
+              SJ.ROW_ROOM, SJ.ROW_WIDTH]));
         """)
-        self.assertEqual(got, [0, 1, 1, 1, 2, 1])
+        self.assertEqual(got, [[0, 0, 0, 0, 0], [2, 2], [1, 1, 1], [2, 0], 10, [2, 3, 5]])
+
+    def test_any_car_in_the_row_can_go_and_the_row_refills_in_order(self):
+        got = run_sj(self.ROW + """
+            const { m, src } = row([car(G, S), car(Y, S), car(R, S), car(B, S), car(G, M), car(Y, S)]);
+            const before = src.row.map(s => s.color);
+            src.request(2); src.tick(0, m);
+            console.log(JSON.stringify([before, m.vehicles[0].spec.color, src.row.map(s => s.color), sizes(src), src.version]));
+        """)
+        # G Y R B take 8 and the medium G (3) doesn't fit; once R goes, it does, and the last short Y doesn't.
+        self.assertEqual(got, [[0, 1, 3, 4], 3, [0, 1, 4, 0], [0, 0, 0, 1], 1])
+
+    def test_row_keeps_a_car_the_road_cannot_take(self):
+        got = run_sj(self.ROW + """
+            const { m, src } = row([car(G, S), car(Y, S)]);
+            src.request(1); src.tick(0, m);
+            src.request(0); src.tick(0, m);                   // the entry is still taken: nothing goes, nothing is lost
+            const mid = [m.usedSlots(), src.row.map(s => s.color)];
+            for (let i = 0; i < 60; i++) m.tick(DT);
+            src.tick(0, m);                                   // and the dropped pick isn't replayed later
+            console.log(JSON.stringify([mid, m.usedSlots(), src.row.map(s => s.color)]));
+        """)
+        self.assertEqual(got, [[1, [0]], 1, [0]])
+
+    def test_row_runs_out(self):
+        got = run_sj(self.ROW + """
+            const { m, src } = row([car(G, S)]);
+            const before = src.exhausted();
+            src.request(0); src.tick(0, m);
+            console.log(JSON.stringify([before, src.exhausted(), src.row.length, m.sourceExhausted]));
+        """)
+        self.assertEqual(got, [False, True, 0, True])
+
+    def test_endless_row_is_never_empty(self):
+        got = run_sj(TINY + """
+            const cfg = tiny('ring', [[G], [Y], [G], [Y], [G], [G]], { source: 'button', supply: 'endless' });
+            const src = SJ.createSource(cfg, new SJ.GameModel(cfg));
+            console.log(JSON.stringify([src.row.length > 0, src.exhausted()]));
+        """)
+        self.assertEqual(got, [True, False])
 
     def test_timed_source_waits_for_interval(self):
         got = run_sj(TINY + """
@@ -138,7 +179,7 @@ class Sources(unittest.TestCase):
             });
             console.log(JSON.stringify(names));
         """)
-        self.assertEqual(got, ["TapSource", "TimedSource", "QueueSource"])
+        self.assertEqual(got, ["RowSource", "TimedSource", "QueueSource"])
 
 
 if __name__ == "__main__":

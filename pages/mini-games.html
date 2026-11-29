@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en" data-theme="auto">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title data-en="Mini Games - Yuanchen Wang" data-zh="小游戏 - 王元辰">Mini Games - Yuanchen Wang</title>
+  <meta name="description" content="The small games built into Yuanchen Wang's portfolio: Skill Jam, a parking-lot puzzle with his skills as the cars and a live level editor; a flip-card memory game of his projects; and the stone EXP bar at the top of every page, which both games pay into." data-zh="王元辰作品集里内置的小游戏：以他的技能为车的停车场益智游戏 Skill Jam（技能停车场），带实时关卡编辑器；用他的项目图片做的翻牌记忆游戏；以及每页顶部的石头经验条，两款游戏的奖励都会进入这里。" />
+  <meta name="page-title" content="Mini Games" data-zh="小游戏" />
+  <link rel="icon" type="image/png" href="../images/wyc.png" />
+  <link rel="stylesheet" href="../styles.css" />
+  <script src="../scripts/analytics.js" data-ga-id="G-C9FHKV9CXJ"></script>
+  <script src="../scripts/page-header.js"></script>
+  <script src="../scripts/i18n.js"></script>
+  <script src="../scripts/project-hero.js"></script>
+  <script src="../scripts/theme.js"></script>
+  <script src="../scripts/stone-renderer.js" defer></script>
+  <script src="../scripts/chat-widget.js" defer></script>
+  <script src="../scripts/stone-exp.js" defer></script>
+</head>
+
+<body>
+  <div class="wrap">
+    <header class="page-head" data-page-header></header>
+
+    <main>
+      <section class="project-hero">
+        <span class="sr-only" role="img" aria-label="Skill Jam in edit mode: a ring of coloured stones above a parking lot jammed with cars named after skills, beside the editor's tools and a check that reads Solvable." data-al-en="Skill Jam in edit mode: a ring of coloured stones above a parking lot jammed with cars named after skills, beside the editor's tools and a check that reads Solvable." data-al-zh="Skill Jam 编辑模式：一圈彩色石头下方是塞满技能车的停车场，旁边是编辑器工具和显示&ldquo;有解&rdquo;的校验结果。"></span>
+        <div class="project-hero__content">
+          <h2 class="project-hero__title"><span data-lang="en">Mini Games</span><span data-lang="zh">小游戏</span></h2>
+          <div class="project-hero__meta">
+            <div class="project-hero__meta-item"><span data-lang="en">Role: Game &amp; Tools Programming, Level Design</span><span data-lang="zh">职责：玩法与工具开发、关卡设计</span></div>
+            <div class="project-hero__meta-item"><span data-lang="en">Tools: JavaScript, Canvas 2D, Web Workers</span><span data-lang="zh">工具：JavaScript、Canvas 2D、Web Worker</span></div>
+            <div class="project-hero__meta-item"><span data-lang="en">Type: Browser games built into this site</span><span data-lang="zh">类型：内置在本站的网页小游戏</span></div>
+          </div>
+        </div>
+        <figure class="project-hero__media"><img src="../images/skill_jam.jpg" alt="" /></figure>
+      </section>
+
+      <section class="project-body">
+
+        <section class="project-block">
+          <p class="meta"><span data-lang="en">This site has three small games in it, each played where it fits: Skill Jam below the list on the Skills page, the flip card game at the end of Projects, and the stone EXP bar at the top of every page. Winning either of the first two pays the EXP bar in tools. This page explains how they work.</span><span data-lang="zh">本站里有三个小游戏，各自放在合适的页面：Skill Jam（技能停车场）在「技能」页的技能列表下方，翻牌游戏在「项目」页末尾，石头经验条在每一页的顶部。赢下前两款游戏，都会以工具的形式奖励给经验条。这一页介绍它们是怎么做的。</span></p>
+        </section>
+
+        <section class="project-block" id="skill-jam">
+          <h3><span data-lang="en">Skill Jam</span><span data-lang="zh">Skill Jam 技能停车场</span></h3>
+          <p class="page-links"><a href="skills.html#skill-jam"><span data-lang="en">Play it on the Skills page &rarr;</span><span data-lang="zh">去「技能」页试玩 &rarr;</span></a></p>
+
+          <div class="two-col">
+            <div>
+              <h4><span data-lang="en">What</span><span data-lang="zh">做了什么</span></h4>
+              <p class="meta"><span data-lang="en">Skill Jam is a small puzzle game played below the skills on the Skills page. Under a ring of coloured stones sits a parking lot jammed with cars, each named after one of my skills. A car is as long as its name: C and R are short, Python is medium, Project management is long, and longer cars carry more. Tap a car and it drives straight ahead; it only gets out if nothing is in its way and the road has room. On the road it collects stones of its colour from the inner ring, and the ring refills from outside. The puzzle is the order: unjam the lot so each car leaves while its colour is showing.</span><span data-lang="zh">Skill Jam（技能停车场）是一款放在「技能」页技能列表下方的小型益智游戏。一圈彩色石头下方，是一个塞满车的停车场，每辆车都以我的一项技能命名。车的长短跟名字一样：C、R 是短车，Python 是中车，项目管理是长车，车越长装得越多。点一辆车，它会朝车头方向直开出去；前方没有车挡路、道路上也有空位，才能开出停车场。上路后，车会收走内圈中与自己同色的石头，外圈的石头随后向内补位。谜题在于出车顺序：一边疏通停车场，一边让每辆车在自己的颜色露出来时出发。</span></p>
+              <p class="meta"><span data-lang="en">The game also holds the tool I build levels with. Switch to Edit to paint stones, park cars and change their skill, colour or facing, or change the board, the road and where cars come from. After every change, a checker running in the background says whether the level can still be cleared.</span><span data-lang="zh">游戏里同时带着我用来做关卡的工具。切到"编辑"，就能摆放石头、停车并修改车的技能、颜色和朝向，也可以修改棋盘、道路和来车方式。每改一处，后台运行的校验器都会告诉你这一关是否还能通关。</span></p>
+            </div>
+
+            <div>
+              <h4><span data-lang="en">My contributions</span><span data-lang="zh">我的贡献</span></h4>
+              <ul>
+                <li data-lang="en">Designed and built all of it: the rules, the parking-lot mechanic, the canvas view and its animation, the editor, the checker and its Web Worker, and the tests.</li>
+                <li data-lang="zh">独立设计并实现了全部内容：游戏规则、停车场玩法、Canvas 画面与动画、关卡编辑器、校验器及其 Web Worker，以及自动化测试。</li>
+                <li data-lang="en">Designed the default level with the checker: four rings, 60 stones and 18 skill cars, almost all boxed in at the start.</li>
+                <li data-lang="zh">借助校验器设计了默认关卡：四圈共 60 颗石头、18 辆技能车，开局时几乎所有车都被堵住。</li>
+                <li data-lang="en">Tied it into this site: clearing the default level unlocks the Pickaxe in the stone EXP bar at the top of every page, and clearing a level you built (20+ stones) unlocks the Pile driver.</li>
+                <li data-lang="zh">把它接入了本站：通关默认关卡会解锁每页顶部石头经验条里的镐，通关自己做的关卡（20 颗石头以上）会解锁打桩机。</li>
+              </ul>
+
+              <h4><span data-lang="en">Highlights</span><span data-lang="zh">亮点</span></h4>
+              <p class="pill-list">
+                <span class="pill">Gameplay systems</span>
+                <span class="pill">Level editor</span>
+                <span class="pill">Solver</span>
+                <span class="pill">Data-driven levels</span>
+                <span class="pill">Web Workers</span>
+                <span class="pill">Canvas 2D</span>
+                <span class="pill">JavaScript</span>
+                <span class="pill">Testing</span>
+              </p>
+            </div>
+          </div>
+
+          <h4><span data-lang="en">How it&rsquo;s built</span><span data-lang="zh">如何实现</span></h4>
+
+          <h5><span data-lang="en">One set of rules, three users</span><span data-lang="zh">一套规则，三处使用</span></h5>
+          <p class="meta"><span data-lang="en">The rules are plain JavaScript with no drawing in them: time only enters through a tick function, and the view learns what happened through events. The same files run the game on the page, the checker in a Web Worker, and a Node test suite. Every level runs on a fixed 1/60-second step with seeded random numbers, so it plays out in exactly the same frame every time, which is what lets the checker&rsquo;s answer be trusted.</span><span data-lang="zh">游戏规则是纯 JavaScript，不包含任何绘制代码：时间只通过 tick 函数进入，画面通过事件得知发生了什么。同一套文件既在页面上运行游戏，也在 Web Worker 中运行校验器，还在 Node 中跑测试。每一关都以固定的 1/60 秒步长运行，随机数也使用固定种子，因此每次都会在完全相同的帧上得出结果，校验器的结论因此可信。</span></p>
+
+          <h5><span data-lang="en">Car sources you can swap</span><span data-lang="zh">可替换的来车方式</span></h5>
+          <p class="meta"><span data-lang="en">Where the next car comes from is one small interface. The parking lot is one implementation; a row of the next cars to pick from, a timer and a three-column queue are others. The board, the road and the rules don&rsquo;t know which one feeds them. Choose Ring or Lane in the level menu to play the other sources, or switch a level&rsquo;s source in the editor and replay it.</span><span data-lang="zh">"下一辆车从哪里来"只是一个很小的接口。停车场是其中一种实现，从一排车里任选、定时来车和三列排队是另外几种；棋盘、道路和规则都不关心车从哪种方式来。在关卡菜单里选"圆环"或"货道"可以体验其他来车方式，也可以在编辑器里给同一关换一种来车方式再玩一遍。</span></p>
+
+          <h5><span data-lang="en">A checker that plays the level</span><span data-lang="zh">会自己玩一遍的校验器</span></h5>
+          <p class="meta"><span data-lang="en">The checker searches the moments where a player must choose (which parked car, which car from the row, which queue column) depth first, replaying the level for each branch. It drops branches where some colour can no longer get enough car room, remembers positions already proven to be dead ends, and stops at a node budget with &ldquo;couldn&rsquo;t decide&rdquo; rather than freezing the page. In the editor it runs in a Web Worker after each change, and only the answer for the latest version of the level is shown.</span><span data-lang="zh">校验器对玩家需要做选择的时刻（开哪辆车、从一排里选哪辆、取哪一列）做深度优先搜索，每个分支都从头重放一遍关卡。某种颜色已不可能凑够车容量的分支会被剪掉，已证明走不通的局面会被记住，搜索达到节点上限时会给出"无法判断"，而不会卡住页面。在编辑器里，校验器在每次修改后于 Web Worker 中运行，并且只显示最新版本关卡的结果。</span></p>
+          <p class="meta"><span data-lang="en">I built the default level&rsquo;s lot backwards with it. Starting from a leaving order that clears the board, the last car to leave is placed first, and every earlier car must have a clear way out while blocking some of the cars that leave after it. The search kept layouts where random tapping loses but a player who sends the colours that are showing usually wins.</span><span data-lang="zh">默认关卡的停车场就是用它倒着搭出来的：先找一个能清空棋盘的离场顺序，从最后离场的车开始摆放，之后每辆更早离场的车都必须有一条畅通的出路，同时挡住一些比它晚走的车。最后保留下来的布局是：随便乱点会输，而优先派出颜色已经露出来的车，通常能赢。</span></p>
+
+          <h5><span data-lang="en">Levels as data</span><span data-lang="zh">关卡即数据</span></h5>
+          <p class="meta"><span data-lang="en">A level is a short JSON file: the board as strings with one letter per stone, then the road, the car source, and either the lot or the list of cars. The editor keeps your level in this browser and can export, import or copy it. Every edit produces a new level object, so undo is just a stack.</span><span data-lang="zh">一个关卡就是一个简短的 JSON 文件：棋盘用字符串表示，一个字母代表一颗石头，再加上道路、来车方式，以及停车场或车辆列表。编辑器会把关卡保存在本浏览器中，也可以导出、导入或复制。每一次修改都会生成一个新的关卡对象，所以撤销只是一个栈。</span></p>
+
+          <h5><span data-lang="en">Stones you can tell apart</span><span data-lang="zh">分得清的石头</span></h5>
+          <p class="meta"><span data-lang="en">Every stone is a pebble of its own: an oval of its own length, lying its own way, with knobbly sides, seeded by the stone&rsquo;s id, so the ring looks like a pile of rocks rather than stamped tiles and a stone keeps its look as it moves. Colour is what you play by. The Colour-blind button turns the whole game grey and gives each colour its own shape instead (triangle, diamond, square, round, hexagon, octagon), shown on the cars as well, so the game never depends on telling colours apart.</span><span data-lang="zh">每颗石头都是独一无二的鹅卵石：长短不一、朝向不一、边缘带点起伏，样子由石头的编号决定，所以整圈看起来像一堆石头而不是印出来的格子，石头移动时样子也保持不变。玩的时候主要看颜色；点"色盲模式"后整个游戏变成灰色，每种颜色换成各自的形状（三角、菱形、方形、圆形、六边形、八边形），车上也会标出来，所以完全不需要分辨颜色也能玩。</span></p>
+        </section>
+
+        <section class="project-block" id="flip-cards">
+          <h3><span data-lang="en">Flip Card Minigame</span><span data-lang="zh">翻牌小游戏</span></h3>
+          <p class="page-links"><a href="projects.html#flip-game"><span data-lang="en">Play it on Projects &rarr;</span><span data-lang="zh">去「项目」页试玩 &rarr;</span></a></p>
+          <p class="meta"><span data-lang="en">A memory game at the end of the Projects page. Its 28 cards hide 14 pairs of project pictures from this site; turn over two at a time to find every pair. It counts your moves, and the clock starts with the first card. The first win unlocks the Mallet in the stone EXP bar, and every win after that adds another one.</span><span data-lang="zh">放在「项目」页末尾的记忆游戏。28 张卡片背后是本站 14 个项目的成对图片，每次翻开两张，找出所有配对。游戏会记录步数，翻开第一张卡片时开始计时。第一次赢会解锁石头经验条里的木槌，之后每赢一次再送一个。</span></p>
+        </section>
+
+        <section class="project-block" id="stone-exp">
+          <h3><span data-lang="en">Stone EXP</span><span data-lang="zh">石头经验条</span></h3>
+          <p class="meta"><span data-lang="en">A small idle game in the masthead of every page, built around the stone that opens the AI chat. Lifetime EXP sets your level, and at level n you earn n stones a second while the tab is visible. Clicking around pays one second of income (at most once a second), and asking the AI stone a question pays fifteen. The first three levels each take a minute and a half; after that every level costs half as much again as the one before.</span><span data-lang="zh">每页顶部的一个小型放置游戏，围绕打开 AI 聊天的那块石头展开。累计经验决定等级，n 级时每秒获得 n 颗石头（仅在本页可见时）。随便点点能获得 1 秒的收益（每秒最多一次），向 AI 石头提问能获得 15 秒的收益。前三级各需要一分半钟，之后每一级所需经验是上一级的 1.5 倍。</span></p>
+          <p class="meta"><span data-lang="en">Stones buy tools that add to your income: the Chisel from the start, the Mallet after the flip game, the Pickaxe after Skill Jam&rsquo;s default level, and the Pile driver after a level you built in Skill Jam&rsquo;s editor with 20 or more stones. Each copy costs 15% more than the last. The games pay in tools rather than stones: a first win unlocks the tool and gives one free, and each repeat win gives another. Spending stones never lowers your EXP. Click the bar at the top of this page to open the workshop.</span><span data-lang="zh">石头可以用来买提高收益的工具：凿子一开始就能买，木槌在赢下翻牌游戏后解锁，镐在通关技能停车场默认关卡后解锁，打桩机在通关自己用技能停车场编辑器做的关卡（20 颗石头以上）后解锁。同一种工具每多买一个，价格涨 15%。游戏奖励的是工具而不是石头：第一次赢会解锁工具并赠送一个，之后每赢一次再送一个。花掉石头不会降低经验。点本页顶部的经验条可以打开石坊。</span></p>
+        </section>
+
+        <p class="page-links">
+          <a href="projects.html"><span data-lang="en">← Back to Projects</span><span data-lang="zh">← 返回项目</span></a>
+        </p>
+      </section>
+    </main>
+
+    <footer>
+      <p><span data-lang="en">© 2025–2026 Yuanchen Wang - HTML portfolio. Last updated 2026-11-28.</span><span data-lang="zh">© 2025–2026 Yuanchen Wang - 网页作品集。最后更新于 2026-11-28。</span></p>
+    </footer>
+  </div>
+</body>
+</html>

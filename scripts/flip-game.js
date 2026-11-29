@@ -16,7 +16,7 @@
     { key: 'ai-tarot', src: IMG_BASE + 'images/ai_tarot_thumbnail.jpg', alt: 'AI Tarot Projection - a Smith-Waite spread with one card face up' },
     { key: 'steam-launch-window', src: IMG_BASE + 'images/steam_launch_window_thumbnail.jpg', alt: 'Steam Launch Window - the Competition ahead heatmap' },
     { key: 'hold-the-gate', src: IMG_BASE + 'images/hold_the_gate_thumbnail.jpg', alt: 'Hold the Gate - screenshot' },
-    { key: 'skill-jam', src: IMG_BASE + 'images/skill_jam_thumbnail.jpg', alt: 'Skill Jam - skill cars in a parking lot beside the level editor' }
+    { key: 'skill-jam', src: IMG_BASE + 'images/skill_jam_thumbnail.jpg', alt: 'Skill Jam - a ring of coloured stones beside a parking lot of skill-named cars' }
   ];
 
   function initFlipGame() {

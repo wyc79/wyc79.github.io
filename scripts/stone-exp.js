@@ -21,7 +21,7 @@
   // ---------- Economy core ----------
 
   var CONFIG = {
-    firstLevelCosts: [30, 60, 90],   // Lv 1, 2, 3 each take 30 s on level income alone
+    firstLevelCosts: [90, 180, 270], // Lv 1, 2, 3 each take 90 s on level income alone
     levelGrowth: 1.5,                // every later level costs 1.5x the one before
     priceGrowth: 1.15,               // each owned copy of a tool raises its price 15%
     clickSeconds: 1,
@@ -33,7 +33,7 @@
       { id: 'chisel',  rate: 1,   base: 60,    game: null,           live: true },
       { id: 'mallet',  rate: 8,   base: 600,   game: 'flip',         live: true },
       { id: 'pickaxe', rate: 50,  base: 6000,  game: 'jam-default',  live: true },
-      { id: 'mason',   rate: 300, base: 60000, game: 'jam-custom',   live: true }
+      { id: 'piledriver', rate: 300, base: 60000, game: 'jam-custom', live: true }
     ]
   };
 
@@ -156,11 +156,11 @@
       tipMore: 'Click to open the workshop.',
       toolsTitle: 'Tools',
       each: 'each', owned: 'owned', buy: 'Buy', locked: 'Locked',
-      names: { chisel: 'Chisel', mallet: 'Mallet', pickaxe: 'Pickaxe', mason: 'Stonemason' },
+      names: { chisel: 'Chisel', mallet: 'Mallet', pickaxe: 'Pickaxe', piledriver: 'Pile driver' },
       unlockHow: {
         mallet: ['Win the ', 'flip game', ' on Projects to unlock.', 'projects.html#flip-game'],
-        pickaxe: ['Clear the ', 'Skill Jam', ' default level to unlock.', 'skill-jam.html'],
-        mason: ['Clear a level you built in the ', 'Skill Jam', ' editor (20+ stones) to unlock.', 'skill-jam.html']
+        pickaxe: ['Clear the ', 'Skill Jam', ' default level on Skills to unlock.', 'skills.html#skill-jam'],
+        piledriver: ['Clear a level you built in the ', 'Skill Jam', ' editor (20+ stones) to unlock.', 'skills.html#skill-jam']
       },
       levelUp: function (lv) { return ['Level ' + lv, 'Income +1/s.']; },
       unlocked: function (name) { return [name + ' unlocked', 'One free ' + name.toLowerCase() + ' added; more in the workshop.']; },
@@ -182,11 +182,11 @@
       tipMore: '点击打开石坊。',
       toolsTitle: '工具',
       each: '每个', owned: '已有', buy: '购买', locked: '未解锁',
-      names: { chisel: '凿子', mallet: '木槌', pickaxe: '镐', mason: '石匠' },
+      names: { chisel: '凿子', mallet: '木槌', pickaxe: '镐', piledriver: '打桩机' },
       unlockHow: {
         mallet: ['在「项目」页赢一局', '翻牌游戏', '即可解锁。', 'projects.html#flip-game'],
-        pickaxe: ['通关「', '技能停车场', '」默认关卡即可解锁。', 'skill-jam.html'],
-        mason: ['在「', '技能停车场', '」编辑器里做一关（20 颗石头以上）并通关即可解锁。', 'skill-jam.html']
+        pickaxe: ['在「技能」页通关「', '技能停车场', '」默认关卡即可解锁。', 'skills.html#skill-jam'],
+        piledriver: ['在「', '技能停车场', '」编辑器里做一关（20 颗石头以上）并通关即可解锁。', 'skills.html#skill-jam']
       },
       levelUp: function (lv) { return ['升到 ' + lv + ' 级', '收益 +1/秒。']; },
       unlocked: function (name) { return ['解锁' + name, '已赠送一个' + name + '，更多可在石坊购买。']; },
@@ -233,8 +233,9 @@
   // A filled rock silhouette: outlines read as a "no entry" sign at 12px.
   var STONE_GLYPH = '<svg class="xp-glyph" viewBox="0 0 16 16" aria-hidden="true" focusable="false">' +
     '<path d="M1.5 12.5 3 6.5 7 3l5 .5 2.5 4.5-1 5.5Z"/></svg>';
-  // Line tools in currentColor. Each strikes the same small block at the lower left;
-  // .xp-strike rotates about the grip so the head travels to the block.
+  // Line tools in currentColor. Each strikes the same small block at the lower left:
+  // .xp-strike rotates a hand tool about its grip so the head travels to the block;
+  // the pile driver's ram (.xp-pound) drops down its rails onto the pile instead.
   var TOOL_ART = {
     chisel: '<g class="xp-strike" style="transform-origin:38px 10px">' +
       '<path d="M33 6l8 8-5 5-8-8z"/><path d="M30.5 13.5 16 28l-2.5 4.5L18 30l14.5-14.5"/></g>',
@@ -242,8 +243,9 @@
       '<path d="M40 8 25.8 22.2"/><path d="M25.8 33.5 31.5 27.8 20.2 16.5 14.5 22.2Z"/></g>',
     pickaxe: '<g class="xp-strike" style="transform-origin:40px 8px">' +
       '<path d="M40 8 21.4 24.6"/><path class="xp-head-stroke" d="M10.1 20.3Q25 21 25.7 35.9"/></g>',
-    mason: '<circle cx="34" cy="9" r="3.5"/><path d="M34 13v13l-4 10M34 26l4 10"/>' +
-      '<g class="xp-strike" style="transform-origin:34px 17px"><path d="M34 17 24 22"/><path d="M20 18.5l4.5 7"/></g>'
+    piledriver: '<path d="M6 31V3M18 31V3M4 3h16M20 4l9 18"/><path d="M10.5 34v-9.5h3V34"/>' +
+      '<path d="M28 22h14v11H28z"/><path d="M36.5 24.5l-3 4h3l-2 3"/><circle cx="31" cy="36.5" r="2"/><circle cx="39" cy="36.5" r="2"/>' +
+      '<g class="xp-pound"><path d="M8 12h8v9H8z"/></g>'
   };
   function toolSvg(id) {
     return '<svg class="xp-art" viewBox="0 0 48 48" aria-hidden="true" focusable="false">' +
@@ -387,7 +389,8 @@
       row.count.textContent = owned ? '×' + owned : '';
       row.buy.hidden = !open;
       row.buy.disabled = s.stones < cost;
-      row.buy.innerHTML = t.buy + ' ' + STONE_GLYPH + fmt(cost);
+      var label = t.buy + ' ' + STONE_GLYPH + fmt(cost);
+      if (row.label !== label) { row.buy.innerHTML = label; row.label = label; }
       row.buy.setAttribute('aria-label', t.buy + ' ' + t.names[id] + ', ' + fmt(cost) + ' ' + t.stones);
     });
   }
@@ -469,8 +472,12 @@
     document.addEventListener('keydown', function (e) {
       if (e.key === 'Escape' && els && !els.panel.hidden) { setOpen(false); els.btn.focus(); }
     });
+    // The click's path is fixed when it is dispatched, so a node re-rendered
+    // under the pointer (by the capture-phase click reward above) still counts as inside.
     document.addEventListener('click', function (e) {
-      if (els && !els.panel.hidden && !els.wrap.contains(e.target)) setOpen(false);
+      if (!els || els.panel.hidden) return;
+      var path = e.composedPath ? e.composedPath() : [];
+      if (path.indexOf(els.wrap) < 0 && !els.wrap.contains(e.target)) setOpen(false);
     });
   }
 

@@ -1,9 +1,9 @@
 // Skill Jam rules, part 2: where cars come from.
 //
 // A supply says WHICH car comes next (a fixed list, or an endless one picked
-// from the board). A source says WHEN it comes: on a button press, on a
-// timer, when the player picks a queue column, or when a parked car drives
-// out of the lot. Any source works with any supply, and the game model treats
+// from the board). A source says WHEN it comes: when the player picks one from
+// a row of the next cars, on a timer, when the player picks a queue column, or
+// when a parked car drives out of the lot. Any source works with any supply, and the game model treats
 // them all the same: canAccept() / accept(spec) / setSourceExhausted().
 (function (SJ) {
   'use strict';
@@ -97,16 +97,43 @@
     }
   }
 
-  // A car per button press. A press the road can't take is dropped, never
-  // queued, so cars don't appear later on their own.
-  class TapSource extends SupplySource {
-    constructor(supply) { super(supply); this.pending = false; }
-    request() { this.pending = true; }
-    tick(dt, sink) {
-      if (this.pending) this.sendNext(sink);
-      this.pending = false;
-      this.reportExhausted(sink);
+  // A row of the next cars from the supply, as many as fit in ROW_ROOM (a
+  // short car takes 2, a medium 3, a long 5: five short cars, or two long
+  // ones). The player sends any car in the row; it refills from the supply in
+  // order, stopping at the first car that doesn't fit. A pick the road can't
+  // take is dropped, never queued, so cars don't leave later on their own.
+  var ROW_ROOM = 10, ROW_WIDTH = [2, 3, 5];
+  class RowSource {
+    constructor(supply) {
+      this.supply = supply;
+      this.row = [];
+      this.pending = -1;
+      this.version = 0;            // bumps whenever the row changes
+      this.fill();
     }
+    room() {
+      return ROW_ROOM - this.row.reduce(function (n, spec) { return n + ROW_WIDTH[spec.size]; }, 0);
+    }
+    fill() {
+      var spec;
+      while ((spec = this.supply.peek()) && ROW_WIDTH[spec.size] <= this.room()) {
+        this.row.push(spec);
+        this.supply.pop();
+      }
+    }
+    request(index) { this.pending = index; }
+    tick(dt, sink) {
+      var spec = this.row[this.pending], sent = false, before = this.row.length;
+      if (spec && sink.canAccept() && sink.accept(spec)) {
+        this.row.splice(this.pending, 1);
+        sent = true;
+      }
+      this.pending = -1;
+      this.fill();                 // refills after a pick; an endless supply may also catch up later
+      if (sent || this.row.length !== before) this.version++;
+      if (this.exhausted()) sink.setSourceExhausted();
+    }
+    exhausted() { return !this.row.length && this.supply.exhausted(); }
   }
 
   // Several columns of waiting cars; the player sends the front car of a
@@ -231,8 +258,10 @@
     exhausted() { return !this.cars.length || this.gridlocked(); }
   }
 
+  SJ.ROW_ROOM = ROW_ROOM;
+  SJ.ROW_WIDTH = ROW_WIDTH;
   SJ.TimedSource = TimedSource;
-  SJ.TapSource = TapSource;
+  SJ.RowSource = RowSource;
   SJ.QueueSource = QueueSource;
   SJ.ParkingSource = ParkingSource;
 
@@ -241,6 +270,6 @@
     var supply = SJ.makeSupply(cfg, model);
     if (cfg.source === 'timed') return new TimedSource(supply, cfg.sourceInterval);
     if (cfg.source === 'queue') return new QueueSource(supply, 3);
-    return new TapSource(supply);
+    return new RowSource(supply);     // 'button': pick any car from the row
   };
 })(globalThis.SkillJam = globalThis.SkillJam || {});

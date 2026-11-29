@@ -7,7 +7,8 @@
 
   var DT = SJ.f32(1 / 60);
   var LEVEL_KEY = 'yc-skilljam-level';    // the editor's level ("My level")
-  var PAID_KEY = 'yc-skilljam-paid';      // custom levels that already paid a Stonemason
+  var PAID_KEY = 'yc-skilljam-paid';      // custom levels that already paid a Pile driver
+  var CB_KEY = 'yc-skilljam-cb';          // colour-blind mode, remembered in this browser
 
   var TEXT = {
     en: {
@@ -64,6 +65,7 @@
       level: root.querySelector('[data-sj-level]'),
       restart: root.querySelector('[data-sj-restart]'),
       speed: root.querySelector('[data-sj-speed]'),
+      cb: root.querySelector('[data-sj-cb]'),
       cars: root.querySelector('[data-sj-cars]'),
       road: root.querySelector('[data-sj-road]'),
       result: root.querySelector('[data-sj-result]'),
@@ -73,7 +75,7 @@
       msg: root.querySelector('[data-sj-msg]')
     };
     var view = new SJ.View(el.canvas);
-    var state = { doc: null, cfg: null, model: null, source: null, time: 0, shown: false, speed: 1, acc: 0, focus: -1, paused: false, editing: false };
+    var state = { doc: null, cfg: null, model: null, source: null, time: 0, shown: false, speed: 1, acc: 0, focus: -1, paused: false, editing: false, cb: false };
 
     function palette() { view.setPalette(SJ.View.paletteFrom(document.documentElement)); }
 
@@ -167,9 +169,9 @@
       } else if (target.kind === 'column') {
         if (!model.canAccept()) say(T().full);
         src.request(target.index);
-      } else if (target.kind === 'send') {
+      } else if (target.kind === 'pick') {
         if (!model.canAccept()) say(T().full);
-        src.request();
+        src.request(target.index);
       }
     }
 
@@ -271,6 +273,24 @@
       el.speed.setAttribute('aria-pressed', state.speed === 2 ? 'true' : 'false');
     });
 
+    // Colour-blind mode: the game goes grey (CSS on .sj-cb) and each colour
+    // gets its own stone shape, shown on the cars too.
+    function setColorBlind(on) {
+      state.cb = !!on;
+      root.classList.toggle('sj-cb', state.cb);
+      if (el.cb) el.cb.setAttribute('aria-pressed', state.cb ? 'true' : 'false');
+      view.setColorBlind(state.cb);
+      view.draw(0);
+      root.dispatchEvent(new CustomEvent('sj-cbchange', { detail: { on: state.cb } }));
+    }
+    if (el.cb) {
+      el.cb.addEventListener('click', function () {
+        setColorBlind(!state.cb);
+        write(CB_KEY, state.cb ? '1' : '0');
+      });
+    }
+    setColorBlind(read(CB_KEY) === '1');
+
     window.addEventListener('yc-langchange', function () { view.setLang(lang()); if (state.shown) showResult(); });
     new MutationObserver(palette).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
 
@@ -282,6 +302,7 @@
       game: function () { return { model: state.model, source: state.source, cfg: state.cfg }; },
       tap: act,
       setPaused: function (on) { state.paused = !!on; last = 0; },
+      colorBlind: function () { return state.cb; },
       // Edit mode: the clock stops, taps go to the editor, the stage shows `doc` as it starts.
       setEditing: function (on) { state.editing = state.paused = !!on; last = 0; if (on) view.highlight(null); },
       preview: function (doc) { start(doc); },

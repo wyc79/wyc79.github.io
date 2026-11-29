@@ -30,25 +30,25 @@ def run_core(body: str):
 
 @unittest.skipUnless(NODE, "node not installed")
 class Levels(unittest.TestCase):
-    def test_level_costs_are_30_60_90_then_one_and_a_half_times(self):
+    def test_level_costs_are_90_180_270_then_one_and_a_half_times(self):
         got = run_core("console.log(JSON.stringify([1,2,3,4,5].map(X.reqFor)))")
-        self.assertEqual(got, [30, 60, 90, 135, 202.5])
+        self.assertEqual(got, [90, 180, 270, 405, 607.5])
 
     def test_first_three_levels_take_the_same_time_on_level_income(self):
         # Level n earns n/s, so cost/level is the seconds a level takes.
         got = run_core("console.log(JSON.stringify([1,2,3,4].map(n => X.reqFor(n) / n)))")
-        self.assertEqual(got[:3], [30, 30, 30])
-        self.assertGreater(got[3], 30)
+        self.assertEqual(got[:3], [90, 90, 90])
+        self.assertGreater(got[3], 90)
 
     def test_level_info_from_lifetime_exp(self):
-        got = run_core("console.log(JSON.stringify([0, 29.9, 30, 85, 180].map(X.levelInfo)))")
+        got = run_core("console.log(JSON.stringify([0, 89.9, 90, 255, 540].map(X.levelInfo)))")
         self.assertEqual([g["level"] for g in got], [1, 1, 2, 2, 4])
-        self.assertAlmostEqual(got[3]["into"], 55)
-        self.assertEqual(got[3]["need"], 60)
+        self.assertAlmostEqual(got[3]["into"], 165)
+        self.assertEqual(got[3]["need"], 180)
 
     def test_income_is_level_plus_tools(self):
         got = run_core("""
-            const s = X.fresh(); s.exp = 85; s.tools.chisel = 3; s.tools.mallet = 2;
+            const s = X.fresh(); s.exp = 255; s.tools.chisel = 3; s.tools.mallet = 2;
             console.log(JSON.stringify(X.income(s)));
         """)
         self.assertEqual(got, 2 + 3 * 1 + 2 * 8)
@@ -65,7 +65,7 @@ class Earning(unittest.TestCase):
 
     def test_seconds_of_income(self):
         got = run_core("""
-            const s = X.fresh(); s.exp = 85; s.tools.chisel = 1;   // Lv 2 + 1 = 3/s
+            const s = X.fresh(); s.exp = 255; s.tools.chisel = 1;  // Lv 2 + 1 = 3/s
             const paid = X.earnSeconds(s, X.CONFIG.chatSeconds);
             console.log(JSON.stringify([paid, s.stones]));
         """)
@@ -102,7 +102,7 @@ class Shop(unittest.TestCase):
 
     def test_all_four_tools_are_live(self):
         got = run_core("console.log(JSON.stringify(X.liveTools().map(t => t.id)))")
-        self.assertEqual(got, ["chisel", "mallet", "pickaxe", "mason"])
+        self.assertEqual(got, ["chisel", "mallet", "pickaxe", "piledriver"])
 
 
 @unittest.skipUnless(NODE, "node not installed")
@@ -131,12 +131,12 @@ class GameWins(unittest.TestCase):
         self.assertIsNone(got[0])
         self.assertEqual(set(got[1].values()), {0})
 
-    def test_skill_jam_wins_map_to_pickaxe_and_stonemason(self):
+    def test_skill_jam_wins_map_to_pickaxe_and_pile_driver(self):
         got = run_core("""
             const s = X.fresh();
             console.log(JSON.stringify([X.gameWin(s, 'jam-default').tool, X.gameWin(s, 'jam-custom').tool]));
         """)
-        self.assertEqual(got, ["pickaxe", "mason"])
+        self.assertEqual(got, ["pickaxe", "piledriver"])
 
 
 @unittest.skipUnless(NODE, "node not installed")
@@ -185,3 +185,21 @@ class PagesLoadTheBar(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class Browser(unittest.TestCase):
+    """The browser half, read as text: it isn't exported to node."""
+
+    JS = (Path(__file__).resolve().parents[1] / "scripts" / "stone-exp.js").read_text(encoding="utf-8")
+
+    def test_skill_jam_unlock_hints_link_to_the_game_on_the_skills_page(self):
+        self.assertNotIn("skill-jam.html", self.JS)
+        self.assertEqual(self.JS.count("'skills.html#skill-jam'"), 4)   # pickaxe and pile driver, en and zh
+
+    def test_every_tool_has_art_and_names(self):
+        for tool in ("chisel", "mallet", "pickaxe", "piledriver"):
+            self.assertRegex(self.JS, r"\n\s+" + tool + r": '<", tool)                         # TOOL_ART entry
+            self.assertEqual(len(re.findall(r"\b" + tool + r": '[^<']", self.JS)), 2, tool)   # en + zh names
+        self.assertIn("piledriver: 'Pile driver'", self.JS)
+        self.assertIn("piledriver: '打桩机'", self.JS)
+        self.assertNotIn("mason", self.JS.lower())

@@ -1,4 +1,5 @@
-"""Skill Jam's page: how it loads, the default level's puzzle, and which wins
+"""Skill Jam on the site: the game below the skills on the Skills page, the
+write-up on the Mini Games page, the default level's puzzle, and which wins
 pay out to the stone EXP bar."""
 
 import re
@@ -8,7 +9,8 @@ from pathlib import Path
 from sj_harness import needs_node, run_sj
 
 ROOT = Path(__file__).resolve().parents[1]
-PAGE = ROOT / "pages" / "skill-jam.html"
+PAGE = ROOT / "pages" / "skills.html"            # where the game is played
+WRITEUP = ROOT / "pages" / "mini-games.html"     # how it (and the other mini games) works
 
 
 def script_srcs(html):
@@ -31,8 +33,48 @@ class PageLoads(unittest.TestCase):
     def test_stage_markup(self):
         html = PAGE.read_text(encoding="utf-8")
         for needle in ('class="sj-canvas"', 'tabindex="0"', 'data-sj-level', 'data-sj-restart', 'data-sj-speed',
-                       'aria-live="polite"', 'class="project-hero"'):
+                       'aria-live="polite"', 'data-sj-act="removecar"', 'href="mini-games.html#skill-jam"'):
             self.assertIn(needle, html)
+
+    def test_game_sits_below_the_skills(self):
+        html = PAGE.read_text(encoding="utf-8")
+        skills, game = html.index('id="skills"'), html.index('<section class="sj" id="skill-jam"')
+        self.assertLess(skills, game)
+        self.assertLess(html.index("</section>", skills), game)      # its own section, after the skills list
+
+    def test_reset_sits_at_the_top_of_the_tools(self):
+        html = PAGE.read_text(encoding="utf-8")
+        tools = html.index('<h4><span data-lang="en">Tools</span>')
+        self.assertLess(tools, html.index('data-sj-act="reset"'))
+        self.assertLess(html.index('data-sj-act="reset"'), html.index('data-sj-tool="stone"'))
+        self.assertEqual(html.count('data-sj-act="reset"'), 1)
+
+    def test_programming_and_tools_spans_two_columns_on_wide_screens(self):
+        html = PAGE.read_text(encoding="utf-8")
+        block = re.search(r'<div class="skills-block skills-block--wide">\s*<h3><span data-lang="en">Programming', html)
+        self.assertIsNotNone(block)
+        css = (ROOT / "styles.css").read_text(encoding="utf-8")
+        self.assertRegex(css, r"#skills \.skills-block--wide p \{[^}]*columns: 2")
+
+    def test_colour_blind_toggle_sits_beside_x2(self):
+        html = PAGE.read_text(encoding="utf-8")
+        self.assertIn('<button type="button" class="toggle" data-sj-cb aria-pressed="false">', html)
+        self.assertLess(html.index("data-sj-speed"), html.index("data-sj-cb"))
+        css = (ROOT / "styles.css").read_text(encoding="utf-8")
+        self.assertRegex(css, r"\.sj\.sj-cb \{[^}]*filter: grayscale\(1\)")      # grey all the way
+
+    def test_no_send_car_button(self):
+        # The row of next cars is what you tap now.
+        html = PAGE.read_text(encoding="utf-8")
+        view = (ROOT / "scripts" / "skilljam" / "view.js").read_text(encoding="utf-8")
+        for text in (html, view):
+            self.assertNotIn("SEND CAR", text)
+        self.assertIn('data-en="Lane (pick a car)"', html)
+
+    def test_pressed_toggles_stay_dark(self):
+        # The x2 speed button keeps its pressed look, like the Play / Edit and tool buttons.
+        css = (ROOT / "styles.css").read_text(encoding="utf-8")
+        self.assertIn('.wrap .sj .toggle[aria-pressed="true"]', css)
 
 
 @needs_node
@@ -139,12 +181,12 @@ if __name__ == "__main__":
 
 
 class Published(unittest.TestCase):
-    """What ships with the page: the project card, the hero and flip-game
+    """What ships with the game: the project card, the hero and flip-game
     pictures, the write-up and the README entry."""
 
-    def test_projects_page_links_skill_jam(self):
+    def test_projects_page_links_the_mini_games_write_up(self):
         html = (ROOT / "pages" / "projects.html").read_text(encoding="utf-8")
-        card = re.search(r'<article class="project-card">\s*<a class="card-cover" href="skill-jam.html".*?</article>', html, re.S)
+        card = re.search(r'<article class="project-card">\s*<a class="card-cover" href="mini-games.html".*?</article>', html, re.S)
         self.assertIsNotNone(card)
         img = re.search(r'<img src="\.\./([^"]+)"', card.group(0)).group(1)
         self.assertTrue((ROOT / img).exists(), img)
@@ -156,15 +198,23 @@ class Published(unittest.TestCase):
         self.assertTrue((ROOT / m.group(1)).exists())
 
     def test_hero_image_exists(self):
-        html = PAGE.read_text(encoding="utf-8")
+        html = WRITEUP.read_text(encoding="utf-8")
         m = re.search(r'<figure class="project-hero__media"><img src="\.\./([^"]+)"', html)
         self.assertIsNotNone(m)
         self.assertTrue((ROOT / m.group(1)).exists())
 
     def test_write_up_sections(self):
-        html = PAGE.read_text(encoding="utf-8")
-        for heading in ("What", "How it&rsquo;s built", "My contributions", "Highlights"):
+        html = WRITEUP.read_text(encoding="utf-8")
+        for heading in ("What", "How it&rsquo;s built", "My contributions", "Highlights",
+                        "Flip Card Minigame", "Stone EXP"):
             self.assertIn('<span data-lang="en">' + heading + "</span>", html)
+
+    def test_write_up_points_to_where_each_game_is_played(self):
+        html = WRITEUP.read_text(encoding="utf-8")
+        for link in ('href="skills.html#skill-jam"', 'href="projects.html#flip-game"'):
+            self.assertIn(link, html)
+        self.assertNotIn('class="sj-canvas"', html)                  # the write-up describes; it doesn't host the game
+        self.assertFalse((ROOT / "pages" / "skill-jam.html").exists())
 
     def test_readme_lists_skill_jam(self):
         self.assertIn("Skill Jam", (ROOT / "README.md").read_text(encoding="utf-8"))

@@ -132,6 +132,43 @@
     return doc;
   };
 
+  // Where `car` could stand facing `dir` while still covering its cell
+  // (x, y): first starting there, then shifted back along its length.
+  function along(car, dir) {
+    var len = SJ.skillSize(car.skill) + 1, horizontal = dir === 'E' || dir === 'W', out = [];
+    for (var back = 0; back < len; back++) {
+      out.push(Object.assign({}, car, { dir: dir, x: horizontal ? car.x - back : car.x, y: horizontal ? car.y : car.y - back }));
+    }
+    return out;
+  }
+  function firstFit(lot, tries, skipIndex) {
+    for (var i = 0; i < tries.length; i++) if (fits(lot, tries[i], skipIndex)) return tries[i];
+    return null;
+  }
+
+  // Parks a car on the clicked cell (car.x, car.y). When it can't stand there
+  // facing car.dir, it shifts back along its length, then tries the other
+  // facings in turn. null when the cell is taken or nothing fits.
+  SJ.editPlaceCarNear = function (doc, car) {
+    var lot = doc.lot || { width: 6, height: 6, cars: [] }, order = 'ESWN', at = Math.max(0, order.indexOf(car.dir));
+    var c = { skill: car.skill, color: car.color, x: car.x, y: car.y, dir: order[at] }, tries = [];
+    for (var k = 0; k < 4; k++) tries = tries.concat(along(c, order[(at + k) % 4]));
+    var spot = firstFit(lot, tries, -1);
+    return spot ? SJ.editPlaceCar(doc, spot) : null;
+  };
+
+  // Changes a parked car's skill, colour or facing. A car that grows, or
+  // turns, keeps its first cell and shifts back along its length if it has
+  // to; null when it can't fit facing the way asked.
+  SJ.editChangeCar = function (doc, index, changes) {
+    if (!doc.lot || !doc.lot.cars[index]) return null;
+    var d = copy(doc), next = Object.assign({}, d.lot.cars[index], changes);
+    var spot = firstFit(d.lot, along(next, next.dir), index);
+    if (!spot) return null;
+    d.lot.cars[index] = spot;
+    return d;
+  };
+
   SJ.editRemoveAt = function (doc, x, y) {
     var i = SJ.carIndexAt(doc, x, y);
     if (i < 0) return doc;
