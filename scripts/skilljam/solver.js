@@ -92,12 +92,12 @@
   // the choices in `prefix` and returns {result: 'win'|'lose'} or a decision
   // point {key, hopeless, order}.
   function search(simulate, budget) {
-    var nodes = 0, outOfBudget = false, dead = {}, solution = null;
+    var nodes = 0, outOfBudget = false, dead = {}, solution = null, time = null;
     function dfs(prefix) {
       if (nodes >= budget) { outOfBudget = true; return false; }
       nodes++;
       var n = simulate(prefix);
-      if (n.result === 'win') { solution = prefix.slice(); return true; }
+      if (n.result === 'win') { solution = prefix.slice(); time = n.time; return true; }
       if (n.result === 'lose' || n.hopeless) return false;
       if (dead[n.key]) return false;
       for (var i = 0; i < n.order.length; i++) {
@@ -113,7 +113,8 @@
     return {
       verdict: found ? 'solvable' : outOfBudget ? 'unknown' : 'unsolvable',
       nodes: nodes,
-      solution: solution || []
+      solution: solution || [],
+      time: time                   // how long the winning line takes, when there is one
     };
   }
 
@@ -132,7 +133,7 @@
       sinceLast = f32(sinceLast + DT);
       t = f32(t + DT);
     }
-    return { result: model.result === 'win' ? 'win' : 'lose' };
+    return { result: model.result === 'win' ? 'win' : 'lose', time: t };
   }
 
   function sameColumn(a, b) {

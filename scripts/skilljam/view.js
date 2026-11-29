@@ -460,8 +460,11 @@
     c.textBaseline = 'middle';
     if (car.size === 0) {
       // A one-cell car: upright label clear of the nose, mark tucked in the corner away from it.
-      var label1 = this.fitText(this.label(car), r.w - n * 4.4, Math.round(Math.min(r.h * 0.3, 18)));
-      c.fillText(label1, cx, cy + 1);
+      // The nose takes one side only: shift the label away from it.
+      var horiz = car.dir === 'E' || car.dir === 'W';
+      var label1 = this.fitText(this.label(car), horiz ? r.w - n * 2.6 : r.w - 8, Math.round(Math.min(r.h * 0.32, 18)));
+      c.fillText(label1, cx + (car.dir === 'E' ? -n * 0.9 : car.dir === 'W' ? n * 0.9 : 0),
+        cy + 1 + (car.dir === 'S' ? -n * 0.6 : car.dir === 'N' ? n * 0.6 : 0));
       var corner = car.dir === 'N' ? [n * 1.4, r.h - n * 1.4] : [n * 1.4, n * 1.4];
       if (car.dir === 'W') corner = [r.w - n * 1.4, n * 1.4];
       this.drawMark(corner[0], corner[1], cell * 0.08, car.color);

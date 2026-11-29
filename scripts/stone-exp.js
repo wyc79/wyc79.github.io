@@ -11,7 +11,7 @@
 // The economy core below is pure and exported to node for the tests
 // (tests/test_stone_exp.py). The browser half renders into the masthead's
 // [data-exp-slot] (scripts/page-header.js) and listens for:
-//   'yc-game-win'  { game: 'flip' | 'farm-default' | 'farm-custom' }
+//   'yc-game-win'  { game: 'flip' | 'jam-default' | 'jam-custom' }   (Skill Jam: default level / your own level)
 //   'ycchat-send'  a question sent to the chat agent (chat-widget.js)
 // Loaded deferred, after page-header.js; it waits for DOMContentLoaded so the
 // masthead (rendered on that event, registered earlier) exists first.
@@ -28,12 +28,12 @@
     clickEveryMs: 1000,
     chatSeconds: 15,
     maxTickSeconds: 2,               // a throttled or sleeping timer never back-fills
-    // live: false hides a tool until the game that unlocks it ships.
+    // live: false would hide a tool until the game that unlocks it ships.
     tools: [
       { id: 'chisel',  rate: 1,   base: 60,    game: null,           live: true },
       { id: 'mallet',  rate: 8,   base: 600,   game: 'flip',         live: true },
-      { id: 'pickaxe', rate: 50,  base: 6000,  game: 'farm-default', live: false },
-      { id: 'mason',   rate: 300, base: 60000, game: 'farm-custom',  live: false }
+      { id: 'pickaxe', rate: 50,  base: 6000,  game: 'jam-default',  live: true },
+      { id: 'mason',   rate: 300, base: 60000, game: 'jam-custom',   live: true }
     ]
   };
 
@@ -159,8 +159,8 @@
       names: { chisel: 'Chisel', mallet: 'Mallet', pickaxe: 'Pickaxe', mason: 'Stonemason' },
       unlockHow: {
         mallet: ['Win the ', 'flip game', ' on Projects to unlock.', 'projects.html#flip-game'],
-        pickaxe: ['Clear FarmDemo’s default level to unlock.'],
-        mason: ['Clear a level you built in the FarmDemo editor to unlock.']
+        pickaxe: ['Clear the ', 'Skill Jam', ' default level to unlock.', 'skill-jam.html'],
+        mason: ['Clear a level you built in the ', 'Skill Jam', ' editor (20+ stones) to unlock.', 'skill-jam.html']
       },
       levelUp: function (lv) { return ['Level ' + lv, 'Income +1/s.']; },
       unlocked: function (name) { return [name + ' unlocked', 'One free ' + name.toLowerCase() + ' added; more in the workshop.']; },
@@ -185,8 +185,8 @@
       names: { chisel: '凿子', mallet: '木槌', pickaxe: '镐', mason: '石匠' },
       unlockHow: {
         mallet: ['在「项目」页赢一局', '翻牌游戏', '即可解锁。', 'projects.html#flip-game'],
-        pickaxe: ['通关 FarmDemo 默认关卡即可解锁。'],
-        mason: ['在 FarmDemo 编辑器里做一关并通关即可解锁。']
+        pickaxe: ['通关「', '技能停车场', '」默认关卡即可解锁。', 'skill-jam.html'],
+        mason: ['在「', '技能停车场', '」编辑器里做一关（20 颗石头以上）并通关即可解锁。', 'skill-jam.html']
       },
       levelUp: function (lv) { return ['升到 ' + lv + ' 级', '收益 +1/秒。']; },
       unlocked: function (name) { return ['解锁' + name, '已赠送一个' + name + '，更多可在石坊购买。']; },

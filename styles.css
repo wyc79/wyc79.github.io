@@ -1974,3 +1974,82 @@ html[data-theme="light"] .p3-row.active .p3-label {
 
 /* Homepage ground: the same paper / ink as every page. */
 .p3-body { background: var(--paper); color: var(--ink); }
+
+/* ---------- Skill Jam (pages/skill-jam.html) ----------
+   The stage is a canvas drawn by scripts/skilljam/view.js; everything around
+   it - level picker, buttons, status, result card, editor panel - is plain
+   markup in the site's style. */
+.sj { margin-top: var(--s8); }
+.sj-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--s3) var(--s4);
+  margin-bottom: var(--s4);
+  padding-bottom: var(--s3);
+  border-bottom: 1px solid var(--rule-soft);
+}
+.sj-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s1);
+  color: var(--ink-2);
+  font-size: var(--fs-meta);
+  letter-spacing: var(--track-meta);
+  text-transform: uppercase;
+}
+.wrap .sj-field select,
+.wrap .sj-field input,
+.wrap .sj-field textarea {
+  padding: .4rem .55rem;
+  border: 1px solid var(--ink);
+  border-radius: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-size: var(--fs-small);
+  letter-spacing: normal;
+  text-transform: none;
+}
+.wrap .sj-status {
+  display: flex;
+  gap: var(--s4);
+  margin: 0 0 0 auto;
+  color: var(--ink-2);
+  font-size: var(--fs-meta);
+  letter-spacing: var(--track-meta);
+  text-transform: uppercase;
+}
+.sj-status b { color: var(--ink); font-variant-numeric: tabular-nums; }
+.sj-main {
+  display: grid;
+  grid-template-columns: minmax(0, 540px) minmax(0, 1fr);
+  gap: var(--s6);
+  align-items: start;
+}
+.sj-stage { position: relative; }
+.sj-canvas { display: block; width: 100%; height: auto; cursor: pointer; touch-action: manipulation; }
+.sj-canvas:focus-visible { outline: 2px solid var(--accent-ui); outline-offset: 4px; }
+.sj-result {
+  position: absolute;
+  top: 28%;
+  left: 8%;
+  right: 8%;
+  padding: var(--s5);
+  border: 1px solid var(--ink);
+  border-top: 4px solid var(--accent-ui);
+  background: var(--paper);
+  text-align: center;
+}
+.sj-result[hidden] { display: none; }
+.wrap .sj-result-title { margin: 0; font-size: var(--fs-h3); font-weight: 700; }
+.wrap .sj-result-text { margin: var(--s2) auto var(--s4); color: var(--ink-2); }
+.wrap .sj-panel h4 { margin-top: 0; }
+.wrap .sj-panel ul { max-width: var(--measure); }
+.wrap .sj-msg { min-height: 1.5em; margin: var(--s3) 0 0; color: var(--ink-2); font-size: var(--fs-small); }
+@media (max-width: 1023px) {
+  .sj-main { grid-template-columns: minmax(0, 1fr); }
+  .sj-stage { width: 100%; max-width: 560px; margin: 0 auto; }
+}
+@media (max-width: 639px) {
+  .wrap .sj-status { width: 100%; margin-left: 0; }
+}

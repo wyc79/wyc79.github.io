@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en" data-theme="auto">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title data-en="Skill Jam - Yuanchen Wang" data-zh="Skill Jam 技能停车场 - 王元辰">Skill Jam - Yuanchen Wang</title>
+  <meta name="description" content="Skill Jam, a browser puzzle where cars named after Yuanchen's skills drive out of a jammed parking lot to collect matching stones, with a live level editor that checks whether a level can be cleared as you edit it." data-zh="Skill Jam（技能停车场）是一款网页益智游戏：以王元辰的技能命名的车从拥堵的停车场开出，收集同色的石头；页面内置实时关卡编辑器，编辑时就能看到关卡能否通关。" />
+  <meta name="page-title" content="Skill Jam" data-zh="Skill Jam 技能停车场" />
+  <link rel="icon" type="image/png" href="../images/wyc.png" />
+  <link rel="stylesheet" href="../styles.css" />
+  <script src="../scripts/analytics.js" data-ga-id="G-C9FHKV9CXJ"></script>
+  <script src="../scripts/page-header.js"></script>
+  <script src="../scripts/i18n.js"></script>
+  <script src="../scripts/project-hero.js"></script>
+  <script src="../scripts/theme.js"></script>
+  <script src="../scripts/stone-renderer.js" defer></script>
+  <script src="../scripts/chat-widget.js" defer></script>
+  <script src="../scripts/stone-exp.js" defer></script>
+  <script src="../scripts/skilljam/core.js" defer></script>
+  <script src="../scripts/skilljam/level.js" defer></script>
+  <script src="../scripts/skilljam/sources.js" defer></script>
+  <script src="../scripts/skilljam/solver.js" defer></script>
+  <script src="../scripts/skilljam/layout.js" defer></script>
+  <script src="../scripts/skilljam/levels.js" defer></script>
+  <script src="../scripts/skilljam/view.js" defer></script>
+  <script src="../scripts/skilljam/page.js" defer></script>
+</head>
+
+<body>
+  <div class="wrap">
+    <header class="page-head" data-page-header></header>
+
+    <main>
+      <section class="project-hero">
+        <div class="project-hero__content">
+          <h2 class="project-hero__title">Skill Jam</h2>
+          <div class="project-hero__meta">
+            <div class="project-hero__meta-item"><span data-lang="en">Role: Game &amp; Tools Programming, Level Design</span><span data-lang="zh">职责：玩法与工具开发、关卡设计</span></div>
+            <div class="project-hero__meta-item"><span data-lang="en">Tools: JavaScript, Canvas 2D, Web Workers</span><span data-lang="zh">工具：JavaScript、Canvas 2D、Web Worker</span></div>
+            <div class="project-hero__meta-item"><span data-lang="en">Type: Browser puzzle with a live level editor, Nov 2026</span><span data-lang="zh">类型：带实时关卡编辑器的网页益智游戏，2026 年 11 月</span></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="sj" aria-labelledby="sj-title">
+        <h3 class="sr-only" id="sj-title"><span data-lang="en">Play Skill Jam</span><span data-lang="zh">试玩 Skill Jam</span></h3>
+        <div class="sj-bar" role="toolbar" aria-label="Game controls" data-al-en="Game controls" data-al-zh="游戏控制">
+          <label class="sj-field">
+            <span class="sj-field-label"><span data-lang="en">Level</span><span data-lang="zh">关卡</span></span>
+            <select data-sj-level>
+              <option value="default" data-en="Skill Jam" data-zh="技能停车场">Skill Jam</option>
+              <option value="ring" data-en="Ring (queue)" data-zh="圆环（排队）">Ring (queue)</option>
+              <option value="lane" data-en="Lane (button)" data-zh="货道（按钮）">Lane (button)</option>
+              <option value="mine" data-en="My level" data-zh="我的关卡" hidden>My level</option>
+            </select>
+          </label>
+          <button type="button" class="toggle" data-sj-restart><span data-lang="en">Restart</span><span data-lang="zh">重来</span></button>
+          <button type="button" class="toggle" data-sj-speed aria-pressed="false">&times;2</button>
+          <p class="sj-status">
+            <span><span data-lang="en">Cars left</span><span data-lang="zh">剩余车辆</span> <b data-sj-cars>0</b></span>
+            <span><span data-lang="en">Road</span><span data-lang="zh">道路</span> <b data-sj-road>0/0</b></span>
+          </p>
+        </div>
+
+        <div class="sj-main">
+          <div class="sj-stage">
+            <canvas class="sj-canvas" tabindex="0" aria-describedby="sj-how" aria-label="Skill Jam game. Use the arrow keys to pick a car, Enter to drive it out." data-al-en="Skill Jam game. Use the arrow keys to pick a car, Enter to drive it out." data-al-zh="Skill Jam 游戏。用方向键选车，按回车让它开出去。"></canvas>
+            <div class="sj-result" data-sj-result hidden>
+              <p class="sj-result-title" data-sj-result-title></p>
+              <p class="sj-result-text" data-sj-result-text></p>
+              <button type="button" class="toggle toggle--primary" data-sj-retry><span data-lang="en">Play again</span><span data-lang="zh">再玩一次</span></button>
+            </div>
+          </div>
+
+          <aside class="sj-panel">
+            <div class="sj-how" id="sj-how">
+              <h4><span data-lang="en">How to play</span><span data-lang="zh">怎么玩</span></h4>
+              <ul>
+                <li><span data-lang="en">Each car is one of my skills, and its length follows the name: C and R are short, Python is medium, Project management is long. Longer cars carry more stones.</span><span data-lang="zh">每辆车都是我的一项技能，车的长短跟名字一样：C、R 是短车，Python 是中车，项目管理是长车。车越长，能装的石头越多。</span></li>
+                <li><span data-lang="en">Tap a car to drive it straight ahead. It only gets out if nothing is in its way and the road has room.</span><span data-lang="zh">点一辆车，它会朝车头方向直开出去；前面没有车挡路、道路上也有空位，才能开出停车场。</span></li>
+                <li><span data-lang="en">On the road, a car collects stones of its colour from the inner ring as it passes, then leaves at the exit, full or not.</span><span data-lang="zh">上路后，车经过时会收走内圈同色的石头，然后从出口离开，装没装满都会走。</span></li>
+                <li><span data-lang="en">Clear every stone to win. Send colours that are showing; a car with nothing to collect is wasted.</span><span data-lang="zh">收完所有石头就过关。尽量派出颜色已经露出来的车，收不到东西的车就浪费了。</span></li>
+              </ul>
+              <p class="meta"><span data-lang="en">Keyboard: Tab to the game, arrow keys to pick, Enter to tap.</span><span data-lang="zh">键盘：Tab 切到游戏，方向键选择，回车点击。</span></p>
+            </div>
+          </aside>
+        </div>
+        <p class="sj-msg" data-sj-msg aria-live="polite"></p>
+      </section>
+
+      <section class="project-body">
+        <p class="page-links">
+          <a href="projects.html"><span data-lang="en">← Back to Projects</span><span data-lang="zh">← 返回项目</span></a>
+        </p>
+      </section>
+    </main>
+
+    <footer>
+      <p><span data-lang="en">© 2025–2026 Yuanchen Wang - HTML portfolio. Last updated 2026-11-28.</span><span data-lang="zh">© 2025–2026 Yuanchen Wang - 网页作品集。最后更新于 2026-11-28。</span></p>
+    </footer>
+  </div>
+</body>
+</html>

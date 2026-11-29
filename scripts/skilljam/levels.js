@@ -42,8 +42,52 @@
     }
   };
 
-  // Placeholder until the real parking-lot level is designed.
-  var def = Object.assign({}, ring, { name: 'Skill Jam', source: 'parking', lot: { width: 6, height: 6, cars: [] } });
+  // The default level: four rings of stones and a jammed lot of the user's
+  // skills. Almost every car starts boxed in; sending the colours that are
+  // showing, in an order the jam allows, clears it.
+  var def = {
+    name: 'Skill Jam', layout: 'ring', refill: 'shiftAll', slots: 5, sourceInterval: 1.2, seed: 1,
+    path: 'oneway', source: 'parking', supply: 'scripted', timing: TIMING,
+    board: ['GGYYGGBBGGYYGGB', 'YYRRYYGGYYRRYYG', 'RRBBRROORRBBRRO', 'OOGGOOYYOOGGOOY'],
+    spawners: [], fixedLanes: [], scripts: { loop: '', oneway: '' },
+    lot: {
+      width: 7, height: 6, cars: [
+        { skill: 'CSS', color: 'B', x: 2, y: 2, dir: 'E' },
+        { skill: 'Java', color: 'O', x: 5, y: 4, dir: 'N' },
+        { skill: 'C', color: 'G', x: 5, y: 2, dir: 'N' },
+        { skill: 'MATLAB', color: 'Y', x: 4, y: 1, dir: 'W' },
+        { skill: 'Python', color: 'G', x: 2, y: 1, dir: 'W' },
+        { skill: 'Robotics (basic)', color: 'O', x: 1, y: 0, dir: 'S' },
+        { skill: 'Linux shell', color: 'Y', x: 0, y: 2, dir: 'S' },
+        { skill: 'Onshape CAD', color: 'R', x: 1, y: 3, dir: 'S' },
+        { skill: 'R', color: 'R', x: 6, y: 2, dir: 'N' },
+        { skill: 'PHP', color: 'O', x: 6, y: 1, dir: 'N' },
+        { skill: 'HTML', color: 'Y', x: 3, y: 4, dir: 'E' },
+        { skill: 'C++', color: 'R', x: 3, y: 5, dir: 'W' },
+        { skill: 'Project management', color: 'G', x: 6, y: 3, dir: 'S' },
+        { skill: 'Unity', color: 'B', x: 0, y: 0, dir: 'S' },
+        { skill: 'C#', color: 'B', x: 3, y: 2, dir: 'S' },
+        { skill: 'Docker', color: 'R', x: 2, y: 3, dir: 'N' },
+        { skill: 'GitHub', color: 'G', x: 4, y: 2, dir: 'S' },
+        { skill: 'SQL', color: 'Y', x: 6, y: 0, dir: 'E' }
+      ]
+    }
+  };
 
   SJ.BUILTIN_LEVELS = { default: def, ring: ring, lane: lane };
+
+  function keyOf(level) { return SJ.levelKey(SJ.parseLevel(level).doc); }
+
+  // Which stone EXP reward a win on `doc` earns: the default level always pays
+  // 'jam-default'; the original boards pay nothing; any other level pays
+  // 'jam-custom' once, if it starts with at least 20 stones. `paid` lists the
+  // keys of custom levels that already paid. Names don't count: a renamed
+  // copy is the same level.
+  SJ.payoutFor = function (doc, paid) {
+    var key = SJ.levelKey(doc);
+    if (key === keyOf(def)) return { game: 'jam-default', key: key };
+    if (key === keyOf(ring) || key === keyOf(lane)) return null;
+    if (SJ.countStones(doc) < 20 || (paid || []).indexOf(key) >= 0) return null;
+    return { game: 'jam-custom', key: key };
+  };
 })(globalThis.SkillJam = globalThis.SkillJam || {});

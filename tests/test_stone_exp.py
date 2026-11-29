@@ -100,9 +100,9 @@ class Shop(unittest.TestCase):
         """)
         self.assertEqual(got, [False, 0])
 
-    def test_only_chisel_and_mallet_are_live_until_farmdemo_ships(self):
+    def test_all_four_tools_are_live(self):
         got = run_core("console.log(JSON.stringify(X.liveTools().map(t => t.id)))")
-        self.assertEqual(got, ["chisel", "mallet"])
+        self.assertEqual(got, ["chisel", "mallet", "pickaxe", "mason"])
 
 
 @unittest.skipUnless(NODE, "node not installed")
@@ -131,12 +131,13 @@ class GameWins(unittest.TestCase):
         self.assertIsNone(got[0])
         self.assertEqual(set(got[1].values()), {0})
 
-    def test_farmdemo_games_map_to_pickaxe_and_stonemason(self):
+    def test_skill_jam_wins_map_to_pickaxe_and_stonemason(self):
         got = run_core("""
             const s = X.fresh();
-            console.log(JSON.stringify([X.gameWin(s, 'farm-default').tool, X.gameWin(s, 'farm-custom').tool]));
+            console.log(JSON.stringify([X.gameWin(s, 'jam-default').tool, X.gameWin(s, 'jam-custom').tool,
+              X.gameWin(s, 'farm-default')]));
         """)
-        self.assertEqual(got, ["pickaxe", "mason"])
+        self.assertEqual(got, ["pickaxe", "mason", None])
 
 
 @unittest.skipUnless(NODE, "node not installed")
