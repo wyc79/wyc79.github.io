@@ -268,4 +268,164 @@
 
   SJ.Board = Board;
   SJ.createBoard = function (cfg) { return new Board(cfg); };
+
+  // ---------- Game model ----------
+
+  SJ.makeVehicle = function (color, size) {
+    return { color: color, size: size, capacity: SJ.CAPACITY[size] };
+  };
+
+  var ENTRY_GAP = 1.2;   // no new car while another is this close to the entry (road nodes)
+
+  var EVENTS = ['onFruitRemoved', 'onFruitMoved', 'onFruitSpawned', 'onVehicleEntered',
+    'onVehicleLoaded', 'onVehicleLeft', 'onSlotsChanged', 'onGameOver'];
+
+  // The rules' single entry point. A car source hands it cars (canAccept /
+  // accept) and says when no more will come (setSourceExhausted); tick(dt)
+  // does the rest: cars drive, collect matching stones beside them, the
+  // board refills, finished cars leave, and the result is decided.
+  function GameModel(cfg) {
+    var self = this;
+    this.board = SJ.createBoard(cfg);
+    this.timing = cfg.timing;
+    this.pathMode = cfg.pathMode;
+    this.pathLength = cfg.pathLength;
+    this.slots = cfg.slots;
+    this.vehicles = [];            // in entry order, which is also collection order
+    this.nextVehicleId = 1;
+    this.sourceExhausted = false;
+    this.exhaustReason = 'outOfCars';
+    this.result = 'playing';
+    this.loseReason = null;
+    this.observers = [];
+    this.events = {};
+    EVENTS.forEach(function (name) {
+      self.events[name] = function (a, b, c, d) {
+        for (var i = 0; i < self.observers.length; i++) emit(self.observers[i], name, a, b, c, d);
+      };
+    });
+  }
+
+  GameModel.prototype.addObserver = function (o) {
+    if (o && this.observers.indexOf(o) < 0) this.observers.push(o);
+  };
+  GameModel.prototype.removeObserver = function (o) {
+    var i = this.observers.indexOf(o);
+    if (i >= 0) this.observers.splice(i, 1);
+  };
+  GameModel.prototype.usedSlots = function () { return this.vehicles.length; };
+  GameModel.prototype.totalSlots = function () { return this.slots; };
+  GameModel.prototype.exitPos = function () { return this.pathLength - 1; };
+
+  GameModel.prototype.tick = function (dt) {
+    if (this.result !== 'playing') return;
+    this.moveVehicles(dt);
+    this.collect();
+    this.board.tick(dt, this.events);
+    this.releaseDeparting();
+    this.checkResult();
+  };
+
+  GameModel.prototype.canAccept = function () {
+    if (this.result !== 'playing' || this.vehicles.length >= this.slots) return false;
+    for (var i = 0; i < this.vehicles.length; i++) {
+      var p = this.vehicles[i].pos;
+      if (p < ENTRY_GAP) return false;
+      if (this.pathMode === 'loop' && p > this.pathLength - ENTRY_GAP) return false;   // coming round to the entry
+    }
+    return true;
+  };
+
+  GameModel.prototype.accept = function (spec) {
+    if (!this.canAccept()) return false;
+    var v = { id: this.nextVehicleId++, spec: spec, load: 0, pos: 0, idle: 0 };
+    this.vehicles.push(v);
+    this.events.onVehicleEntered(v.id, spec);
+    this.events.onSlotsChanged(this.vehicles.length, this.slots);
+    return true;
+  };
+
+  GameModel.prototype.setSourceExhausted = function (reason) {
+    this.sourceExhausted = true;
+    this.exhaustReason = reason || 'outOfCars';
+  };
+
+  function full(v) { return v.load >= v.spec.capacity; }
+
+  GameModel.prototype.moveVehicles = function (dt) {
+    var dist = this.timing.vehicleSpeed * dt;
+    var loop = this.pathMode === 'loop';
+    for (var i = 0; i < this.vehicles.length; i++) {
+      var v = this.vehicles[i];
+      v.pos += dist;
+      if (loop) v.pos = v.pos % this.pathLength;
+      v.idle += dist;
+    }
+  };
+
+  GameModel.prototype.collect = function () {
+    for (var i = 0; i < this.vehicles.length; i++) {
+      var v = this.vehicles[i];
+      if (full(v)) continue;
+      var node = Math.floor(v.pos + 0.5);
+      node = this.pathMode === 'loop' ? node % this.pathLength : Math.min(node, this.pathLength - 1);
+      var cells = this.board.collectableAt(node, v.spec.color);
+      for (var k = 0; k < cells.length; k++) {
+        if (full(v)) break;
+        this.board.remove(cells[k], v.id, this.events);
+        v.load++;
+        v.idle = 0;
+        this.events.onVehicleLoaded(v.id, v.load);
+      }
+    }
+  };
+
+  // Loop: a car leaves once full. One-way: every car drives to the exit and
+  // leaves there, full or not.
+  GameModel.prototype.departs = function (v) {
+    return this.pathMode === 'loop' ? full(v) : v.pos >= this.pathLength - 1;
+  };
+
+  GameModel.prototype.releaseDeparting = function () {
+    var departed = [], keep = [];
+    for (var i = 0; i < this.vehicles.length; i++) {
+      var v = this.vehicles[i];
+      if (this.departs(v)) departed.push({ id: v.id, spec: v.spec, load: v.load });
+      else keep.push(v);
+    }
+    if (!departed.length) return;
+    this.vehicles = keep;
+    this.events.onSlotsChanged(this.vehicles.length, this.slots);
+    for (var j = 0; j < departed.length; j++) this.events.onVehicleLeft(departed[j]);
+  };
+
+  // Only a looping road can jam: no more cars can come (slots full or the
+  // source is done), the board is still, and every car has driven a whole
+  // lap without collecting anything.
+  GameModel.prototype.deadlocked = function () {
+    if (this.pathMode !== 'loop' || !this.vehicles.length || this.board.busy()) return false;
+    if (this.vehicles.length < this.slots && !this.sourceExhausted) return false;
+    for (var i = 0; i < this.vehicles.length; i++) {
+      if (this.vehicles[i].idle < this.pathLength) return false;
+    }
+    return true;
+  };
+
+  GameModel.prototype.checkResult = function () {
+    // A lap only counts as idle once the board has stopped moving.
+    if (this.board.busy()) for (var i = 0; i < this.vehicles.length; i++) this.vehicles[i].idle = 0;
+
+    if (this.board.empty()) {
+      this.result = 'win';
+    } else if (this.sourceExhausted && !this.vehicles.length) {
+      this.result = 'lose';
+      this.loseReason = this.exhaustReason;
+    } else if (this.deadlocked()) {
+      this.result = 'lose';
+      this.loseReason = 'deadlock';
+    }
+    if (this.result !== 'playing') this.events.onGameOver(this.result);
+  };
+
+  SJ.GameModel = GameModel;
 })(globalThis.SkillJam = globalThis.SkillJam || {});
