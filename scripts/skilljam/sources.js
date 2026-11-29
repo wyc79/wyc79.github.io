@@ -142,9 +142,90 @@
     }
   }
 
+  // ---------- The parking lot ----------
+  // Cars parked across and along a grid. Tapping a car sends it straight
+  // ahead (the way it faces); it gets out only if every cell to the edge is
+  // empty and the road can take a car. The lot is its own supply: the parked
+  // cars are all the cars this level has.
+
+  var STEP = { N: [0, -1], E: [1, 0], S: [0, 1], W: [-1, 0] };
+
+  // The cells between a car's nose and the edge of the lot, nearest first.
+  SJ.carPath = function (lot, car) {
+    var cells = SJ.lotCells(car), d = STEP[car.dir], nose = cells[0];
+    if (car.dir === 'E' || car.dir === 'S') nose = cells[cells.length - 1];
+    var out = [];
+    for (var x = nose[0] + d[0], y = nose[1] + d[1]; x >= 0 && y >= 0 && x < lot.width && y < lot.height;
+      x += d[0], y += d[1]) out.push([x, y]);
+    return out;
+  };
+
+  // The nearest car in the way, or null when the way out is clear.
+  SJ.carBlocker = function (lot, cars, car) {
+    var owner = {};
+    cars.forEach(function (c) {
+      if (c === car) return;
+      SJ.lotCells(c).forEach(function (p) { owner[p[0] + ',' + p[1]] = c.id; });
+    });
+    var path = SJ.carPath(lot, car);
+    for (var i = 0; i < path.length; i++) {
+      var hit = owner[path[i][0] + ',' + path[i][1]];
+      if (hit !== undefined) return hit;
+    }
+    return null;
+  };
+
+  class ParkingSource {
+    constructor(lot) {
+      this.width = lot.width;
+      this.height = lot.height;
+      this.cars = lot.cars.map(function (c) { return Object.assign({}, c); });
+      this.pending = null;
+      this.version = 0;
+    }
+    car(id) {
+      for (var i = 0; i < this.cars.length; i++) if (this.cars[i].id === id) return this.cars[i];
+      return null;
+    }
+    blocker(id) {
+      var c = this.car(id);
+      return c ? SJ.carBlocker(this, this.cars, c) : null;
+    }
+    // 'free' | 'blocked' | 'full' (the road can't take a car now) | 'gone'
+    check(id, sink) {
+      var c = this.car(id);
+      if (!c) return 'gone';
+      if (SJ.carBlocker(this, this.cars, c) !== null) return 'blocked';
+      return sink.canAccept() ? 'free' : 'full';
+    }
+    freeCars() {
+      var self = this;
+      return this.cars.filter(function (c) { return SJ.carBlocker(self, self.cars, c) === null; })
+        .map(function (c) { return c.id; });
+    }
+    gridlocked() { return this.cars.length > 0 && this.freeCars().length === 0; }
+    request(id) { this.pending = id; }
+    tick(dt, sink) {
+      if (this.pending !== null && this.check(this.pending, sink) === 'free') {
+        var c = this.car(this.pending);
+        var spec = SJ.makeVehicle(c.color, c.size);
+        spec.skill = c.skill;
+        if (sink.accept(spec)) {
+          this.cars.splice(this.cars.indexOf(c), 1);
+          this.version++;
+        }
+      }
+      this.pending = null;
+      if (this.exhausted()) sink.setSourceExhausted(this.cars.length ? 'gridlock' : 'outOfCars');
+    }
+    // No car will ever come again: the lot is empty, or every car left is boxed in.
+    exhausted() { return !this.cars.length || this.gridlocked(); }
+  }
+
   SJ.TimedSource = TimedSource;
   SJ.TapSource = TapSource;
   SJ.QueueSource = QueueSource;
+  SJ.ParkingSource = ParkingSource;
 
   SJ.createSource = function (cfg, model) {
     if (cfg.source === 'parking') return new SJ.ParkingSource(cfg.lot);

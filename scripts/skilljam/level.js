@@ -85,7 +85,7 @@
 
   // The cells a parked car covers: E/W cars lie along x, N/S cars along y.
   SJ.lotCells = function (car) {
-    var len = SJ.skillSize(car.skill) + 1, cells = [];
+    var len = (car.size !== undefined ? car.size : SJ.skillSize(car.skill)) + 1, cells = [];
     var horizontal = car.dir === 'E' || car.dir === 'W';
     for (var i = 0; i < len; i++) cells.push(horizontal ? [car.x + i, car.y] : [car.x, car.y + i]);
     return cells;
