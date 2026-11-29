@@ -87,9 +87,9 @@
 
   // A car every `interval` seconds; a full road simply delays the next one.
   class TimedSource extends SupplySource {
-    constructor(supply, interval) { super(supply); this.interval = interval; this.timer = interval; }
+    constructor(supply, interval) { super(supply); this.interval = SJ.f32(interval); this.timer = this.interval; }
     tick(dt, sink) {
-      this.timer += dt;
+      this.timer = SJ.f32(this.timer + SJ.f32(dt));
       if (this.timer >= this.interval && this.sendNext(sink)) this.timer = 0;
       this.reportExhausted(sink);
     }

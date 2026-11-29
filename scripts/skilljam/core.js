@@ -12,6 +12,12 @@
   SJ.CAPACITY = [3, 6, 9];        // small / medium / large
   SJ.NO_COLOR = -1;
 
+  // Time, timers and positions are 32-bit floats, so levels clear in exactly
+  // the same frame everywhere (a 1.2 s timer in float math fires a frame later
+  // than in doubles, which adds up over a whole level).
+  var f32 = Math.fround;
+  SJ.f32 = f32;
+
   // Calls obj[name](...args) when the observer implements it.
   function emit(obj, name, a, b, c, d) {
     if (obj && typeof obj[name] === 'function') obj[name](a, b, c, d);
@@ -207,10 +213,11 @@
   };
 
   Board.prototype.tick = function (dt, events) {
+    dt = f32(dt);
     var cells = this.grid.cells;
     for (var i = 0; i < cells.length; i++) {
       var f = cells[i];
-      if (f && f.moving && (f.lockTimer -= dt) <= 0) {
+      if (f && f.moving && (f.lockTimer = f32(f.lockTimer - dt)) <= 0) {
         f.lockTimer = 0;
         f.moving = false;
       }
@@ -237,7 +244,7 @@
   };
 
   Board.prototype.applyMoves = function (plan, events) {
-    var t = this.timing.moveTime;
+    var t = f32(this.timing.moveTime);
     for (var i = 0; i < plan.length; i++) {
       var from = plan[i][0], to = plan[i][1];
       var f = this.grid.at(from);
@@ -250,7 +257,7 @@
   };
 
   Board.prototype.spawnAt = function (c, color, events) {
-    var t = this.timing.spawnTime;
+    var t = f32(this.timing.spawnTime);
     var f = { id: this.nextId++, color: color, moving: true, lockTimer: t };
     this.grid.set(c, f);
     this.count++;
@@ -275,7 +282,7 @@
     return { color: color, size: size, capacity: SJ.CAPACITY[size] };
   };
 
-  var ENTRY_GAP = 1.2;   // no new car while another is this close to the entry (road nodes)
+  var ENTRY_GAP = f32(1.2);   // no new car while another is this close to the entry (road nodes)
 
   var EVENTS = ['onFruitRemoved', 'onFruitMoved', 'onFruitSpawned', 'onVehicleEntered',
     'onVehicleLoaded', 'onVehicleLeft', 'onSlotsChanged', 'onGameOver'];
@@ -331,7 +338,7 @@
     for (var i = 0; i < this.vehicles.length; i++) {
       var p = this.vehicles[i].pos;
       if (p < ENTRY_GAP) return false;
-      if (this.pathMode === 'loop' && p > this.pathLength - ENTRY_GAP) return false;   // coming round to the entry
+      if (this.pathMode === 'loop' && p > f32(this.pathLength - ENTRY_GAP)) return false;   // coming round to the entry
     }
     return true;
   };
@@ -353,13 +360,13 @@
   function full(v) { return v.load >= v.spec.capacity; }
 
   GameModel.prototype.moveVehicles = function (dt) {
-    var dist = this.timing.vehicleSpeed * dt;
+    var dist = f32(f32(this.timing.vehicleSpeed) * f32(dt));
     var loop = this.pathMode === 'loop';
     for (var i = 0; i < this.vehicles.length; i++) {
       var v = this.vehicles[i];
-      v.pos += dist;
-      if (loop) v.pos = v.pos % this.pathLength;
-      v.idle += dist;
+      v.pos = f32(v.pos + dist);
+      if (loop) v.pos = v.pos % this.pathLength;   // exact for floats
+      v.idle = f32(v.idle + dist);
     }
   };
 
@@ -367,7 +374,7 @@
     for (var i = 0; i < this.vehicles.length; i++) {
       var v = this.vehicles[i];
       if (full(v)) continue;
-      var node = Math.floor(v.pos + 0.5);
+      var node = Math.floor(f32(v.pos + 0.5));
       node = this.pathMode === 'loop' ? node % this.pathLength : Math.min(node, this.pathLength - 1);
       var cells = this.board.collectableAt(node, v.spec.color);
       for (var k = 0; k < cells.length; k++) {
