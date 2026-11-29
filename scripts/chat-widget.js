@@ -1227,6 +1227,7 @@
     els.send.disabled = true;
     addMsg('user', question);
     pushLog({ type: 'user', text: question }); // TODO#3: persist as it happens
+    window.dispatchEvent(new CustomEvent('ycchat-send')); // the stone EXP bar pays for questions
     var thinking = addMsg('bot', '');
     thinking.classList.add('ycchat-dots');
 

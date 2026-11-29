@@ -6,6 +6,11 @@
 // the #themeToggle button exists when theme.js wires it up. Load i18n.js AFTER
 // this file so the injected header (with its data-lang spans) is present when
 // i18n's DOMContentLoaded handler translates and wires #languageToggle.
+//
+// Below 1024px the section index, contacts and toggles fold behind a menu
+// button (.mast-menu is display: contents on wide screens, so its children
+// stay items of the masthead grid). [data-exp-slot] hosts the stone EXP bar
+// (scripts/stone-exp.js).
 (function () {
   'use strict';
 
@@ -57,6 +62,11 @@
             '</span>',
           '</span>',
         '</a>',
+        '<div class="mast-exp" data-exp-slot></div>',
+        '<button type="button" class="mast-burger" aria-expanded="false" aria-controls="mast-menu" aria-label="Menu" data-al-en="Menu" data-al-zh="菜单">',
+          '<span class="mast-burger-box" aria-hidden="true"><span></span><span></span><span></span></span>',
+        '</button>',
+        '<div class="mast-menu" id="mast-menu">',
         withNav ? '<nav class="mast-nav" aria-label="Sections"><ol>' + nav + '</ol></nav>' : '',
         '<div class="mast-links">',
           '<a href="mailto:ywang217@usc.edu">EMAIL</a>',
@@ -76,8 +86,32 @@
             '<span data-opt="dark"><span data-lang="en">DARK</span><span data-lang="zh">深色</span></span>',
           '</button>',
         '</div>',
+        '</div>',
       '</div>'
     ].join('');
+
+    wireMenu(host.querySelector('.mast'));
+  }
+
+  // The menu button only shows below 1024px; growing past that closes the
+  // menu so a wide layout never inherits an open state.
+  function wireMenu(mast) {
+    var btn = mast.querySelector('.mast-burger');
+    var wide = window.matchMedia('(min-width: 1024px)');
+    function setOpen(open) {
+      mast.classList.toggle('is-open', open);
+      btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    }
+    btn.addEventListener('click', function () { setOpen(!mast.classList.contains('is-open')); });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && mast.classList.contains('is-open')) { setOpen(false); btn.focus(); }
+    });
+    document.addEventListener('click', function (e) {
+      if (mast.classList.contains('is-open') && !mast.contains(e.target)) setOpen(false);
+    });
+    var onWide = function () { if (wide.matches) setOpen(false); };
+    if (wide.addEventListener) wide.addEventListener('change', onWide);
+    else wide.addListener(onWide);
   }
 
   if (document.readyState === 'loading') {

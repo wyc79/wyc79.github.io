@@ -135,6 +135,8 @@
         if (matchedPairs === images.length) {
           stopTimer();
           if (msgEl) msgEl.hidden = false;
+          // The stone EXP bar (stone-exp.js) pays for wins with a tool.
+          window.dispatchEvent(new CustomEvent('yc-game-win', { detail: { game: 'flip' } }));
         }
       } else {
         lock = true;
