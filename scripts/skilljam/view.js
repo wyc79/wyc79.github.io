@@ -1,0 +1,605 @@
+// Skill Jam's canvas view. It draws the rules' state and animates what the
+// rules report (stones moving, being collected, cars leaving); it never
+// changes the rules' state itself. Taps are turned into targets the page
+// acts on: a parked car, a queue column, or the SEND CAR button.
+(function (SJ) {
+  'use strict';
+
+  var HEX = ['#5BAA3C', '#E2B42B', '#E07B22', '#C9302C', '#3570D4', '#8A4FC8'];
+  var DARK_TEXT = [true, true, true, false, false, false];   // ink on green/yellow/orange, white on red/blue/purple
+  var FONT = 'Inter, "Helvetica Neue", Helvetica, Arial, "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif';
+  // A rock outline in a 16-unit box, the same shape as the EXP bar's stone glyph.
+  var ROCK = [[1.5, 12.5], [3, 6.5], [7, 3], [12, 3.5], [14.5, 8], [13.5, 13.5]];
+  var TEXT = {
+    en: { inn: 'IN', out: 'OUT', send: 'SEND CAR', done: 'NO MORE CARS' },
+    zh: { inn: '入口', out: '出口', send: '发车', done: '车已发完' }
+  };
+
+  function ease(t) { return 1 - Math.pow(1 - t, 3); }
+  function clamp01(t) { return t < 0 ? 0 : t > 1 ? 1 : t; }
+  function textOn(color) { return DARK_TEXT[color] ? '#111111' : '#ffffff'; }
+
+  function View(canvas) {
+    this.canvas = canvas;
+    this.ctx = canvas.getContext('2d');
+    this.lang = 'en';
+    this.palette = { paper: '#F2F0E9', ink: '#111111', ink2: '#5C5A55', rule: 'rgba(17,17,17,.18)', accent: '#A51C30', dark: false };
+    this.model = null;
+  }
+
+  // Reads the site's colour tokens so the stage follows light / dark.
+  View.paletteFrom = function (root) {
+    var cs = getComputedStyle(root);
+    var v = function (n, d) { return cs.getPropertyValue(n).trim() || d; };
+    var paper = v('--paper', '#F2F0E9');
+    var dark = root.getAttribute('data-theme') === 'dark' ||
+      (root.getAttribute('data-theme') !== 'light' && window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches);
+    return { paper: paper, ink: v('--ink', '#111111'), ink2: v('--ink-2', '#5C5A55'),
+      rule: v('--rule-soft', 'rgba(17,17,17,.18)'), accent: v('--accent-ui', '#A51C30'), dark: dark };
+  };
+
+  View.prototype.setPalette = function (p) { this.palette = p; };
+  View.prototype.setLang = function (l) { this.lang = l === 'zh' ? 'zh' : 'en'; };
+
+  View.prototype.load = function (cfg, model, source) {
+    if (this.model) this.model.removeObserver(this);
+    this.cfg = cfg;
+    this.model = model;
+    this.source = source;
+    this.L = SJ.layout(cfg);
+    this.reduced = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+    var dpr = this.dpr = Math.min(window.devicePixelRatio || 1, 2);
+    this.canvas.width = Math.round(this.L.width * dpr);
+    this.canvas.height = Math.round(this.L.height * dpr);
+    var self = this;
+    this.stones = new Map();
+    model.board.forEachFruit(function (cell, f) {
+      var p = self.L.cellPos(cell);
+      self.stones.set(f.id, { color: f.color, x: p.x, y: p.y, r: self.L.cellRadius(cell), ax: p.x, ay: p.y, t: 1, dur: 0, grow: 1 });
+    });
+    this.fx = [];
+    this.anim = {};
+    this.hidden = {};
+    this.lastPos = {};
+    this.lotCars = new Map();
+    if (source && source.cars) source.cars.forEach(function (c) { self.lotCars.set(c.id, c); });
+    this.focus = null;
+    model.addObserver(this);
+  };
+
+  // ----- Rule events -----
+
+  View.prototype.onFruitMoved = function (id, from, to, dur) {
+    var s = this.stones.get(id);
+    if (!s) return;
+    var p = this.L.cellPos(to);
+    this.retarget(s, p, dur);
+    s.r = this.L.cellRadius(to);
+  };
+
+  View.prototype.onFruitSpawned = function (fruit, cell, dur) {
+    var p = this.L.cellPos(cell), start = p;
+    for (var i = 0; i < this.L.spawns.length; i++) if (this.L.spawns[i].lane === cell.lane) start = this.L.spawns[i];
+    var s = { color: fruit.color, x: start.x, y: start.y, r: this.L.cellRadius(cell), grow: 0.3 };
+    this.stones.set(fruit.id, s);
+    this.retarget(s, p, dur);
+  };
+
+  View.prototype.retarget = function (s, p, dur) {
+    s.ax = s.x; s.ay = s.y; s.bx = p.x; s.by = p.y; s.t = 0; s.dur = Math.max(dur, 0.0001);
+  };
+
+  View.prototype.onFruitRemoved = function (id, cell, vehicleId) {
+    var s = this.stones.get(id);
+    if (!s) return;
+    this.stones.delete(id);
+    if (!this.reduced) this.fx.push({ type: 'fly', color: s.color, x: s.x, y: s.y, r: s.r, vehicleId: vehicleId, t: 0, dur: 0.25 });
+  };
+
+  View.prototype.onVehicleEntered = function (id, spec) {
+    if (spec.lotCar === undefined || this.reduced) return;
+    var car = this.lotCars.get(spec.lotCar);
+    if (!car) return;
+    this.hidden[id] = true;
+    this.fx.push({ type: 'lotExit', car: car, spec: spec, vehicleId: id, t: 0, dur: 0.45 });
+  };
+
+  View.prototype.onVehicleLeft = function (d) {
+    var n = this.L.points.length, at = this.lastPos[d.id];
+    if (this.cfg.pathMode !== 'loop') at = { x: this.L.points[n - 1].x, y: this.L.points[n - 1].y, a: this.L.pathAngle(n - 1) };
+    delete this.lastPos[d.id];
+    delete this.hidden[d.id];
+    if (at && !this.reduced) this.fx.push({ type: 'leave', spec: d.spec, load: d.load, x: at.x, y: at.y, a: at.a, t: 0, dur: 0.4 });
+  };
+
+  // ----- Feedback for taps -----
+
+  View.prototype.bump = function (carId) { if (!this.reduced) this.anim[carId] = { kind: 'bump', t: 0, dur: 0.28 }; };
+  View.prototype.shake = function (carId) { if (!this.reduced) this.anim[carId] = { kind: 'shake', t: 0, dur: 0.32 }; };
+  View.prototype.highlight = function (target) { this.focus = target; };
+
+  // ----- Input -----
+
+  View.prototype.toStage = function (clientX, clientY) {
+    var r = this.canvas.getBoundingClientRect();
+    return { x: (clientX - r.left) / r.width * this.L.width, y: (clientY - r.top) / r.height * this.L.height };
+  };
+
+  View.prototype.carAt = function (lx, ly) {
+    var cars = this.source && this.source.cars;
+    if (!cars) return null;
+    for (var i = 0; i < cars.length; i++) {
+      var cells = SJ.lotCells(cars[i]);
+      for (var k = 0; k < cells.length; k++) if (cells[k][0] === lx && cells[k][1] === ly) return cars[i];
+    }
+    return null;
+  };
+
+  View.prototype.cellAt = function (clientX, clientY) {
+    var p = this.toStage(clientX, clientY);
+    return this.L.cellAt(p.x, p.y);
+  };
+
+  View.prototype.hitTest = function (clientX, clientY) {
+    var hit = this.cellAt(clientX, clientY);
+    if (!hit) return null;
+    if (hit.kind === 'lot') {
+      var car = this.carAt(hit.x, hit.y);
+      return car ? { kind: 'car', id: car.id } : null;
+    }
+    if (hit.kind === 'column' || hit.kind === 'send') return hit;
+    return null;
+  };
+
+  // Everything a keyboard user can tap, in reading order.
+  View.prototype.targets = function () {
+    var src = this.source;
+    if (this.cfg.source === 'parking') {
+      return src.cars.slice().sort(function (a, b) { return a.y - b.y || a.x - b.x; })
+        .map(function (c) { return { kind: 'car', id: c.id }; });
+    }
+    if (this.cfg.source === 'queue') {
+      return [0, 1, 2].filter(function (i) { return src.columns[i].length; })
+        .map(function (i) { return { kind: 'column', index: i }; });
+    }
+    return this.L.sendButton ? [{ kind: 'send' }] : [];
+  };
+
+  // ----- Drawing -----
+
+  View.prototype.draw = function (dt) {
+    if (!this.model) return;
+    this.advance(dt || 0);
+    var c = this.ctx, P = this.palette;
+    c.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
+    c.fillStyle = P.paper;
+    c.fillRect(0, 0, this.L.width, this.L.height);
+    this.drawGround();
+    this.drawRoad();
+    this.drawSpawners();
+    var self = this;
+    this.stones.forEach(function (s) { self.drawStone(s.x, s.y, s.r * (s.grow || 1), s.color, 1); });
+    this.drawRoadCars();
+    if (this.cfg.source === 'parking') this.drawLot();
+    else if (this.cfg.source === 'queue') this.drawQueue();
+    else this.drawPreview();
+    this.drawFx();
+    this.drawFocus();
+  };
+
+  View.prototype.advance = function (dt) {
+    this.stones.forEach(function (s) {
+      if (s.t >= 1 && s.grow >= 1) return;
+      s.t = clamp01((s.t * s.dur + dt) / s.dur);
+      var k = ease(s.t);
+      s.x = s.ax + (s.bx - s.ax) * k;
+      s.y = s.ay + (s.by - s.ay) * k;
+      if (s.grow < 1) s.grow = 0.3 + 0.7 * k;
+    });
+    for (var i = this.fx.length - 1; i >= 0; i--) {
+      var f = this.fx[i];
+      f.t += dt;
+      if (f.t >= f.dur) {
+        if (f.type === 'lotExit') delete this.hidden[f.vehicleId];
+        this.fx.splice(i, 1);
+      }
+    }
+    for (var id in this.anim) {
+      this.anim[id].t += dt;
+      if (this.anim[id].t >= this.anim[id].dur) delete this.anim[id];
+    }
+  };
+
+  View.prototype.groundColor = function () {
+    return this.palette.dark ? 'rgba(242,240,233,.06)' : 'rgba(17,17,17,.05)';
+  };
+
+  View.prototype.drawGround = function () {
+    var c = this.ctx;
+    c.fillStyle = this.groundColor();
+    this.L.ground.forEach(function (g) {
+      c.beginPath();
+      if (g.type === 'arc') {
+        c.arc(g.x, g.y, g.r1, -g.a0, -g.a1, false);
+        c.arc(g.x, g.y, g.r0, -g.a1, -g.a0, true);
+        c.closePath();
+      } else {
+        c.rect(g.x, g.y, g.w, g.h);
+      }
+      c.fill();
+    });
+  };
+
+  View.prototype.roadColor = function () {
+    return this.palette.dark ? 'rgba(242,240,233,.16)' : 'rgba(17,17,17,.14)';
+  };
+
+  View.prototype.drawRoad = function () {
+    var c = this.ctx, L = this.L, pts = L.points;
+    c.save();
+    c.lineJoin = 'round';
+    c.lineCap = 'round';
+    c.strokeStyle = this.roadColor();
+    c.lineWidth = L.roadHalf * 2;
+    c.beginPath();
+    pts.forEach(function (p, i) { if (i) c.lineTo(p.x, p.y); else c.moveTo(p.x, p.y); });
+    if (L.loop) c.closePath();
+    c.stroke();
+    // A dashed centre line in the paper colour.
+    c.setLineDash([6 * L.scale, 8 * L.scale]);
+    c.lineWidth = 1.5;
+    c.strokeStyle = this.palette.paper;
+    c.stroke();
+    c.setLineDash([]);
+    var t = TEXT[this.lang];
+    this.roadLabel(pts[0], t.inn, this.palette.ink2);
+    if (!L.loop) this.roadLabel(pts[pts.length - 1], t.out, this.palette.accent);
+    c.restore();
+  };
+
+  View.prototype.roadLabel = function (p, text, color) {
+    var c = this.ctx, r = Math.max(5, this.L.roadHalf * 0.4);
+    c.fillStyle = color;
+    c.beginPath();
+    c.arc(p.x, p.y, r, 0, Math.PI * 2);
+    c.fill();
+    c.font = '700 ' + Math.round(11 + 3 * this.L.scale) + 'px ' + FONT;
+    c.textAlign = 'center';
+    c.textBaseline = 'top';
+    c.fillText(text, p.x, p.y + r + 4);
+  };
+
+  View.prototype.drawSpawners = function () {
+    var c = this.ctx, s = this.L.scale;
+    c.fillStyle = this.palette.ink2;
+    this.L.spawns.forEach(function (sp) {
+      var dx = 11 * s * sp.dir;
+      c.beginPath();
+      c.moveTo(sp.x + dx, sp.y);
+      c.lineTo(sp.x - dx, sp.y + 10 * s);
+      c.lineTo(sp.x - dx, sp.y - 10 * s);
+      c.closePath();
+      c.fill();
+    });
+  };
+
+  View.prototype.drawStone = function (x, y, r, color, alpha) {
+    var c = this.ctx, k = r / 6.6;
+    c.save();
+    c.globalAlpha = alpha;
+    c.translate(x, y);
+    c.beginPath();
+    ROCK.forEach(function (p, i) {
+      var px = (p[0] - 8) * k, py = (p[1] - 8.5) * k;
+      if (i) c.lineTo(px, py); else c.moveTo(px, py);
+    });
+    c.closePath();
+    c.fillStyle = HEX[color];
+    c.fill();
+    this.drawMark(0, r * 0.08, r * 0.34, color);
+    c.restore();
+  };
+
+  // A small shape per colour, so colour is never the only cue.
+  View.prototype.drawMark = function (x, y, m, color) {
+    var c = this.ctx;
+    c.save();
+    c.fillStyle = c.strokeStyle = textOn(color);
+    c.lineWidth = Math.max(1.5, m * 0.32);
+    c.beginPath();
+    switch (color) {
+      case 0: c.arc(x, y, m * 0.42, 0, Math.PI * 2); c.fill(); break;                              // dot
+      case 1: c.rect(x - m * 0.7, y - m * 0.2, m * 1.4, m * 0.4); c.fill(); break;                   // bar
+      case 2: c.moveTo(x, y - m * 0.6); c.lineTo(x + m * 0.65, y + m * 0.5); c.lineTo(x - m * 0.65, y + m * 0.5); c.closePath(); c.fill(); break;   // triangle
+      case 3: c.moveTo(x - m * 0.5, y - m * 0.5); c.lineTo(x + m * 0.5, y + m * 0.5); c.moveTo(x + m * 0.5, y - m * 0.5); c.lineTo(x - m * 0.5, y + m * 0.5); c.stroke(); break;   // cross
+      case 4: c.arc(x, y, m * 0.5, 0, Math.PI * 2); c.stroke(); break;                               // ring
+      default: c.moveTo(x, y - m * 0.65); c.lineTo(x + m * 0.55, y); c.lineTo(x, y + m * 0.65); c.lineTo(x - m * 0.55, y); c.closePath(); c.fill();   // diamond
+    }
+    c.restore();
+  };
+
+  function roundRect(c, x, y, w, h, r) {
+    r = Math.min(r, w / 2, h / 2);
+    c.beginPath();
+    c.moveTo(x + r, y);
+    c.arcTo(x + w, y, x + w, y + h, r);
+    c.arcTo(x + w, y + h, x, y + h, r);
+    c.arcTo(x, y + h, x, y, r);
+    c.arcTo(x, y, x + w, y, r);
+    c.closePath();
+  }
+
+  View.prototype.label = function (spec) {
+    var name = spec.skill || '';
+    if (this.lang === 'zh') {
+      for (var i = 0; i < SJ.SKILLS.length; i++) if (SJ.SKILLS[i].name === name) return SJ.SKILLS[i].zh;
+    }
+    return name;
+  };
+
+  // Text that fits `maxW`, shrinking the font first and trimming last.
+  View.prototype.fitText = function (text, maxW, px, weight) {
+    var c = this.ctx, size = px;
+    c.font = (weight || 700) + ' ' + size + 'px ' + FONT;
+    while (c.measureText(text).width > maxW && size > 8) {
+      size -= 1;
+      c.font = (weight || 700) + ' ' + size + 'px ' + FONT;
+    }
+    var t = text;
+    while (t.length > 1 && c.measureText(t).width > maxW) t = t.slice(0, -2) + '…';
+    return t;
+  };
+
+  // A car seen from above, `len` long, pointing along angle `a`. The paper
+  // inset is the room still empty, so the car visibly fills as it collects.
+  View.prototype.drawCarAt = function (x, y, a, spec, load, alpha, scale) {
+    var c = this.ctx, s = (scale || 1) * this.L.scale;
+    var len = [36, 50, 64][spec.size] * s, w = 28 * s;
+    c.save();
+    c.globalAlpha = alpha;
+    c.translate(x, y);
+    c.rotate(a);
+    roundRect(c, -len / 2, -w / 2, len, w, 5 * s);
+    c.fillStyle = HEX[spec.color];
+    c.fill();
+    var empty = 1 - load / spec.capacity;
+    if (empty > 0) {
+      var ew = (len - 12 * s) * empty;
+      roundRect(c, -len / 2 + 4 * s, -w / 2 + 4 * s, ew, w - 8 * s, 2 * s);
+      c.fillStyle = this.palette.paper;
+      c.globalAlpha = alpha * 0.55;
+      c.fill();
+      c.globalAlpha = alpha;
+    }
+    c.fillStyle = textOn(spec.color);
+    c.beginPath();
+    c.moveTo(len / 2 - 2 * s, 0);
+    c.lineTo(len / 2 - 8 * s, -5 * s);
+    c.lineTo(len / 2 - 8 * s, 5 * s);
+    c.closePath();
+    c.fill();
+    c.restore();
+  };
+
+  View.prototype.drawRoadCars = function () {
+    var self = this, L = this.L;
+    this.model.vehicles.forEach(function (v) {
+      var p = L.pathPoint(v.pos), a = L.pathAngle(v.pos);
+      self.lastPos[v.id] = { x: p.x, y: p.y, a: a };
+      if (!self.hidden[v.id]) self.drawCarAt(p.x, p.y, a, v.spec, v.load, 1);
+    });
+  };
+
+  // ----- The parking lot -----
+
+  View.prototype.lotCarRect = function (car) {
+    var cells = SJ.lotCells(car), a = this.L.lotCellRect(cells[0][0], cells[0][1]);
+    var b = this.L.lotCellRect(cells[cells.length - 1][0], cells[cells.length - 1][1]);
+    var pad = Math.max(4, this.L.lot.cell * 0.07);
+    return { x: a.x + pad, y: a.y + pad, w: b.x + b.w - a.x - 2 * pad, h: b.y + b.h - a.y - 2 * pad };
+  };
+
+  var STEP = { N: [0, -1], E: [1, 0], S: [0, 1], W: [-1, 0] };
+
+  View.prototype.drawLot = function () {
+    var c = this.ctx, L = this.L, lot = L.lot, P = this.palette, self = this;
+    var sl = L.serviceLane;
+    c.save();
+    c.strokeStyle = this.roadColor();
+    c.lineWidth = 16;
+    roundRect(c, sl.x, sl.y, sl.w, sl.h, 18);
+    c.stroke();
+    c.fillStyle = this.groundColor();
+    c.fillRect(lot.x, lot.y, lot.width * lot.cell, lot.height * lot.cell);
+    c.strokeStyle = P.rule;
+    c.lineWidth = 1;
+    for (var x = 0; x <= lot.width; x++) {
+      c.beginPath(); c.moveTo(lot.x + x * lot.cell, lot.y); c.lineTo(lot.x + x * lot.cell, lot.y + lot.height * lot.cell); c.stroke();
+    }
+    for (var y = 0; y <= lot.height; y++) {
+      c.beginPath(); c.moveTo(lot.x, lot.y + y * lot.cell); c.lineTo(lot.x + lot.width * lot.cell, lot.y + y * lot.cell); c.stroke();
+    }
+    c.restore();
+    this.source.cars.forEach(function (car) { self.drawLotCar(car, 1); });
+  };
+
+  View.prototype.drawLotCar = function (car, alpha, offset) {
+    var c = this.ctx, r = this.lotCarRect(car), cell = this.L.lot.cell;
+    var dx = 0, dy = 0, an = this.anim[car.id];
+    if (an) {
+      var k = an.t / an.dur;
+      if (an.kind === 'bump') {
+        var push = Math.sin(k * Math.PI) * cell * 0.16, d = STEP[car.dir];
+        dx = d[0] * push; dy = d[1] * push;
+      } else {
+        dx = Math.sin(k * Math.PI * 6) * cell * 0.06 * (1 - k);
+      }
+    }
+    if (offset) { dx += offset.x; dy += offset.y; }
+    c.save();
+    c.globalAlpha = alpha;
+    c.translate(r.x + dx, r.y + dy);
+    roundRect(c, 0, 0, r.w, r.h, cell * 0.14);
+    c.fillStyle = HEX[car.color];
+    c.fill();
+    var vertical = car.dir === 'N' || car.dir === 'S', long = vertical ? r.h : r.w, short = vertical ? r.w : r.h;
+    // Nose chevron at the front edge.
+    c.fillStyle = textOn(car.color);
+    var n = cell * 0.12, cx = r.w / 2, cy = r.h / 2;
+    c.beginPath();
+    if (car.dir === 'E') { c.moveTo(r.w - n * 0.6, cy); c.lineTo(r.w - n * 1.8, cy - n); c.lineTo(r.w - n * 1.8, cy + n); }
+    if (car.dir === 'W') { c.moveTo(n * 0.6, cy); c.lineTo(n * 1.8, cy - n); c.lineTo(n * 1.8, cy + n); }
+    if (car.dir === 'S') { c.moveTo(cx, r.h - n * 0.6); c.lineTo(cx - n, r.h - n * 1.8); c.lineTo(cx + n, r.h - n * 1.8); }
+    if (car.dir === 'N') { c.moveTo(cx, n * 0.6); c.lineTo(cx - n, n * 1.8); c.lineTo(cx + n, n * 1.8); }
+    c.closePath();
+    c.fill();
+    // Colour mark near the back, label in the middle (turned for upright cars).
+    var back = { E: [n * 1.6, cy], W: [r.w - n * 1.6, cy], S: [cx, n * 1.6], N: [cx, r.h - n * 1.6] }[car.dir];
+    c.fillStyle = textOn(car.color);
+    c.textAlign = 'center';
+    c.textBaseline = 'middle';
+    if (car.size === 0) {
+      // A one-cell car: upright label clear of the nose, mark tucked in the corner away from it.
+      var label1 = this.fitText(this.label(car), r.w - n * 4.4, Math.round(Math.min(r.h * 0.3, 18)));
+      c.fillText(label1, cx, cy + 1);
+      var corner = car.dir === 'N' ? [n * 1.4, r.h - n * 1.4] : [n * 1.4, n * 1.4];
+      if (car.dir === 'W') corner = [r.w - n * 1.4, n * 1.4];
+      this.drawMark(corner[0], corner[1], cell * 0.08, car.color);
+      c.restore();
+      return;
+    }
+    this.drawMark(back[0], back[1], cell * 0.13, car.color);
+    c.translate(cx, cy);
+    if (vertical) c.rotate(-Math.PI / 2);
+    var label = this.fitText(this.label(car), long - n * 6.5, Math.round(Math.min(short * 0.36, 20)));
+    c.fillText(label, car.dir === 'W' || car.dir === 'S' ? n * 0.8 : -n * 0.8, 0);
+    c.restore();
+  };
+
+  // ----- Queue columns and the button -----
+
+  View.prototype.drawQueue = function () {
+    var c = this.ctx, self = this, L = this.L;
+    [0, 1, 2].forEach(function (i) {
+      var col = L.queueColumn(i), cars = self.source.columns[i];
+      c.strokeStyle = self.palette.rule;
+      c.lineWidth = 1;
+      roundRect(c, col.x, col.y - 6, col.w, col.h + 12, 8);
+      c.stroke();
+      cars.forEach(function (spec, k) {
+        var h = 40, w = col.w - 20, x = col.x + 10, y = col.y + k * L.queueRow + (L.queueRow - h) / 2;
+        self.drawSpecBox(spec, x, y, w, h, k === 0 ? 1 : 0.62);
+      });
+    });
+  };
+
+  View.prototype.drawSpecBox = function (spec, x, y, w, h, alpha) {
+    var c = this.ctx;
+    c.save();
+    c.globalAlpha = alpha;
+    roundRect(c, x, y, w, h, 7);
+    c.fillStyle = HEX[spec.color];
+    c.fill();
+    this.drawMark(x + h * 0.5, y + h / 2, h * 0.2, spec.color);
+    c.fillStyle = textOn(spec.color);
+    c.textAlign = 'center';
+    c.textBaseline = 'middle';
+    var t = this.fitText(this.label(spec), w - h * 1.3, Math.round(h * 0.4));
+    c.fillText(t, x + w / 2 + h * 0.25, y + h / 2 + 1);
+    c.restore();
+  };
+
+  View.prototype.drawPreview = function () {
+    var c = this.ctx, L = this.L, src = this.source, P = this.palette;
+    var upcoming = [];
+    var sup = src.supply;
+    if (sup.script) upcoming = sup.script.slice(sup.next, sup.next + 5);
+    else if (sup.peek()) upcoming = [sup.peek()];
+    var box = L.preview, w = (box.w - 4 * 10) / 5;
+    var self = this;
+    upcoming.forEach(function (spec, i) { self.drawSpecBox(spec, box.x + i * (w + 10), box.y + 4, w, box.h - 8, i ? 0.55 : 1); });
+    if (this.cfg.source === 'timed' && src.timer !== undefined && upcoming.length) {
+      c.fillStyle = P.rule;
+      c.fillRect(box.x, box.y + box.h + 6, box.w, 3);
+      c.fillStyle = P.accent;
+      c.fillRect(box.x, box.y + box.h + 6, box.w * clamp01(src.timer / src.interval), 3);
+    }
+    if (L.sendButton) {
+      var b = L.sendButton, done = src.exhausted(), t = TEXT[this.lang];
+      roundRect(c, b.x, b.y, b.w, b.h, 10);
+      c.fillStyle = done ? P.rule : P.ink;
+      c.fill();
+      c.fillStyle = done ? P.ink2 : P.paper;
+      c.font = '700 22px ' + FONT;
+      c.textAlign = 'center';
+      c.textBaseline = 'middle';
+      c.fillText(done ? t.done : t.send, b.x + b.w / 2, b.y + b.h / 2 + 1);
+    }
+  };
+
+  // ----- Effects and focus -----
+
+  View.prototype.drawFx = function () {
+    var self = this, L = this.L;
+    this.fx.forEach(function (f) {
+      var k = clamp01(f.t / f.dur);
+      if (f.type === 'fly') {
+        var to = self.lastPos[f.vehicleId] || f;
+        self.drawStone(f.x + (to.x - f.x) * ease(k), f.y + (to.y - f.y) * ease(k), f.r * (1 - 0.7 * k), f.color, 1 - k * 0.5);
+      } else if (f.type === 'leave') {
+        var d = 50 * L.scale * ease(k);
+        self.drawCarAt(f.x + Math.cos(f.a) * d, f.y + Math.sin(f.a) * d, f.a, f.spec, f.load, 1 - k, 1 - 0.4 * k);
+      } else if (f.type === 'lotExit') {
+        self.drawLotExit(f, k);
+      }
+    });
+  };
+
+  // Out along the nose to just past the lot's edge, then along the service
+  // lane to the road's entry.
+  View.prototype.drawLotExit = function (f, k) {
+    var L = this.L, r = this.lotCarRect(f.car), d = STEP[f.car.dir];
+    var start = { x: r.x + r.w / 2, y: r.y + r.h / 2 };
+    var lotR = { x: L.lot.x, y: L.lot.y, w: L.lot.width * L.lot.cell, h: L.lot.height * L.lot.cell };
+    var edge = {
+      x: d[0] > 0 ? lotR.x + lotR.w + 14 : d[0] < 0 ? lotR.x - 14 : start.x,
+      y: d[1] > 0 ? lotR.y + lotR.h + 14 : d[1] < 0 ? lotR.y - 14 : start.y
+    };
+    var end = L.lotEntry, p, a;
+    if (k < 0.5) {
+      var k1 = ease(k / 0.5);
+      p = { x: start.x + (edge.x - start.x) * k1, y: start.y + (edge.y - start.y) * k1 };
+      a = Math.atan2(d[1], d[0]);
+    } else {
+      var k2 = ease((k - 0.5) / 0.5);
+      p = { x: edge.x + (end.x - edge.x) * k2, y: edge.y + (end.y - edge.y) * k2 };
+      a = Math.atan2(end.y - edge.y, end.x - edge.x);
+    }
+    this.drawCarAt(p.x, p.y, a, f.spec, 0, 1, 1.15);
+  };
+
+  View.prototype.drawFocus = function () {
+    var t = this.focus, c = this.ctx, L = this.L, r = null;
+    if (!t) return;
+    if (t.kind === 'car' && L.lot) {
+      var car = this.carAt.apply(this, (function (src) {
+        for (var i = 0; i < src.cars.length; i++) if (src.cars[i].id === t.id) return [src.cars[i].x, src.cars[i].y];
+        return [-1, -1];
+      })(this.source));
+      if (car) r = this.lotCarRect(car);
+    } else if (t.kind === 'column' && L.queueColumn) {
+      r = L.queueColumn(t.index);
+    } else if (t.kind === 'send' && L.sendButton) {
+      r = L.sendButton;
+    }
+    if (!r) return;
+    c.save();
+    c.strokeStyle = this.palette.accent;
+    c.lineWidth = 3;
+    roundRect(c, r.x - 5, r.y - 5, r.w + 10, r.h + 10, 10);
+    c.stroke();
+    c.restore();
+  };
+
+  SJ.View = View;
+})(globalThis.SkillJam = globalThis.SkillJam || {});

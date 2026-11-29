@@ -101,6 +101,35 @@ class Format(unittest.TestCase):
 
 
 @needs_node
+class Labels(unittest.TestCase):
+    def test_scripted_cars_get_skill_labels(self):
+        # Each size cycles through its own skills, so labels stay put from queue to road.
+        got = run_sj(PRELUDE + """
+            const c = SJ.makeConfig(SJ.parseLevel({ layout: 'ring', board: ['GG'], scripts: { oneway: 'GS GS GM GL GS' } }).doc);
+            console.log(JSON.stringify(c.vehicles.map(v => v.skill)));
+        """)
+        self.assertEqual(got, ["C", "R", "Unity", "Linux shell", "C#"])
+
+    def test_endless_cars_get_skill_labels(self):
+        got = run_sj(PRELUDE + """
+            const cfg = cfgOf('ring', 'oneway', { supply: 'endless' }), m = new SJ.GameModel(cfg), s = SJ.makeSupply(cfg, m);
+            const a = s.peek(); s.pop(); const b = s.peek();
+            console.log(JSON.stringify([typeof a.skill, SJ.skillSize(a.skill) === a.size, SJ.skillSize(b.skill) === b.size]));
+        """)
+        self.assertEqual(got, ["string", True, True])
+
+    def test_lot_car_spec_carries_its_id(self):
+        got = run_sj(PRELUDE + """
+            const cfg = SJ.makeConfig(SJ.parseLevel({ layout: 'ring', board: ['GGG'], source: 'parking',
+              lot: { width: 3, height: 3, cars: [{ skill: 'C', color: 'G', x: 1, y: 1, dir: 'N' }] } }).doc);
+            const m = new SJ.GameModel(cfg), src = SJ.createSource(cfg, m);
+            src.request(0); src.tick(0, m);
+            console.log(JSON.stringify(m.vehicles[0].spec.lotCar));
+        """)
+        self.assertEqual(got, 0)
+
+
+@needs_node
 class Rejects(unittest.TestCase):
     CASES = [
         ("bad_layout", '{"layout": "hex", "board": ["GG"]}', '"layout"'),

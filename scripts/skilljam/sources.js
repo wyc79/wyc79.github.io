@@ -26,6 +26,7 @@
       this.model = model;
       this.rng = new SJ.MT19937(seed >>> 0);
       this.cached = null;
+      this.made = [0, 0, 0];       // cars made per size, to name them
     }
     peek() {
       if (this.cached) return this.cached;
@@ -46,8 +47,9 @@
         if (pick < weights.list[i][1]) { color = weights.list[i][0]; break; }
         pick -= weights.list[i][1];
       }
-      var n = weights.by[color];
-      this.cached = SJ.makeVehicle(color, n >= 7 ? 2 : n >= 4 ? 1 : 0);
+      var n = weights.by[color], size = n >= 7 ? 2 : n >= 4 ? 1 : 0;
+      this.cached = SJ.makeVehicle(color, size);
+      if (SJ.skillLabel) this.cached.skill = SJ.skillLabel(size, this.made[size]++);
       return this.cached;
     }
     pop() { this.cached = null; }
@@ -210,6 +212,7 @@
         var c = this.car(this.pending);
         var spec = SJ.makeVehicle(c.color, c.size);
         spec.skill = c.skill;
+        spec.lotCar = c.id;          // lets a view animate this car out of the lot
         if (sink.accept(spec)) {
           this.cars.splice(this.cars.indexOf(c), 1);
           this.version++;

@@ -18,6 +18,12 @@
     return { name: s[0], zh: s[1] || s[0], size: n <= 3 ? 0 : n <= 6 ? 1 : 2 };
   });
 
+  // The n-th skill of a size, cycling: names cars that come from a car list.
+  SJ.skillLabel = function (size, n) {
+    var of = SJ.SKILLS.filter(function (s) { return s.size === size; });
+    return of[n % of.length].name;
+  };
+
   SJ.skillSize = function (name) {
     for (var i = 0; i < SJ.SKILLS.length; i++) if (SJ.SKILLS[i].name === name) return SJ.SKILLS[i].size;
     return -1;
@@ -265,6 +271,8 @@
       source: doc.source, supply: doc.supply, lanes: lanes, depth: depth, laneConfigs: [],
       vehicles: scriptFromString(doc.scripts[doc.path]).script || []
     };
+    var seen = [0, 0, 0];
+    cfg.vehicles.forEach(function (v) { v.skill = SJ.skillLabel(v.size, seen[v.size]++); });
     for (var l = 0; l < lanes; l++) {
       var colors = [];
       for (var d = 0; d < depth; d++) {
