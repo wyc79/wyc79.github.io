@@ -21,7 +21,7 @@ class PageLoads(unittest.TestCase):
         srcs = script_srcs(html)
         ours = [s.rsplit("/", 1)[-1] for s in srcs if "/skilljam/" in s]
         self.assertEqual(ours, ["core.js", "level.js", "sources.js", "solver.js", "layout.js",
-                                "levels.js", "view.js", "page.js"])
+                                "levels.js", "view.js", "edit.js", "editor.js", "page.js"])
         for tag in re.findall(r'<script\b[^>]*src="[^"]*/skilljam/[^"]*"[^>]*>', html):
             self.assertIn("defer", tag)
         names = [s.rsplit("/", 1)[-1] for s in srcs]

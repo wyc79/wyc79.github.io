@@ -185,7 +185,12 @@
     else this.drawPreview();
     this.drawFx();
     this.drawFocus();
+    if (this.overlay) this.overlay(c, this.L);
   };
+
+  // Edit mode draws its own marks (cell outlines, hover, ghost car) on top.
+  View.prototype.setOverlay = function (fn) { this.overlay = fn || null; };
+  View.prototype.roundRect = function (x, y, w, h, r) { roundRect(this.ctx, x, y, w, h, r); };
 
   View.prototype.advance = function (dt) {
     this.stones.forEach(function (s) {
@@ -604,5 +609,7 @@
     c.restore();
   };
 
+  View.HEX = HEX;
+  View.textOn = textOn;
   SJ.View = View;
 })(globalThis.SkillJam = globalThis.SkillJam || {});

@@ -23,6 +23,8 @@
   <script src="../scripts/skilljam/layout.js" defer></script>
   <script src="../scripts/skilljam/levels.js" defer></script>
   <script src="../scripts/skilljam/view.js" defer></script>
+  <script src="../scripts/skilljam/edit.js" defer></script>
+  <script src="../scripts/skilljam/editor.js" defer></script>
   <script src="../scripts/skilljam/page.js" defer></script>
 </head>
 
@@ -45,6 +47,10 @@
       <section class="sj" aria-labelledby="sj-title">
         <h3 class="sr-only" id="sj-title"><span data-lang="en">Play Skill Jam</span><span data-lang="zh">试玩 Skill Jam</span></h3>
         <div class="sj-bar" role="toolbar" aria-label="Game controls" data-al-en="Game controls" data-al-zh="游戏控制">
+          <div class="sj-modes" role="group" aria-label="Mode" data-al-en="Mode" data-al-zh="模式">
+            <button type="button" class="toggle" data-sj-mode="play" aria-pressed="true"><span data-lang="en">Play</span><span data-lang="zh">试玩</span></button>
+            <button type="button" class="toggle" data-sj-mode="edit" aria-pressed="false"><span data-lang="en">Edit</span><span data-lang="zh">编辑</span></button>
+          </div>
           <label class="sj-field">
             <span class="sj-field-label"><span data-lang="en">Level</span><span data-lang="zh">关卡</span></span>
             <select data-sj-level>
@@ -82,6 +88,72 @@
                 <li><span data-lang="en">Clear every stone to win. Send colours that are showing; a car with nothing to collect is wasted.</span><span data-lang="zh">收完所有石头就过关。尽量派出颜色已经露出来的车，收不到东西的车就浪费了。</span></li>
               </ul>
               <p class="meta"><span data-lang="en">Keyboard: Tab to the game, arrow keys to pick, Enter to tap.</span><span data-lang="zh">键盘：Tab 切到游戏，方向键选择，回车点击。</span></p>
+              <p class="meta"><span data-lang="en">Press Edit to change this level or build your own. The checker tells you, as you edit, whether it can still be cleared.</span><span data-lang="zh">点"编辑"可以修改这一关或自己做一关；编辑时校验器会实时告诉你这一关还能不能通关。</span></p>
+            </div>
+
+            <div class="sj-editor" data-sj-editor hidden>
+              <div class="sj-group">
+                <h4><span data-lang="en">Tools</span><span data-lang="zh">工具</span></h4>
+                <div class="sj-tools" role="group" aria-label="Tool" data-al-en="Tool" data-al-zh="工具">
+                  <button type="button" class="toggle" data-sj-tool="stone" aria-pressed="true"><span data-lang="en">Stones</span><span data-lang="zh">石头</span></button>
+                  <button type="button" class="toggle" data-sj-tool="car" aria-pressed="false"><span data-lang="en">Cars</span><span data-lang="zh">车</span></button>
+                  <button type="button" class="toggle" data-sj-tool="erase" aria-pressed="false"><span data-lang="en">Erase</span><span data-lang="zh">擦除</span></button>
+                </div>
+                <div class="sj-palette" role="group" aria-label="Colour" data-al-en="Colour" data-al-zh="颜色" data-sj-palette></div>
+                <div class="sj-carpick" data-sj-carpick hidden>
+                  <label class="sj-field"><span><span data-lang="en">Skill</span><span data-lang="zh">技能</span></span><select data-sj-skill></select></label>
+                  <label class="sj-field"><span><span data-lang="en">Facing</span><span data-lang="zh">车头朝向</span></span><select data-sj-dir></select></label>
+                </div>
+                <p class="meta sj-hint" data-sj-hint></p>
+              </div>
+
+              <div class="sj-group sj-form">
+                <h4 class="sj-wide"><span data-lang="en">Level</span><span data-lang="zh">关卡</span></h4>
+                <label class="sj-field sj-wide"><span><span data-lang="en">Name</span><span data-lang="zh">名称</span></span><input data-sj-f="name" maxlength="60" /></label>
+                <label class="sj-field"><span><span data-lang="en">Board</span><span data-lang="zh">棋盘</span></span>
+                  <select data-sj-f="layout"><option value="ring" data-en="Ring" data-zh="圆环">Ring</option><option value="lane" data-en="Lanes" data-zh="货道">Lanes</option></select></label>
+                <label class="sj-field"><span><span class="sj-ring-only"><span data-lang="en">Positions</span><span data-lang="zh">每圈个数</span></span><span class="sj-lane-only"><span data-lang="en">Rows per side</span><span data-lang="zh">每侧行数</span></span></span><input type="number" data-sj-f="sizeA" /></label>
+                <label class="sj-field"><span><span class="sj-ring-only"><span data-lang="en">Rings</span><span data-lang="zh">圈数</span></span><span class="sj-lane-only"><span data-lang="en">Depth</span><span data-lang="zh">深度</span></span></span><input type="number" data-sj-f="sizeB" /></label>
+                <label class="sj-field"><span><span data-lang="en">Road</span><span data-lang="zh">道路</span></span>
+                  <select data-sj-f="path"><option value="oneway" data-en="One-way" data-zh="单向">One-way</option><option value="loop" data-en="Loop" data-zh="环形">Loop</option></select></label>
+                <label class="sj-field" data-sj-show="ring"><span><span data-lang="en">Refill</span><span data-lang="zh">补位</span></span>
+                  <select data-sj-f="refill"><option value="shiftAll" data-en="Whole column moves in" data-zh="整列内移">Whole column moves in</option><option value="innerOnly" data-en="Inner ring only" data-zh="只补内圈">Inner ring only</option></select></label>
+                <label class="sj-field"><span><span data-lang="en">Road slots</span><span data-lang="zh">车位</span></span><input type="number" min="1" max="12" data-sj-f="slots" /></label>
+                <label class="sj-field"><span><span data-lang="en">Car speed</span><span data-lang="zh">车速</span></span><input type="number" min="0.5" max="12" step="0.5" data-sj-f="speed" /></label>
+                <label class="sj-field"><span><span data-lang="en">Cars come from</span><span data-lang="zh">来车方式</span></span>
+                  <select data-sj-f="source">
+                    <option value="parking" data-en="Parking lot" data-zh="停车场">Parking lot</option>
+                    <option value="queue" data-en="Three-column queue" data-zh="三列排队">Three-column queue</option>
+                    <option value="button" data-en="SEND CAR button" data-zh="发车按钮">SEND CAR button</option>
+                    <option value="timed" data-en="Timer" data-zh="定时">Timer</option>
+                  </select></label>
+                <label class="sj-field" data-sj-show="supply"><span><span data-lang="en">Car list</span><span data-lang="zh">车辆供给</span></span>
+                  <select data-sj-f="supply"><option value="scripted" data-en="Fixed list" data-zh="固定列表">Fixed list</option><option value="endless" data-en="Endless" data-zh="无限">Endless</option></select></label>
+                <label class="sj-field" data-sj-show="interval"><span><span data-lang="en">Seconds between cars</span><span data-lang="zh">来车间隔（秒）</span></span><input type="number" min="0.1" max="30" step="0.1" data-sj-f="interval" /></label>
+                <label class="sj-field" data-sj-show="parking"><span><span data-lang="en">Lot width</span><span data-lang="zh">停车场宽</span></span><input type="number" min="3" max="10" data-sj-f="lotW" /></label>
+                <label class="sj-field" data-sj-show="parking"><span><span data-lang="en">Lot height</span><span data-lang="zh">停车场高</span></span><input type="number" min="3" max="10" data-sj-f="lotH" /></label>
+                <label class="sj-field sj-wide" data-sj-show="lane"><span><span data-lang="en">Spawners (lane, mode, pool, limit; one per line)</span><span data-lang="zh">补货口（每行：货道 方式 颜色池 上限）</span></span><textarea rows="3" data-sj-f="spawners" spellcheck="false"></textarea></label>
+                <label class="sj-field sj-wide" data-sj-show="lane"><span><span data-lang="en">Lanes that don&rsquo;t push forward</span><span data-lang="zh">不向道路推进的货道</span></span><input data-sj-f="fixed" placeholder="2, 5" /></label>
+                <label class="sj-field sj-wide" data-sj-show="list"><span><span data-lang="en">Cars in order (colour + S/M/L, e.g. GL YM RS)</span><span data-lang="zh">车辆顺序（颜色 + S/M/L，如 GL YM RS）</span></span><textarea rows="3" data-sj-f="script" spellcheck="false"></textarea></label>
+                <p class="sj-wide" data-sj-show="list"><button type="button" class="toggle" data-sj-act="autofill"><span data-lang="en">Auto-fill a car list that clears it</span><span data-lang="zh">自动生成能通关的车辆顺序</span></button></p>
+              </div>
+
+              <div class="sj-group">
+                <h4><span data-lang="en">Check</span><span data-lang="zh">校验</span></h4>
+                <p class="sj-verdict" data-sj-verdict aria-live="polite"></p>
+                <div class="sj-checks" data-sj-checks></div>
+              </div>
+
+              <div class="sj-actions">
+                <button type="button" class="toggle toggle--primary" data-sj-act="play"><span data-lang="en">Play this level</span><span data-lang="zh">试玩这一关</span></button>
+                <button type="button" class="toggle" data-sj-act="undo"><span data-lang="en">Undo</span><span data-lang="zh">撤销</span></button>
+                <button type="button" class="toggle" data-sj-act="export"><span data-lang="en">Export JSON</span><span data-lang="zh">导出 JSON</span></button>
+                <button type="button" class="toggle" data-sj-act="import"><span data-lang="en">Import JSON</span><span data-lang="zh">导入 JSON</span></button>
+                <button type="button" class="toggle" data-sj-act="copy"><span data-lang="en">Copy JSON</span><span data-lang="zh">复制 JSON</span></button>
+                <button type="button" class="toggle" data-sj-act="reset"><span data-lang="en">Reset to default</span><span data-lang="zh">恢复默认关卡</span></button>
+                <input type="file" accept=".json,application/json" data-sj-file hidden />
+              </div>
+              <p class="meta sj-note" data-sj-note aria-live="polite"></p>
             </div>
           </aside>
         </div>

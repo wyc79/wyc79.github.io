@@ -73,7 +73,7 @@
       msg: root.querySelector('[data-sj-msg]')
     };
     var view = new SJ.View(el.canvas);
-    var state = { doc: null, cfg: null, model: null, source: null, time: 0, shown: false, speed: 1, acc: 0, focus: -1, paused: false };
+    var state = { doc: null, cfg: null, model: null, source: null, time: 0, shown: false, speed: 1, acc: 0, focus: -1, paused: false, editing: false };
 
     function palette() { view.setPalette(SJ.View.paletteFrom(document.documentElement)); }
 
@@ -118,6 +118,7 @@
         history.replaceState(null, '', url);
       } catch (e) { /* file:// or old browser */ }
       start(doc);
+      root.dispatchEvent(new CustomEvent('sj-levelchange', { detail: { level: name } }));
     }
 
     function carsLeft() {
@@ -142,7 +143,7 @@
     }
 
     function act(target) {
-      if (!target || state.model.result !== 'playing') return;
+      if (!target || state.editing || state.model.result !== 'playing') return;
       var src = state.source, model = state.model;
       if (target.kind === 'car') {
         var status = src.check(target.id, model);
@@ -217,6 +218,7 @@
       act(view.hitTest(e.clientX, e.clientY));
     });
     el.canvas.addEventListener('keydown', function (e) {
+      if (state.editing) return;
       var targets = view.targets();
       if (!targets.length) return;
       var k = e.key;
@@ -255,6 +257,10 @@
       game: function () { return { model: state.model, source: state.source, cfg: state.cfg }; },
       tap: act,
       setPaused: function (on) { state.paused = !!on; last = 0; },
+      // Edit mode: the clock stops, taps go to the editor, the stage shows `doc` as it starts.
+      setEditing: function (on) { state.editing = state.paused = !!on; last = 0; if (on) view.highlight(null); },
+      preview: function (doc) { start(doc); },
+      setPicker: function (name) { updateMineOption(); el.level.value = name; },
       pick: pick,
       refreshSaved: updateMineOption,
       view: view
@@ -265,6 +271,7 @@
     try { q = new URL(window.location.href).searchParams.get('level'); } catch (e) { /* ignore */ }
     pick(q || 'default');
     schedule();
+    window.dispatchEvent(new CustomEvent('sj-ready'));
   }
 
   var started = false;
