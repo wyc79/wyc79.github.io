@@ -3,7 +3,7 @@
 // elements marked data-lang="en" / data-lang="zh" (the engine shows the active
 // one and hides the other). A few single-element cases (the <title>, form
 // placeholders, button labels) use data-en / data-zh (and data-ph-en /
-// data-ph-zh, data-al-en / data-al-zh, data-src-en / data-src-zh) attribute
+// data-ph-zh, data-al-en / data-al-zh, data-ti-en / data-ti-zh, data-src-en / data-src-zh) attribute
 // pairs instead.
 //
 // Driven by the existing #languageToggle button. Choice is persisted in
@@ -76,6 +76,12 @@
     var als = document.querySelectorAll('[data-al-en][data-al-zh]');
     for (var m = 0; m < als.length; m++) {
       als[m].setAttribute('aria-label', als[m].getAttribute('data-al-' + lang));
+    }
+
+    // 4b. Tooltip swaps: data-ti-en / data-ti-zh.
+    var tis = document.querySelectorAll('[data-ti-en][data-ti-zh]');
+    for (var t = 0; t < tis.length; t++) {
+      tis[t].setAttribute('title', tis[t].getAttribute('data-ti-' + lang));
     }
 
     // 5. Embed source swaps: data-src-en / data-src-zh. Videos are on Google

@@ -27,14 +27,22 @@
     const timeEl = document.getElementById('flip-time');
     const resetBtn = document.getElementById('flip-reset');
     const msgEl = document.getElementById('flip-message');
+    const doneEn = document.querySelector('[data-flip-done-en]');
+    const doneZh = document.querySelector('[data-flip-done-zh]');
+    const retryBtn = document.querySelector('[data-flip-retry]');
 
     let firstCard = null;
     let secondCard = null;
     let lock = false;
     let moves = 0;
     let matchedPairs = 0;
-    let startTime = null;
+    let started = false;     // a card has been turned
+    let elapsed = 0;         // ms played before the current run of the clock
+    let runStart = null;     // when the clock last started; null while it is stopped
     let timerId = null;
+    // Behind a gate (scripts/game-gate.js): cards turn and the clock runs only while it is open.
+    let live = false;
+    let gate = null;
 
     function updateMoves() {
       if (movesEl) movesEl.textContent = 'Moves: ' + moves;
@@ -42,26 +50,34 @@
 
     function updateTime() {
       if (!timeEl) return;
-      if (!startTime) {
-        timeEl.textContent = 'Time: 0.00s';
-        return;
-      }
-      const secs = ((Date.now() - startTime) / 1000).toFixed(2);
-      timeEl.textContent = 'Time: ' + secs + 's';
+      const ms = elapsed + (runStart ? Date.now() - runStart : 0);
+      timeEl.textContent = 'Time: ' + (ms / 1000).toFixed(2) + 's';
     }
 
-    function startTimerIfNeeded() {
-      if (timerId) return;
-      startTime = Date.now();
+    function runTimer() {
+      if (timerId || !started || !live || matchedPairs === images.length) return;
+      runStart = Date.now();
       timerId = setInterval(updateTime, 10);
       updateTime();
     }
 
+    function startTimerIfNeeded() {
+      if (started) return;
+      started = true;
+      runTimer();
+    }
+
+    // Stops the clock and keeps the time played so far.
     function stopTimer() {
       if (timerId) {
         clearInterval(timerId);
         timerId = null;
       }
+      if (runStart) {
+        elapsed += Date.now() - runStart;
+        runStart = null;
+      }
+      updateTime();
     }
 
     function shuffle(array) {
@@ -100,7 +116,8 @@
       matchedPairs = 0;
       updateMoves();
       stopTimer();
-      startTime = null;
+      started = false;
+      elapsed = 0;
       updateTime();
       if (msgEl) msgEl.hidden = true;
       grid.innerHTML = '';
@@ -109,7 +126,7 @@
     }
 
     function onCardClick(btn) {
-      if (lock) return;
+      if (lock || !live) return;
       if (btn.classList.contains('is-flipped') || btn.classList.contains('is-matched')) return;
 
       startTimerIfNeeded();
@@ -135,6 +152,9 @@
         matchedPairs += 1;
         if (matchedPairs === images.length) {
           stopTimer();
+          const secs = (elapsed / 1000).toFixed(1);
+          if (doneEn) doneEn.textContent = 'In ' + moves + ' moves and ' + secs + ' s.';
+          if (doneZh) doneZh.textContent = '用了 ' + moves + ' 步、' + secs + ' 秒。';
           if (msgEl) msgEl.hidden = false;
           // The stone EXP bar (stone-exp.js) pays for wins with a tool.
           window.dispatchEvent(new CustomEvent('yc-game-win', { detail: { game: 'flip' } }));
@@ -151,8 +171,24 @@
       }
     }
 
-    if (resetBtn) resetBtn.addEventListener('click', resetGame);
+    if (resetBtn) resetBtn.addEventListener('click', () => { resetGame(); if (gate) gate.refresh(); });
+    if (retryBtn) retryBtn.addEventListener('click', () => {
+      resetGame();
+      const first = grid.querySelector('.flip-card');
+      if (first) first.focus({ preventScroll: true });
+    });
     resetGame();
+    const stage = grid.parentNode;
+    gate = window.GameGate && GameGate.create ? GameGate.create({
+      region: grid.closest('#flip-game') || stage,
+      stage: stage,
+      focus: () => grid.querySelector('.flip-card:not(:disabled)'),
+      progress: () => (matchedPairs === images.length ? 'over' : started ? 'playing' : 'fresh'),
+      onPlay: () => { live = true; runTimer(); },
+      onPause: () => { live = false; stopTimer(); },
+      onRestart: resetGame
+    }) : null;
+    if (!gate) live = true;
   }
 
   if (document.readyState === 'loading') {

@@ -116,7 +116,7 @@
           </div>
         </div>
         <article class="project-card" id="flip-game">
-          <h3><span data-lang="en">Flip Card Minigame</span><span data-lang="zh">翻牌小游戏</span></h3>
+          <h3><span data-lang="en">Flip Card Mini Game</span><span data-lang="zh">翻牌小游戏</span></h3>
           <p class="meta">
             <span data-lang="en">Match pairs of project images by turning over two cards at a time. If the cards do not load correctly, clear the site&rsquo;s cached data and refresh the page.</span>
             <span data-lang="zh">每次翻开两张卡片，找出成对的项目图片。如果卡片没有正常加载，请清除本站的缓存数据后刷新页面。</span>
@@ -128,8 +128,16 @@
             </div>
             <button id="flip-reset" class="toggle" type="button" aria-label="Reset flip game"><span data-lang="en">Reset</span><span data-lang="zh">重置</span></button>
           </div>
-          <div class="flip-grid" id="flip-grid" aria-live="polite"></div>
-          <div class="flip-message" id="flip-message" hidden>Great! You matched them all 🎉</div>
+          <div class="flip-stage">
+            <div class="flip-grid" id="flip-grid" aria-live="polite"></div>
+            <div class="game-veil" id="flip-message" hidden>
+              <div class="game-card">
+                <p class="game-card-title"><span data-lang="en">All matched</span><span data-lang="zh">全部配对成功</span></p>
+                <p class="game-card-text"><span data-lang="en" data-flip-done-en></span><span data-lang="zh" data-flip-done-zh></span></p>
+                <button type="button" class="toggle toggle--primary" data-flip-retry><span data-lang="en">Play again</span><span data-lang="zh">再玩一次</span></button>
+              </div>
+            </div>
+          </div>
         </article>
       </section>
     </main>
@@ -143,6 +151,7 @@
   </div>
 
   <script src="../scripts/project-order.js"></script>
+  <script src="../scripts/game-gate.js"></script>
   <script src="../scripts/flip-game.js"></script>
   <script src="../scripts/media-bleed.js"></script>
 </body>

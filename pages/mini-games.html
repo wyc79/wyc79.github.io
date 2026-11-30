@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title data-en="Mini Games - Yuanchen Wang" data-zh="小游戏 - 王元辰">Mini Games - Yuanchen Wang</title>
-  <meta name="description" content="The small games built into Yuanchen Wang's portfolio: Skill Jam, a parking-lot puzzle with his skills as the cars and a live level editor; a flip-card memory game of his projects; and the stone EXP bar at the top of every page, which both games pay into." data-zh="王元辰作品集里内置的小游戏：以他的技能为车的停车场益智游戏 Skill Jam（技能停车场），带实时关卡编辑器；用他的项目图片做的翻牌记忆游戏；以及每页顶部的石头经验条，两款游戏的奖励都会进入这里。" />
+  <meta name="description" content="The small games built into Yuanchen Wang's portfolio: Skill Jam, a parking-lot puzzle with his skills as the cars and a live level editor; a flip-card memory game of his projects; Agent Bricks, a brick-breaker whose wall spells out his agent skills; and the stone EXP bar at the top of every page, which the games pay into." data-zh="王元辰作品集里内置的小游戏：以他的技能为车的停车场益智游戏 Skill Jam（技能停车场），带实时关卡编辑器；用他的项目图片做的翻牌记忆游戏；砖墙由他的智能体技能名字砌成的打砖块游戏；以及每页顶部的石头经验条，各个游戏的奖励都会进入这里。" />
   <meta name="page-title" content="Mini Games" data-zh="小游戏" />
   <link rel="icon" type="image/png" href="../images/wyc.png" />
   <link rel="stylesheet" href="../styles.css" />
@@ -39,11 +39,11 @@
       <section class="project-body">
 
         <section class="project-block">
-          <p class="meta"><span data-lang="en">This site has three small games in it, each played where it fits: Skill Jam below the list on the Skills page, the flip card game at the end of Projects, and the stone EXP bar at the top of every page. Winning either of the first two pays the EXP bar in tools. This page explains how they work.</span><span data-lang="zh">本站里有三个小游戏，各自放在合适的页面：Skill Jam（技能停车场）在「技能」页的技能列表下方，翻牌游戏在「项目」页末尾，石头经验条在每一页的顶部。赢下前两款游戏，都会以工具的形式奖励给经验条。这一页介绍它们是怎么做的。</span></p>
+          <p class="meta"><span data-lang="en">This site has four small games in it, each played where it fits: Skill Jam below the list on the Skills page, Agent Bricks below the list on the Agents page, the flip card game at the end of Projects, and the stone EXP bar at the top of every page. Winning any of the first three pays the EXP bar in tools; pages with a game are marked with a * in the navigation. Each of the first three waits under a pale cover until you click it, and pauses when you click elsewhere, scroll it out of view or switch tabs, with Continue or Restart to pick up again. This page explains how they work.</span><span data-lang="zh">本站里有四个小游戏，各自放在合适的页面：Skill Jam（技能停车场）在「技能」页的技能列表下方，智能体打砖块在「智能体」页的技能列表下方，翻牌游戏在「项目」页末尾，石头经验条在每一页的顶部。赢下前三款游戏，都会以工具的形式奖励给经验条；导航里带 * 的页面都有小游戏。前三款游戏平时盖着一层淡色的遮罩，点一下才开始；点击别处、把它滚出屏幕或切换标签页时会暂停，可以选择继续或重来。这一页介绍它们是怎么做的。</span></p>
         </section>
 
         <section class="project-block" id="skill-jam">
-          <h3><span data-lang="en">Skill Jam</span><span data-lang="zh">Skill Jam 技能停车场</span></h3>
+          <h3><span data-lang="en">Skill Jam Mini Game</span><span data-lang="zh">Skill Jam 技能停车场小游戏</span></h3>
           <p class="page-links"><a href="skills.html#skill-jam"><span data-lang="en">Play it on the Skills page &rarr;</span><span data-lang="zh">去「技能」页试玩 &rarr;</span></a></p>
 
           <div class="two-col">
@@ -60,8 +60,8 @@
                 <li data-lang="zh">独立设计并实现了全部内容：游戏规则、停车场玩法、Canvas 画面与动画、关卡编辑器、校验器及其 Web Worker，以及自动化测试。</li>
                 <li data-lang="en">Designed the default level with the checker: four rings, 60 stones and 18 skill cars, almost all boxed in at the start.</li>
                 <li data-lang="zh">借助校验器设计了默认关卡：四圈共 60 颗石头、18 辆技能车，开局时几乎所有车都被堵住。</li>
-                <li data-lang="en">Tied it into this site: clearing the default level unlocks the Pickaxe in the stone EXP bar at the top of every page, and clearing a level you built (20+ stones) unlocks the Pile driver.</li>
-                <li data-lang="zh">把它接入了本站：通关默认关卡会解锁每页顶部石头经验条里的镐，通关自己做的关卡（20 颗石头以上）会解锁打桩机。</li>
+                <li data-lang="en">Tied it into this site: clearing the default level unlocks the Cannon in the stone EXP bar at the top of every page, and clearing a level you built (20+ stones) unlocks the Laser cannon. Both fire Skill Jam cars at the stone.</li>
+                <li data-lang="zh">把它接入了本站：通关默认关卡会解锁每页顶部石头经验条里的大炮，通关自己做的关卡（20 颗石头以上）会解锁激光炮，两者都把技能停车场里的车当炮弹打向石头。</li>
               </ul>
 
               <h4><span data-lang="en">Highlights</span><span data-lang="zh">亮点</span></h4>
@@ -98,15 +98,23 @@
         </section>
 
         <section class="project-block" id="flip-cards">
-          <h3><span data-lang="en">Flip Card Minigame</span><span data-lang="zh">翻牌小游戏</span></h3>
+          <h3><span data-lang="en">Flip Card Mini Game</span><span data-lang="zh">翻牌小游戏</span></h3>
           <p class="page-links"><a href="projects.html#flip-game"><span data-lang="en">Play it on Projects &rarr;</span><span data-lang="zh">去「项目」页试玩 &rarr;</span></a></p>
-          <p class="meta"><span data-lang="en">A memory game at the end of the Projects page. Its 28 cards hide 14 pairs of project pictures from this site; turn over two at a time to find every pair. It counts your moves, and the clock starts with the first card. The first win unlocks the Mallet in the stone EXP bar, and every win after that adds another one.</span><span data-lang="zh">放在「项目」页末尾的记忆游戏。28 张卡片背后是本站 14 个项目的成对图片，每次翻开两张，找出所有配对。游戏会记录步数，翻开第一张卡片时开始计时。第一次赢会解锁石头经验条里的木槌，之后每赢一次再送一个。</span></p>
+          <p class="meta"><span data-lang="en">A memory game at the end of the Projects page. Its 28 cards hide 14 pairs of project pictures from this site; turn over two at a time to find every pair. It counts your moves, and the clock starts with the first card. The first win unlocks the 3D printer in the stone EXP bar, and every win after that adds another one.</span><span data-lang="zh">放在「项目」页末尾的记忆游戏。28 张卡片背后是本站 14 个项目的成对图片，每次翻开两张，找出所有配对。游戏会记录步数，翻开第一张卡片时开始计时。第一次赢会解锁石头经验条里的 3D 打印机，之后每赢一次再送一个。</span></p>
+        </section>
+
+        <section class="project-block" id="agent-bricks">
+          <h3><span data-lang="en">Agent Bricks Mini Game</span><span data-lang="zh">智能体打砖块小游戏</span></h3>
+          <p class="page-links"><a href="agents.html#agent-bricks"><span data-lang="en">Play it on the Agents page &rarr;</span><span data-lang="zh">去「智能体」页试玩 &rarr;</span></a></p>
+          <p class="meta"><span data-lang="en">A brick-breaker below the list on the Agents page. The agent skill names are written across the wall in pixel letters, all the same size and all on one grid, which shows as a faint board behind them: long names run most of the way along a row, short ones are small blocks, and only a name&rsquo;s lit pixels are bricks. A hit knocks a round bite out of the name it lands on; once nine tenths of a name is gone, the rest crumbles, its one-line pitch types out under the wall and its row in the list lights up, so playing it is a way to read about the skills. Clearing the wall unlocks the Paddle in the stone EXP bar.</span><span data-lang="zh">放在「智能体」页技能列表下方的打砖块游戏。砖墙上用像素字写着所有智能体技能的名字，字号相同、排在同一张网格上，这张网格以淡色底板的形式显示在后面：长名字几乎占满一行，短名字只是一小块，只有名字亮着的像素才是砖块。球打中一个名字会啃掉一圈砖块；一个名字被打掉九成后，剩下的会碎落，它的一句话简介会在墙下逐字出现，列表里对应的那一行也会亮起，玩这个游戏也就顺便读了一遍这些技能。打穿整面墙会解锁石头经验条里的挡板。</span></p>
+          <h5><span data-lang="en">Built to grow with the list</span><span data-lang="zh">随列表一起扩展</span></h5>
+          <p class="meta"><span data-lang="en">The game reads the names and pitches from the list on the page, so a skill added there joins the wall with no code change. The letter size is set by the longest name, so that it spans at most two thirds of a row. Names fill the rows longest first, each into the first row with room, and neighbouring rows run in opposite directions so the joins between names don&rsquo;t line up, like a brick wall&rsquo;s. More names only add rows: the wall and the stage grow taller and the letters keep their size. The rules are plain, deterministic JavaScript with no drawing in them, tested in Node, including a simulated player that has to clear the wall in a few minutes.</span><span data-lang="zh">游戏直接读取页面列表里的名字和简介，所以列表里新增的技能会自动出现在墙上，不需要改代码。字号由最长的名字决定，让它最多占一行的三分之二。名字从长到短依次放进第一个还放得下的行，相邻的行方向相反，名字之间的接缝像砖墙一样错开。名字变多只会增加行数：砖墙和画面变高，字号不变。游戏规则是不含任何绘制代码、结果确定的纯 JavaScript，在 Node 中测试，其中包括一个模拟玩家，要求它在几分钟内打穿整面墙。</span></p>
         </section>
 
         <section class="project-block" id="stone-exp">
           <h3><span data-lang="en">Stone EXP</span><span data-lang="zh">石头经验条</span></h3>
-          <p class="meta"><span data-lang="en">A small idle game in the masthead of every page, built around the stone that opens the AI chat. Lifetime EXP sets your level, and at level n you earn n stones a second while the tab is visible. Clicking around pays one second of income (at most once a second), and asking the AI stone a question pays fifteen. The first three levels each take a minute and a half; after that every level costs half as much again as the one before.</span><span data-lang="zh">每页顶部的一个小型放置游戏，围绕打开 AI 聊天的那块石头展开。累计经验决定等级，n 级时每秒获得 n 颗石头（仅在本页可见时）。随便点点能获得 1 秒的收益（每秒最多一次），向 AI 石头提问能获得 15 秒的收益。前三级各需要一分半钟，之后每一级所需经验是上一级的 1.5 倍。</span></p>
-          <p class="meta"><span data-lang="en">Stones buy tools that add to your income: the Chisel from the start, the Mallet after the flip game, the Pickaxe after Skill Jam&rsquo;s default level, and the Pile driver after a level you built in Skill Jam&rsquo;s editor with 20 or more stones. Each copy costs 15% more than the last. The games pay in tools rather than stones: a first win unlocks the tool and gives one free, and each repeat win gives another. Spending stones never lowers your EXP. Click the bar at the top of this page to open the workshop.</span><span data-lang="zh">石头可以用来买提高收益的工具：凿子一开始就能买，木槌在赢下翻牌游戏后解锁，镐在通关技能停车场默认关卡后解锁，打桩机在通关自己用技能停车场编辑器做的关卡（20 颗石头以上）后解锁。同一种工具每多买一个，价格涨 15%。游戏奖励的是工具而不是石头：第一次赢会解锁工具并赠送一个，之后每赢一次再送一个。花掉石头不会降低经验。点本页顶部的经验条可以打开石坊。</span></p>
+          <p class="meta"><span data-lang="en">A small idle game in the masthead of every page, built around the stone that opens the AI chat. Lifetime EXP sets your level, and at level n you earn n stones a second while the tab is visible. Clicking around pays one second of income (at most once a second), and asking the AI stone a question pays fifteen; both show as a +N rising off the bar. The first three levels each take 100 seconds; after that every level costs half as much again as the one before.</span><span data-lang="zh">每页顶部的一个小型放置游戏，围绕打开 AI 聊天的那块石头展开。累计经验决定等级，n 级时每秒获得 n 颗石头（仅在本页可见时）。随便点点能获得 1 秒的收益（每秒最多一次），向 AI 石头提问能获得 15 秒的收益，两种奖励都会在经验条上冒出一个 +N。前三级各需要 100 秒，之后每一级所需经验是上一级的 1.5 倍。</span></p>
+          <p class="meta"><span data-lang="en">Stones buy tools that add to your income, and they get sillier as they go: a pickaxe from the start, a paddle that bounces a ball between a brick and the stone after Agent Bricks, a 3D printer that prints stones layer by layer after the flip game, a cannon that fires Skill Jam cars at the stone after Skill Jam&rsquo;s default level, and a laser cannon after a level you built in Skill Jam&rsquo;s editor with 20 or more stones. Each copy costs 15% more than the last. The games pay in tools rather than stones: a first win unlocks the tool and gives one free, and each repeat win gives another. Spending stones never lowers your EXP. Click the bar at the top of this page to open the workshop, which also shows a short fact about me every few seconds.</span><span data-lang="zh">石头可以用来买提高收益的工具，而且越往后越离谱：镐一开始就能买；打穿智能体打砖块后解锁让球在砖块和石头之间来回弹的挡板；赢下翻牌游戏后解锁一层一层打印石头的 3D 打印机；通关技能停车场默认关卡后解锁把车当炮弹打向石头的大炮；通关自己用技能停车场编辑器做的关卡（20 颗石头以上）后解锁激光炮。同一种工具每多买一个，价格涨 15%。游戏奖励的是工具而不是石头：第一次赢会解锁工具并赠送一个，之后每赢一次再送一个。花掉石头不会降低经验。点本页顶部的经验条可以打开石坊，石坊里每隔几秒还会换一条关于我的小知识。</span></p>
         </section>
 
         <p class="page-links">

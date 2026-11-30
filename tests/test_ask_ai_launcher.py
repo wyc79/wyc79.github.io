@@ -253,6 +253,91 @@ process.stdout.write(JSON.stringify({ d1: S.angleDiff(350, 10), d2: S.angleDiff(
         self.assertEqual(got["mid"], {"yaw": 5, "pitch": 1, "warp": 0.5, "tilt": 2, "roll": -1, "light": 3})
 
 
+class LauncherOrbitsUntilEngaged(unittest.TestCase):
+    """The chat launcher on content pages: at rest only the dot moves, slowly
+    round the orbit, and the form holds still. A mouse over it stops the dot
+    where it is, an open chat brings it to the front, and both set the form
+    changing shape, which eases to a stop when they end. Reduced motion: the
+    dot steps between its two places and nothing else moves."""
+
+    def run_helpers(self, body: str) -> dict:
+        return run_node("var window = {};\n" + RENDERER + "\nvar S = window.YCStone;\n" + body)
+
+    def test_the_plan_for_each_state(self):
+        got = self.run_helpers(r"""
+var cases = [[false, false, false], [false, true, false], [true, false, false], [true, true, true], [false, true, true]];
+process.stdout.write(JSON.stringify(cases.map(function (c) { return S.ambientPlan(c[0], c[1], c[2]); })));
+""")
+        home, front = got[4]["dot"], got[2]["dot"]
+        self.assertEqual(front, 90)                                       # the dot faces the viewer while the chat is open
+        self.assertIsInstance(home, (int, float))
+        self.assertNotEqual(home, front)
+        self.assertEqual([g["dot"] for g in got], ["orbit", "hold", front, front, home])
+        self.assertEqual([g["morph"] for g in got], [False, True, True, False, False])   # reduced motion never morphs
+
+    def test_the_form_eases_in_changes_shape_and_settles_to_a_stop(self):
+        got = self.run_helpers(r"""
+var m = { speed: 0, phase: 0 }, dt = 1 / 60, busyOn = true;
+for (var i = 0; i < 120; i++) busyOn = S.morphStep(m, true, dt) && busyOn;
+var on = { speed: m.speed, phase: m.phase }, busy = true, t = 0;
+while (busy && t < 5) { busy = S.morphStep(m, false, dt); t += dt; }
+var settled = m.phase; S.morphStep(m, false, dt);
+process.stdout.write(JSON.stringify({ busyOn: busyOn, speed: on.speed, moved: on.phase, stopAfter: t, still: m.phase === settled,
+  firstFrame: S.morphStep({ speed: 0, phase: 0 }, true, 0) }));
+""")
+        self.assertTrue(got["busyOn"])                 # keeps drawing while engaged
+        self.assertGreater(got["speed"], 0.9)
+        self.assertGreater(got["moved"], 1)            # the shape really changes
+        self.assertLess(got["stopAfter"], 2)           # and stops drawing soon after
+        self.assertTrue(got["still"])
+        self.assertTrue(got["firstFrame"])             # a frame with no time yet still asks for the next
+
+    def test_the_launcher_orbits_at_rest_but_never_drifts(self):
+        body = extract_function(RENDERER, "ambient")
+        self.assertIn(".orbit(", body)
+        self.assertNotIn(".drift(true)", body)
+        self.assertNotIn("'focus'", body)     # focus returns here when the chat closes and can stay
+
+
+class ThirtyFramesWithoutAGPU(unittest.TestCase):
+    """When the browser draws on the CPU, the stone and the game loops run at
+    30 frames a second; with a GPU they run at the screen's own rate."""
+
+    def run_helpers(self, body: str) -> dict:
+        return run_node("var window = {};\n" + RENDERER + "\nvar S = window.YCStone;\n" + body)
+
+    def test_frames_drawn_in_a_second(self):
+        got = self.run_helpers(r"""
+function count(hz, slow) { var last = 0, n = 0;
+  for (var t = 1000 / hz; t <= 1000 + 1e-6; t += 1000 / hz) if (S.frameDue(t, last, slow)) { n++; last = t; }
+  return n; }
+process.stdout.write(JSON.stringify([count(60, false), count(144, false), count(60, true), count(120, true), count(144, true), count(30, true)]));
+""")
+        fast60, fast144, slow60, slow120, slow144, slow30 = got
+        self.assertEqual((fast60, fast144), (60, 144))           # with a GPU: every frame the screen offers
+        for n in (slow60, slow120, slow30):
+            self.assertEqual(n, 30)
+        self.assertTrue(28 <= slow144 <= 30, slow144)            # 144 Hz doesn't divide evenly
+
+    def test_software_renderers_are_recognised_by_name(self):
+        got = self.run_helpers(r"""
+process.stdout.write(JSON.stringify(['Google SwiftShader', 'ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero)))',
+  'llvmpipe (LLVM 15.0.7, 256 bits)', 'ANGLE (Microsoft, Microsoft Basic Render Driver Direct3D11)',
+  'ANGLE (NVIDIA, NVIDIA GeForce RTX 5070 Ti Direct3D11)', 'Apple M2', 'Mali-G78', ''].map(S.softwareName)));
+""")
+        self.assertEqual(got, [True, True, True, True, False, False, False, False])
+
+    def test_the_stone_and_both_game_loops_use_it(self):
+        self.assertIn("failIfMajorPerformanceCaveat", RENDERER)
+        self.assertIn("frameDue(", extract_function(RENDERER, "frame"))
+        for game in ("bricks/game.js", "skilljam/page.js"):
+            with self.subTest(game=game):
+                src = (SCRIPTS / game).read_text(encoding="utf-8")
+                self.assertIn("softwareGL", src)
+                self.assertIn("stone.frameDue", src)
+                self.assertIn("if (!due(now, last, slow))", extract_function(src, "frame"))
+
+
 CONTROLLER = (SCRIPTS / "p3-object.js").read_text(encoding="utf-8")
 
 # A minimal DOM for p3-object.js: one figure, its launcher and canvas, window

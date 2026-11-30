@@ -18,7 +18,7 @@ Personal portfolio of **Yuanchen Wang** (王元辰) — game developer and USC M
 | **Projects** | Game work (Cemented Dreams, Nothing Can Go Wrong, Code Breaker, Gyrotris) plus engine / rendering / CAD / AD tooling, and the flip card minigame; **Mini Games** (`pages/mini-games.html`) explains Skill Jam, the flip card game and the stone EXP bar |
 | **Skills** | Skill lists, with **Skill Jam** playable below them: a parking-lot puzzle with the skills as cars, a live level editor and a solver |
 | **Education / Publications** | Background, coursework, and research |
-| **Agents** | Notes on agent skills used with this site |
+| **Agents** | Agent skills, with **Agent Bricks** below the list: a brick-breaker whose pixel wall spells out the skill names |
 | **Toolbox** | In-page word cloud and QR code generators |
 | **Chat** (`chat/`) | Role-aware RAG assistant over site content (see [`chat/README.md`](chat/README.md)) |
 
@@ -65,7 +65,7 @@ Full pipeline, eval, and deploy notes: [`chat/README.md`](chat/README.md).
 | **项目** | 游戏作品（Cemented Dreams、Nothing Can Go Wrong、Code Breaker、Gyrotris）及引擎 / 渲染 / CAD / 自动微分等工程项目，以及翻牌小游戏；**小游戏**页（`pages/mini-games.html`）介绍 Skill Jam（技能停车场）、翻牌游戏和石头经验条 |
 | **技能** | 技能列表，下方可以直接试玩 **Skill Jam**（技能停车场）：以技能为车的停车场益智游戏，带实时关卡编辑器与求解器 |
 | **教育 / 论文** | 背景、课程与科研经历 |
-| **智能体** | 与本站相关的 Agent 技能说明 |
+| **智能体** | Agent 技能合集，列表下方是 **智能体打砖块**：砖墙由技能名字的像素拼成的打砖块游戏 |
 | **工具箱** | 站内词云与二维码生成器 |
 | **问答**（`chat/`） | 基于站内内容的角色感知 RAG 助手（详见 [`chat/README.md`](chat/README.md)） |
 

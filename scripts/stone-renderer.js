@@ -219,6 +219,48 @@
     return o;
   }
 
+  // ---------------------------------------------------------------- frame rate
+  // With a GPU, frames run at whatever rate the screen offers. When the
+  // browser draws WebGL on the CPU, the stone and the game loops (Agent
+  // Bricks, Skill Jam) settle for 30 a second instead. The site's one WebGL
+  // module asks, so the games ask it too (YCStone.softwareGL).
+  var SLOW_FRAME_MS = 1000 / 30;
+
+  // Whether a frame at `now` (ms) should run, given the last one that did.
+  function frameDue(now, last, slow) {
+    return !slow || !last || now - last >= SLOW_FRAME_MS - 2;   // a little slack for timer jitter
+  }
+
+  // Software renderers by name: Chrome's SwiftShader, Mesa's llvmpipe and
+  // softpipe, Windows' Basic Render Driver (WARP).
+  function softwareName(name) {
+    return /swiftshader|llvmpipe|softpipe|basic render|software/i.test(name || '');
+  }
+
+  // Asked once a page. A context made with failIfMajorPerformanceCaveat is
+  // refused when the browser would draw on the CPU; the renderer's name is a
+  // second check. With no WebGL at all, nothing is slowed.
+  var software = null;
+  function softwareGL() {
+    if (software !== null) return software;
+    software = false;
+    var probe = function (attrs) { return document.createElement('canvas').getContext('webgl', attrs); };
+    var drop = function (c) { var lose = c && c.getExtension('WEBGL_lose_context'); if (lose) lose.loseContext(); };
+    try {
+      var fast = probe({ failIfMajorPerformanceCaveat: true });
+      if (!fast) {
+        var any = probe({});
+        software = !!any;
+        drop(any);
+      } else {
+        var info = fast.getExtension('WEBGL_debug_renderer_info');
+        software = softwareName(info ? fast.getParameter(info.UNMASKED_RENDERER_WEBGL) : fast.getParameter(fast.RENDERER));
+        drop(fast);
+      }
+    } catch (e) { software = false; }
+    return software;
+  }
+
   // ---------------------------------------------------------------- create
   function create(canvas, opts) {
     opts = opts || {};
@@ -335,6 +377,7 @@
     var sweepStart = -1, driftOn = false, driftClock = 0;
     var update = null, colors = themeColors();
     var pending = false, inFrame = false, rafId = 0, lastT = 0, dead = false, lost = false;
+    var slow = softwareGL();     // 30 frames a second when drawing on the CPU
 
     // ---------------------------------------------------------- dot
     // follow: the controller supplies the angle every frame. Coming from
@@ -370,6 +413,7 @@
     function frame(ms) {
       pending = false;
       if (dead || lost) return;
+      if (!frameDue(ms, lastT * 1000, slow)) { requestFrame(); return; }
       var t = ms / 1000, dt = lastT ? Math.min(0.1, t - lastT) : 0;
       lastT = t;
       var calm = still(), busy = false;
@@ -567,14 +611,44 @@
   }
 
   // ---------------------------------------------------------------- ambient
-  // The content-page launcher: the neutral pose, a slow orbiting dot that
-  // quickens a little on hover / focus, and a dot that glides to the front
-  // and stops while the chat is open (and carries on from there when it
-  // closes). Reduced motion: no orbit or drift - the dot sits at HOME while
-  // the chat is closed and at the front while it is open, and steps between
-  // the two.
-  var AMBIENT_PERIOD_S = 10;
-  var HOME = 125;   // front-left: where the dot starts, and rests under reduced motion
+  // The content-page launcher: the neutral pose, and at rest only the dot
+  // moves, slowly round the orbit (a redraw a frame, light on a GPU). A mouse
+  // over it stops the dot where it is; an open chat brings it to the front;
+  // both set the form changing shape, which eases to a stop when they end,
+  // and the orbit picks up again. Keyboard focus doesn't count: closing the
+  // chat hands focus back to the launcher, where it can sit for good.
+  // Reduced motion: the dot rests front-left, or at the front while the chat
+  // is open, and nothing else moves.
+  var AMBIENT_PERIOD_S = 10; // one lap of the dot at rest
+  var HOME = 125;            // front-left: where the dot starts, and rests under reduced motion
+  var MORPH_RATE = 1.1;      // warp (radians) a second at full speed
+  var MORPH_EASE_S = 0.35;   // time constant for starting and settling
+  var MORPH_YAW = 16;        // the form also turns this far either way as it changes
+
+  // { dot: 'orbit', 'hold' (stop where it is) or an angle to rest at,
+  //   morph: whether the form changes shape }
+  function ambientPlan(open, engaged, reduced) {
+    if (reduced) return { dot: open ? FRONT : HOME, morph: false };
+    if (open) return { dot: FRONT, morph: true };
+    return engaged ? { dot: 'hold', morph: true } : { dot: 'orbit', morph: false };
+  }
+
+  // One frame of the change of shape: speed eases toward 1 while on and to 0
+  // when off; returns whether another frame is needed.
+  function morphStep(m, on, dt) {
+    m.speed += ((on ? 1 : 0) - m.speed) * (1 - Math.exp(-dt / MORPH_EASE_S));
+    if (!on && m.speed < 0.01) m.speed = 0;
+    m.phase += m.speed * MORPH_RATE * dt;
+    return on || m.speed > 0;
+  }
+
+  function morphPose(phase) {
+    var p = {};
+    POSE_KEYS.forEach(function (k) { p[k] = NEUTRAL[k]; });
+    p.warp = NEUTRAL.warp + phase;
+    p.yaw = NEUTRAL.yaw + MORPH_YAW * Math.sin(phase * 0.45);
+    return p;
+  }
 
   function ambient(canvas, opts) {
     opts = opts || {};
@@ -582,11 +656,18 @@
     if (!stone) return null;
     stone.setPose(NEUTRAL);
     var open = !!(window.YCChat && window.YCChat.isOpen());
+    var engaged = false, plan = null, morph = { speed: 0, phase: 0 };
     function apply() {
-      if (open) { stone.rest(FRONT); stone.drift(false); }
-      else if (stone.reducedMotion()) { stone.rest(HOME); stone.drift(false); }
-      else { stone.orbit(AMBIENT_PERIOD_S); stone.drift(true); }
+      plan = ambientPlan(open, engaged, stone.reducedMotion());
+      if (plan.dot === 'orbit') stone.orbit(AMBIENT_PERIOD_S);
+      else stone.rest(plan.dot === 'hold' ? stone.dotAngle() : plan.dot);
+      stone.requestFrame();
     }
+    stone.onUpdate(function (dt) {
+      var busy = morphStep(morph, plan.morph, dt);
+      if (morph.phase) stone.setPose(morphPose(morph.phase));
+      return busy;
+    });
     stone.place(HOME);
     apply();
     window.addEventListener('ycchat-change', function (e) {
@@ -599,12 +680,9 @@
     else if (mq && mq.addListener) mq.addListener(apply);
     var host = opts.hoverTarget;
     if (host) {
-      var hovered = false, focused = false;
-      var set = function () { stone.boost(hovered || focused); };
-      host.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse') { hovered = true; set(); } });
-      host.addEventListener('pointerleave', function (e) { if (e.pointerType === 'mouse') { hovered = false; set(); } });
-      host.addEventListener('focus', function () { focused = true; set(); });
-      host.addEventListener('blur', function () { focused = false; set(); });
+      var set = function (on) { engaged = on; apply(); };
+      host.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse') set(true); });
+      host.addEventListener('pointerleave', function (e) { if (e.pointerType === 'mouse') set(false); });
     }
     return stone;
   }
@@ -612,8 +690,13 @@
   window.YCStone = {
     create: create,
     ambient: ambient,
+    ambientPlan: ambientPlan,
+    morphStep: morphStep,
     posePath: posePath,
     smoothDamp: smoothDamp,
+    softwareGL: softwareGL,
+    frameDue: frameDue,
+    softwareName: softwareName,
     angleDiff: angleDiff,
     NEUTRAL: NEUTRAL,
     FRONT: FRONT

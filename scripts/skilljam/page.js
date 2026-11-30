@@ -7,7 +7,7 @@
 
   var DT = SJ.f32(1 / 60);
   var LEVEL_KEY = 'yc-skilljam-level';    // the editor's level ("My level")
-  var PAID_KEY = 'yc-skilljam-paid';      // custom levels that already paid a Pile driver
+  var PAID_KEY = 'yc-skilljam-paid';      // custom levels that already paid a Laser cannon
   var CB_KEY = 'yc-skilljam-cb';          // colour-blind mode, remembered in this browser
 
   var TEXT = {
@@ -75,7 +75,15 @@
       msg: root.querySelector('[data-sj-msg]')
     };
     var view = new SJ.View(el.canvas);
-    var state = { doc: null, cfg: null, model: null, source: null, time: 0, shown: false, speed: 1, acc: 0, focus: -1, paused: false, editing: false, cb: false };
+    var state = { doc: null, cfg: null, model: null, source: null, time: 0, shown: false, speed: 1, acc: 0, focus: -1, paused: true, editing: false, cb: false };
+    // Behind a gate (scripts/game-gate.js): the clock runs and taps count
+    // only while it is open, or while the editor has the stage.
+    var live = false, gate = null;
+    function syncPause() {
+      state.paused = state.editing || !live;
+      last = 0;
+      schedule();
+    }
 
     function palette() { view.setPalette(SJ.View.paletteFrom(document.documentElement)); }
 
@@ -205,10 +213,16 @@
       root.classList.toggle('sj-won', r === 'win');
     }
 
-    // ----- Loop: runs only while the stage is on screen and the tab is visible -----
+    // ----- Loop: runs only while the game is live (or being edited), on screen and the tab is visible -----
     var onScreen = true, last = 0, raf = 0;
+    // 30 frames a second when the browser draws on the CPU (asked of the
+    // site's WebGL module, scripts/stone-renderer.js); otherwise every frame.
+    var stone = window.YCStone;
+    var slow = !!(stone && stone.softwareGL && stone.softwareGL());
+    var due = stone && stone.frameDue ? stone.frameDue : function () { return true; };
     function frame(now) {
       raf = 0;
+      if (!due(now, last, slow)) { schedule(); return; }
       var dt = last ? Math.min((now - last) / 1000, 0.05) : 0;
       last = now;
       if (!state.paused && state.model.result === 'playing') {
@@ -229,8 +243,9 @@
       schedule();
     }
     function schedule() {
-      if (!raf && onScreen && !document.hidden) raf = requestAnimationFrame(frame);
-      else if (!onScreen || document.hidden) last = 0;
+      var on = live || state.editing;
+      if (!raf && on && onScreen && !document.hidden) raf = requestAnimationFrame(frame);
+      else if (!on || !onScreen || document.hidden) last = 0;
     }
     if ('IntersectionObserver' in window) {
       new IntersectionObserver(function (entries) {
@@ -242,10 +257,11 @@
 
     // ----- Input -----
     el.canvas.addEventListener('click', function (e) {
+      if (!live) return;
       act(view.hitTest(e.clientX, e.clientY));
     });
     el.canvas.addEventListener('keydown', function (e) {
-      if (state.editing) return;
+      if (state.editing || !live) return;
       var targets = view.targets();
       if (!targets.length) return;
       var k = e.key;
@@ -265,8 +281,8 @@
     });
     el.canvas.addEventListener('blur', function () { view.highlight(null); });
 
-    el.level.addEventListener('change', function () { pick(el.level.value); });
-    el.restart.addEventListener('click', function () { start(state.doc); });
+    el.level.addEventListener('change', function () { pick(el.level.value); if (gate) gate.refresh(); });
+    el.restart.addEventListener('click', function () { start(state.doc); if (gate) gate.refresh(); });
     el.retry.addEventListener('click', function () { start(state.doc); el.canvas.focus(); });
     el.speed.addEventListener('click', function () {
       state.speed = state.speed === 1 ? 2 : 1;
@@ -291,8 +307,8 @@
     }
     setColorBlind(read(CB_KEY) === '1');
 
-    window.addEventListener('yc-langchange', function () { view.setLang(lang()); if (state.shown) showResult(); });
-    new MutationObserver(palette).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+    window.addEventListener('yc-langchange', function () { view.setLang(lang()); view.draw(0); if (state.shown) showResult(); });
+    new MutationObserver(function () { palette(); view.draw(0); }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
 
     // What the editor uses to play the level it is editing (and to stop the
     // clock while editing).
@@ -304,7 +320,14 @@
       setPaused: function (on) { state.paused = !!on; last = 0; },
       colorBlind: function () { return state.cb; },
       // Edit mode: the clock stops, taps go to the editor, the stage shows `doc` as it starts.
-      setEditing: function (on) { state.editing = state.paused = !!on; last = 0; if (on) view.highlight(null); },
+      setEditing: function (on) {
+        state.editing = !!on;
+        if (gate) gate.suspend(state.editing);
+        syncPause();
+        if (on) view.highlight(null);
+      },
+      gate: function () { return gate; },
+      clock: function () { return state.time; },
       preview: function (doc) { start(doc); },
       setPicker: function (name) { updateMineOption(); el.level.value = name; },
       pick: pick,
@@ -316,7 +339,15 @@
     var q = null;
     try { q = new URL(window.location.href).searchParams.get('level'); } catch (e) { /* ignore */ }
     pick(q || 'default');
-    schedule();
+    gate = window.GameGate && GameGate.create ? GameGate.create({
+      region: root, stage: el.stage, focus: el.canvas,
+      progress: function () { return state.model.result !== 'playing' ? 'over' : state.time > 0 ? 'playing' : 'fresh'; },
+      onPlay: function () { live = true; syncPause(); },
+      onPause: function () { live = false; syncPause(); view.highlight(null); view.draw(0); },
+      onRestart: function () { start(state.doc); }
+    }) : null;
+    if (!gate) live = true;
+    syncPause();
     window.dispatchEvent(new CustomEvent('sj-ready'));
   }
 

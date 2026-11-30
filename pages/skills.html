@@ -15,6 +15,7 @@
   <script src="../scripts/stone-renderer.js" defer></script>
   <script src="../scripts/chat-widget.js" defer></script>
   <script src="../scripts/stone-exp.js" defer></script>
+  <script src="../scripts/game-gate.js" defer></script>
   <script src="../scripts/skilljam/core.js" defer></script>
   <script src="../scripts/skilljam/level.js" defer></script>
   <script src="../scripts/skilljam/sources.js" defer></script>
@@ -62,7 +63,7 @@
 
       <section class="sj" id="skill-jam" aria-labelledby="sj-title">
         <div class="sj-head">
-          <h3 id="sj-title"><span data-lang="en">Skill Jam</span><span data-lang="zh">技能停车场</span></h3>
+          <h3 id="sj-title"><span data-lang="en">Skill Jam Mini Game</span><span data-lang="zh">技能停车场小游戏</span></h3>
           <p class="meta">
             <span data-lang="en">Every car in this parking lot is one of the skills above, and as long as its name: C is short, Python is medium, Project management is long. Get them out of the jam to collect the stones. Press Edit to build your own level.</span>
             <span data-lang="zh">停车场里的每辆车都是上面的一项技能，车的长短跟名字一样：C 是短车，Python 是中车，项目管理是长车。把车从拥堵里开出去，收集石头；点"编辑"可以自己做一关。</span>
@@ -95,10 +96,12 @@
         <div class="sj-main">
           <div class="sj-stage">
             <canvas class="sj-canvas" tabindex="0" aria-describedby="sj-how" aria-label="Skill Jam game. Use the arrow keys to pick a car, Enter to drive it out." data-al-en="Skill Jam game. Use the arrow keys to pick a car, Enter to drive it out." data-al-zh="Skill Jam 游戏。用方向键选车，按回车让它开出去。"></canvas>
-            <div class="sj-result" data-sj-result hidden>
-              <p class="sj-result-title" data-sj-result-title></p>
-              <p class="sj-result-text" data-sj-result-text></p>
-              <button type="button" class="toggle toggle--primary" data-sj-retry><span data-lang="en">Play again</span><span data-lang="zh">再玩一次</span></button>
+            <div class="game-veil" data-sj-result hidden>
+              <div class="game-card">
+                <p class="game-card-title" data-sj-result-title></p>
+                <p class="game-card-text" data-sj-result-text></p>
+                <button type="button" class="toggle toggle--primary" data-sj-retry><span data-lang="en">Play again</span><span data-lang="zh">再玩一次</span></button>
+              </div>
             </div>
           </div>
 

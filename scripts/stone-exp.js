@@ -11,7 +11,7 @@
 // The economy core below is pure and exported to node for the tests
 // (tests/test_stone_exp.py). The browser half renders into the masthead's
 // [data-exp-slot] (scripts/page-header.js) and listens for:
-//   'yc-game-win'  { game: 'flip' | 'jam-default' | 'jam-custom' }   (Skill Jam: default level / your own level)
+//   'yc-game-win'  { game: 'flip' | 'bricks' | 'jam-default' | 'jam-custom' }   (Skill Jam: default level / your own level)
 //   'ycchat-send'  a question sent to the chat agent (chat-widget.js)
 // Loaded deferred, after page-header.js; it waits for DOMContentLoaded so the
 // masthead (rendered on that event, registered earlier) exists first.
@@ -21,7 +21,7 @@
   // ---------- Economy core ----------
 
   var CONFIG = {
-    firstLevelCosts: [90, 180, 270], // Lv 1, 2, 3 each take 90 s on level income alone
+    firstLevelCosts: [100, 200, 300], // Lv 1, 2, 3 each take 100 s on level income alone
     levelGrowth: 1.5,                // every later level costs 1.5x the one before
     priceGrowth: 1.15,               // each owned copy of a tool raises its price 15%
     clickSeconds: 1,
@@ -29,13 +29,18 @@
     chatSeconds: 15,
     maxTickSeconds: 2,               // a throttled or sleeping timer never back-fills
     // live: false would hide a tool until the game that unlocks it ships.
+    // The pickaxe is the one sensible tool; it gets sillier from there.
     tools: [
-      { id: 'chisel',  rate: 1,   base: 60,    game: null,           live: true },
-      { id: 'mallet',  rate: 8,   base: 600,   game: 'flip',         live: true },
-      { id: 'pickaxe', rate: 50,  base: 6000,  game: 'jam-default',  live: true },
-      { id: 'piledriver', rate: 300, base: 60000, game: 'jam-custom', live: true }
+      { id: 'pickaxe', rate: 1,   base: 60,    game: null,          live: true },
+      { id: 'paddle',  rate: 3,   base: 200,   game: 'bricks',      live: true },
+      { id: 'printer', rate: 8,   base: 600,   game: 'flip',        live: true },
+      { id: 'cannon',  rate: 50,  base: 6000,  game: 'jam-default', live: true },
+      { id: 'laser',   rate: 300, base: 60000, game: 'jam-custom',  live: true }
     ]
   };
+
+  // Saves from before the tools were renamed (v1) carry over tier for tier.
+  var V1_TOOLS = { chisel: 'pickaxe', mallet: 'printer', pickaxe: 'cannon', piledriver: 'laser' };
 
   function toolById(id) {
     for (var i = 0; i < CONFIG.tools.length; i++) if (CONFIG.tools[i].id === id) return CONFIG.tools[i];
@@ -72,18 +77,27 @@
   function fresh() {
     var tools = {};
     CONFIG.tools.forEach(function (t) { tools[t.id] = 0; });
-    return { v: 1, exp: 0, stones: 0, tools: tools, unlocked: {} };
+    return { v: 2, exp: 0, stones: 0, tools: tools, unlocked: {} };
   }
 
   function normalize(raw) {
     var s = fresh();
     if (!raw || typeof raw !== 'object') return s;
     var num = function (x) { return (typeof x === 'number' && isFinite(x) && x > 0) ? x : 0; };
+    var tools = raw.tools || {}, unlocked = raw.unlocked || {};
+    if (raw.v === 1) {
+      tools = {};
+      unlocked = {};
+      Object.keys(V1_TOOLS).forEach(function (old) {
+        if (raw.tools && raw.tools[old] !== undefined) tools[V1_TOOLS[old]] = raw.tools[old];
+        if (raw.unlocked && raw.unlocked[old]) unlocked[V1_TOOLS[old]] = true;
+      });
+    }
     s.exp = num(raw.exp);
     s.stones = num(raw.stones);
     CONFIG.tools.forEach(function (t) {
-      s.tools[t.id] = Math.floor(num(raw.tools && raw.tools[t.id]));
-      if (t.game && raw.unlocked && raw.unlocked[t.id]) s.unlocked[t.id] = true;
+      s.tools[t.id] = Math.floor(num(tools[t.id]));
+      if (t.game && unlocked[t.id]) s.unlocked[t.id] = true;
     });
     return s;
   }
@@ -128,10 +142,43 @@
     return String(n);
   }
 
+  // ----- Facts: short things about me, shown in the workshop one at a time -----
+  var FACTS = [
+    { en: 'Before games, I studied brain and cognitive science and psychology.', zh: '做游戏之前，我学的是脑与认知科学和心理学。' },
+    { en: 'I have a biomedical informatics master\'s from Harvard Medical School.', zh: '我在哈佛医学院读完了生物医学信息学硕士。' },
+    { en: 'I\'m doing a CS master\'s in game development at USC, through May 2027.', zh: '我在南加州大学读游戏开发方向的计算机硕士，到 2027 年 5 月。' },
+    { en: 'I minored in computer science at the University of Rochester.', zh: '我在罗切斯特大学读本科时辅修了计算机科学。' },
+    { en: 'I speak Chinese and English, and a little Japanese and German.', zh: '我说中文和英语，也会一点日语和德语。' },
+    { en: 'I\'ve made games in Unreal Engine 5, Unity and Godot.', zh: '我用 Unreal Engine 5、Unity 和 Godot 都做过游戏。' },
+    { en: 'Gyrotris was all mine: the design, the Godot code and the pixel art.', zh: 'Gyrotris 从设计、Godot 代码到像素美术，都是我一个人做的。' },
+    { en: 'In Cemented Dreams I designed the grapple traversal and the Hive level.', zh: 'Cemented Dreams 里的钩爪位移和 Hive 关卡是我设计的。' },
+    { en: 'For Prime Engine I wrote frustum culling and a BVH for big scenes.', zh: '我在 Prime Engine 里写了视锥剔除和面向大场景的 BVH。' },
+    { en: 'Hold the Gate\'s barricades run on a physics solver I wrote in plain C#.', zh: 'Hold the Gate 的路障跑在我用纯 C# 写的物理求解器上。' },
+    { en: 'Hold the Gate\'s soundtrack? I generated it with ElevenLabs Music.', zh: 'Hold the Gate 的配乐是我用 ElevenLabs Music 生成的。' },
+    { en: 'Steam Launch Window records all ~60,000 upcoming Steam games every day.', zh: 'Steam Launch Window 每天记录约 6 万款待发售的 Steam 游戏。' },
+    { en: 'I publish a public Steam launch dataset of about 1.9 million rows.', zh: '我公开发布了一个约 190 万行的 Steam 发售数据集。' },
+    { en: 'AI Tarot Projection hands your own words back; it isn\'t fortune-telling.', zh: 'AI Tarot Projection 把你自己的话还给你，它不是算命。' },
+    { en: 'The AI stone you can ask questions? I built it end to end.', zh: '可以提问的 AI 石头，也是我从头到尾做的。' },
+    { en: 'My class team balanced a tabletop game with 200,000 simulated plays.', zh: '我们小组给一款桌游做平衡时，跑了 20 万次模拟对局。' },
+    { en: 'I modeled the Aegis Sword from Xenoblade Chronicles 2 in CAD.', zh: '我用 CAD 复刻过 Xenoblade 2 里的 Aegis Sword。' },
+    { en: 'I\'m credited on six publications, including NeuroImage and PLOS ONE.', zh: '我署名的学术发表有六项，包括 NeuroImage 和 PLOS ONE。' },
+    { en: 'One of my papers is an fMRI study of oxytocin and telling self from other.', zh: '我参与的一篇论文用 fMRI 研究催产素如何影响区分自我与他人。' },
+    { en: 'Every car in Skill Jam is one of my skills; longer names, longer cars.', zh: '技能停车场里的每辆车都是我的一项技能，名字越长车越长。' },
+    { en: 'The names in the Agent Bricks wall are agent skills I wrote.', zh: '智能体打砖块墙上的名字，都是我写的 Agent 技能。' }
+  ];
+
+  // How long a fact stays up: a moment to notice it, then its reading time
+  // (about 14 Latin or 6 Chinese characters a second), within 6 to 10 s.
+  function factMs(text) {
+    var ms = 3000;
+    String(text).split('').forEach(function (ch) { ms += /[　-鿿＀-￯]/.test(ch) ? 170 : 70; });
+    return Math.max(6000, Math.min(10000, ms));
+  }
+
   var core = {
     CONFIG: CONFIG, reqFor: reqFor, levelInfo: levelInfo, income: income, toolCost: toolCost,
     liveTools: liveTools, fresh: fresh, normalize: normalize, earn: earn, earnSeconds: earnSeconds,
-    buy: buy, gameWin: gameWin, fmt: fmt
+    buy: buy, gameWin: gameWin, fmt: fmt, FACTS: FACTS, factMs: factMs
   };
 
   if (typeof module === 'object' && module.exports) { module.exports = core; return; }
@@ -154,17 +201,19 @@
       ],
       note: 'Level n earns n per second. Stones are spent on tools; spending never lowers your EXP or level.',
       tipMore: 'Click to open the workshop.',
+      factsTitle: 'Facts',
       toolsTitle: 'Tools',
       each: 'each', owned: 'owned', buy: 'Buy', locked: 'Locked',
-      names: { chisel: 'Chisel', mallet: 'Mallet', pickaxe: 'Pickaxe', piledriver: 'Pile driver' },
+      names: { pickaxe: 'Pickaxe', paddle: 'Paddle', printer: '3D printer', cannon: 'Cannon', laser: 'Laser cannon' },
       unlockHow: {
-        mallet: ['Win the ', 'flip game', ' on Projects to unlock.', 'projects.html#flip-game'],
-        pickaxe: ['Clear the ', 'Skill Jam', ' default level on Skills to unlock.', 'skills.html#skill-jam'],
-        piledriver: ['Clear a level you built in the ', 'Skill Jam', ' editor (20+ stones) to unlock.', 'skills.html#skill-jam']
+        paddle: ['Clear the ', 'Agent Bricks', ' wall on Agents to unlock.', 'agents.html#agent-bricks'],
+        printer: ['Win the ', 'flip game', ' on Projects to unlock.', 'projects.html#flip-game'],
+        cannon: ['Clear the ', 'Skill Jam', ' default level on Skills to unlock.', 'skills.html#skill-jam'],
+        laser: ['Clear a level you built in the ', 'Skill Jam', ' editor (20+ stones) to unlock.', 'skills.html#skill-jam']
       },
       levelUp: function (lv) { return ['Level ' + lv, 'Income +1/s.']; },
-      unlocked: function (name) { return [name + ' unlocked', 'One free ' + name.toLowerCase() + ' added; more in the workshop.']; },
-      freeTool: function (name) { return ['+1 free ' + name.toLowerCase(), 'For winning again.']; },
+      unlocked: function (name) { return [name + ' unlocked', 'One free ' + lower(name) + ' added; more in the workshop.']; },
+      freeTool: function (name) { return ['+1 free ' + lower(name), 'For winning again.']; },
       chat: function (n) { return ['+' + n + ' stones', 'For asking the stone.']; },
       srLabel: 'Stone EXP, open the workshop'
     },
@@ -180,13 +229,15 @@
       ],
       note: '等级 n 每秒获得 n。石头用来买工具，花掉石头不会降低经验和等级。',
       tipMore: '点击打开石坊。',
+      factsTitle: '关于我',
       toolsTitle: '工具',
       each: '每个', owned: '已有', buy: '购买', locked: '未解锁',
-      names: { chisel: '凿子', mallet: '木槌', pickaxe: '镐', piledriver: '打桩机' },
+      names: { pickaxe: '镐', paddle: '挡板', printer: '3D 打印机', cannon: '大炮', laser: '激光炮' },
       unlockHow: {
-        mallet: ['在「项目」页赢一局', '翻牌游戏', '即可解锁。', 'projects.html#flip-game'],
-        pickaxe: ['在「技能」页通关「', '技能停车场', '」默认关卡即可解锁。', 'skills.html#skill-jam'],
-        piledriver: ['在「', '技能停车场', '」编辑器里做一关（20 颗石头以上）并通关即可解锁。', 'skills.html#skill-jam']
+        paddle: ['在「智能体」页打穿「', '智能体打砖块', '」的砖墙即可解锁。', 'agents.html#agent-bricks'],
+        printer: ['在「项目」页赢一局', '翻牌游戏', '即可解锁。', 'projects.html#flip-game'],
+        cannon: ['在「技能」页通关「', '技能停车场', '」默认关卡即可解锁。', 'skills.html#skill-jam'],
+        laser: ['在「', '技能停车场', '」编辑器里做一关（20 颗石头以上）并通关即可解锁。', 'skills.html#skill-jam']
       },
       levelUp: function (lv) { return ['升到 ' + lv + ' 级', '收益 +1/秒。']; },
       unlocked: function (name) { return ['解锁' + name, '已赠送一个' + name + '，更多可在石坊购买。']; },
@@ -195,6 +246,9 @@
       srLabel: '石头经验，打开石坊'
     }
   };
+
+  // "Laser cannon" -> "laser cannon", but "3D printer" stays as it is.
+  function lower(name) { return name.charAt(0).toLowerCase() + name.slice(1); }
 
   function lang() {
     var l = window.YCI18N ? window.YCI18N.current() : document.documentElement.getAttribute('lang');
@@ -233,24 +287,43 @@
   // A filled rock silhouette: outlines read as a "no entry" sign at 12px.
   var STONE_GLYPH = '<svg class="xp-glyph" viewBox="0 0 16 16" aria-hidden="true" focusable="false">' +
     '<path d="M1.5 12.5 3 6.5 7 3l5 .5 2.5 4.5-1 5.5Z"/></svg>';
-  // Line tools in currentColor. Each strikes the same small block at the lower left:
-  // .xp-strike rotates a hand tool about its grip so the head travels to the block;
-  // the pile driver's ram (.xp-pound) drops down its rails onto the pile instead.
+  // A Skill Jam car block, nose first: what the cannons fire.
+  var CAR_SHOT = '<g class="xp-shot"><rect class="xp-car" x="19" y="31" width="8.5" height="4.4" rx="1.2"/>' +
+    '<path class="xp-car-nose" d="M20.3 33.2l2-1.3v2.6Z"/></g>';
+  // Line art in currentColor, each working the same small stone at the lower left.
+  //   pickaxe - swings about the end of its handle (.xp-strike) and comes down
+  //             with its tip on the stone; the head curves back toward the
+  //             handle, like a real one.
+  //   paddle  - Agent Bricks' bar: a ball (.xp-ball) goes bar, brick, stone, bar.
+  //   printer - a 3D printer: frame, heavy base, a spool, a print head that
+  //             sweeps (.xp-nozzle) while the stone appears layer by layer.
+  //   cannon  - fires a Skill Jam car block (.xp-shot, .xp-car) and recoils.
+  //   laser   - the same carriage, upgraded: coils, and a beam the car rides.
   var TOOL_ART = {
-    chisel: '<g class="xp-strike" style="transform-origin:38px 10px">' +
-      '<path d="M33 6l8 8-5 5-8-8z"/><path d="M30.5 13.5 16 28l-2.5 4.5L18 30l14.5-14.5"/></g>',
-    mallet: '<g class="xp-strike" style="transform-origin:40px 8px">' +
-      '<path d="M40 8 25.8 22.2"/><path d="M25.8 33.5 31.5 27.8 20.2 16.5 14.5 22.2Z"/></g>',
-    pickaxe: '<g class="xp-strike" style="transform-origin:40px 8px">' +
-      '<path d="M40 8 21.4 24.6"/><path class="xp-head-stroke" d="M10.1 20.3Q25 21 25.7 35.9"/></g>',
-    piledriver: '<path d="M6 31V3M18 31V3M4 3h16M20 4l9 18"/><path d="M10.5 34v-9.5h3V34"/>' +
-      '<path d="M28 22h14v11H28z"/><path d="M36.5 24.5l-3 4h3l-2 3"/><circle cx="31" cy="36.5" r="2"/><circle cx="39" cy="36.5" r="2"/>' +
-      '<g class="xp-pound"><path d="M8 12h8v9H8z"/></g>'
+    pickaxe: '<g class="xp-strike" style="transform-origin:41px 7px">' +
+      '<path d="M41 7 11 28.8"/><path class="xp-head-stroke" d="M7.7 18.8Q8.4 30.7 19.5 35"/></g>',
+    paddle: '<path class="xp-brick" d="M23 5h7v4h-7z"/><path class="xp-brick xp-brick-hit" d="M31.5 5h7v4h-7z"/>' +
+      '<path class="xp-brick" d="M40 5h6v4h-6z"/><g class="xp-bar-move"><path class="xp-bar" d="M31 43h12"/></g>' +
+      '<circle class="xp-ball" cx="30" cy="26" r="2.3"/>',
+    printer: '<path class="xp-thick" d="M2 45.5h28"/><path d="M4 44V9M28 44V9M2 9h28"/>' +
+      '<circle cx="39" cy="13" r="5"/><circle cx="39" cy="13" r="1"/><path d="M34.5 15.5Q27 21 17 9"/>' +
+      '<g class="xp-nozzle"><path d="M12 9v4h8V9M16 13v4"/></g>' +
+      '<g><path class="xp-layer" d="M8 42h16"/><path class="xp-layer" d="M9 39.2h14"/>' +
+      '<path class="xp-layer" d="M10 36.4h12"/><path class="xp-layer" d="M12 33.6h8"/></g>',
+    cannon: '<circle cx="36" cy="38" r="5.5"/><path d="M36 32.5v11M30.5 38h11"/>' +
+      '<g class="xp-recoil"><path class="xp-barrel" d="M29.5 31.5 43 26"/><path d="M28.2 28.4l2.6 6.2"/></g>' +
+      CAR_SHOT,
+    laser: '<circle cx="36" cy="38" r="5.5"/><circle cx="36" cy="38" r="1.5"/>' +
+      '<g class="xp-recoil"><path class="xp-barrel xp-barrel--thin" d="M29.5 31.5 44 25.5"/>' +
+      '<path d="M32.2 27.6l2 4.8M35.9 26l2 4.8M39.6 24.5l2 4.8"/><path d="M28.4 28.7l2.2 5.6"/></g>' +
+      '<path class="xp-beam" d="M28 32.4 16 35.6"/>' + CAR_SHOT
   };
+  // Tools that bring their own stone (the printer prints it).
+  var OWN_STONE = { printer: true };
   function toolSvg(id) {
     return '<svg class="xp-art" viewBox="0 0 48 48" aria-hidden="true" focusable="false">' +
-      '<path class="xp-block" d="M3 44 6 36 15 33 22 37 21 45Z"/>' +
-      '<path class="xp-spark" d="M18 30l3-3M14 28.5l-.5-4M21.5 33.5l4-1"/>' +
+      (OWN_STONE[id] ? '' : '<path class="xp-block" d="M3 44 6 36 15 33 22 37 21 45Z"/>' +
+        '<path class="xp-spark" d="M19.3 30l-.5-3.5M22 31.5l2.2-3.3M25 33.6l4-1.3"/>') +
       TOOL_ART[id] + '</svg>';
   }
 
@@ -303,6 +376,8 @@
           '<span class="xp-p-rate"></span></p>' +
         '<p class="xp-note xp-p-break"></p>' +
       '</div>' +
+      '<div class="xp-facts"><p class="xp-kicker">' + t.factsTitle + '</p><p class="xp-fact"></p>' +
+        '<span class="xp-fact-time" aria-hidden="true"><span></span></span></div>' +
       '<p class="xp-kicker">' + t.toolsTitle + '</p>' +
       '<ul class="xp-tools"></ul>' +
       '<details class="xp-more"><summary class="xp-kicker">' + t.howTitle + '</summary><ul class="xp-how">' +
@@ -350,15 +425,54 @@
       stones: btn.querySelector('.xp-stones-n'), exp: btn.querySelector('.xp-exp'),
       pLv: panel.querySelector('.xp-p-lv'), pExp: panel.querySelector('.xp-p-exp'),
       pStones: panel.querySelector('.xp-p-stones'), pRate: panel.querySelector('.xp-p-rate'),
-      pBreak: panel.querySelector('.xp-p-break')
+      pBreak: panel.querySelector('.xp-p-break'), fact: panel.querySelector('.xp-fact'),
+      factTime: panel.querySelector('.xp-fact-time > span')
     };
   }
 
   function setOpen(open) {
     if (!els) return;
+    var was = !els.panel.hidden;
     els.panel.hidden = !open;
     els.btn.setAttribute('aria-expanded', open ? 'true' : 'false');
     els.wrap.classList.toggle('is-open', open);
+    if (open && !was) { showFact(false); runFacts(true); }
+    if (!open) {
+      runFacts(false);
+      if (was) factAt = (factAt + 1) % FACTS.length;   // the next opening starts on a new one
+    }
+  }
+
+  // ----- Facts: one at a time while the workshop is open -----
+  var factAt = Math.floor(Math.random() * FACTS.length), factTimer = 0, factFade = 0;
+  function showFact(fade) {
+    if (!els) return;
+    var node = els.fact, text = FACTS[factAt][lang()];
+    clearTimeout(factFade);
+    if (!fade) { node.textContent = text; node.classList.remove('is-out'); return; }
+    node.classList.add('is-out');
+    factFade = setTimeout(function () { node.textContent = text; node.classList.remove('is-out'); }, 250);
+  }
+  // A thin line under the fact runs down for as long as it stays.
+  function countdown(ms) {
+    var line = els && els.factTime;
+    if (!line) return;
+    line.style.animation = 'none';
+    void line.offsetWidth;   // restart it
+    line.style.animation = 'xp-fact-count ' + ms + 'ms linear forwards';
+  }
+  function runFacts(on) {
+    clearTimeout(factTimer);
+    if (!on) return;
+    var wait = factMs(FACTS[factAt][lang()]);
+    countdown(wait);
+    factTimer = setTimeout(function next() {
+      factAt = (factAt + 1) % FACTS.length;
+      showFact(true);
+      var ms = factMs(FACTS[factAt][lang()]);
+      countdown(ms);
+      factTimer = setTimeout(next, ms);
+    }, wait);
   }
 
   function render(s) {
@@ -412,6 +526,15 @@
     setTimeout(function () { if (n.parentNode) n.parentNode.removeChild(n); }, 4000);
   }
 
+  // A "+N" that rises off the bar and fades: the click and question bonuses.
+  function floatGain(amount) {
+    if (!els || !(amount > 0)) return;
+    var n = el('span', 'xp-gain', '+' + fmt(amount));
+    n.setAttribute('aria-hidden', 'true');
+    els.btn.appendChild(n);
+    setTimeout(function () { if (n.parentNode) n.parentNode.removeChild(n); }, 1400);
+  }
+
   function celebrateLevel(level) {
     if (els) {
       els.wrap.classList.remove('is-levelup');
@@ -442,11 +565,12 @@
       var now = Date.now();
       if (now - lastClick < CONFIG.clickEveryMs) return;
       lastClick = now;
-      update(function (s) { earnSeconds(s, CONFIG.clickSeconds); });
+      floatGain(update(function (s) { return earnSeconds(s, CONFIG.clickSeconds); }));
     }, true);
 
     window.addEventListener('ycchat-send', function () {
       var paid = update(function (s) { return earnSeconds(s, CONFIG.chatSeconds); });
+      floatGain(paid);
       toast(T().chat(fmt(paid)));
     });
 

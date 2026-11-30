@@ -307,6 +307,8 @@ body {
 }
 .mast-nav a:hover { border-top-color: var(--ink); }
 .mast-num { min-width: 1.6em; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+/* "*": this page has a mini game. */
+.mast-game { margin-left: .15em; color: var(--accent-ui); font-weight: 700; }
 .mast-nav a:hover .mast-num { color: var(--accent-ui); }
 /* Current page: red rule + bold label + aria-current, never colour alone. */
 .mast-nav a[aria-current] {
@@ -399,6 +401,7 @@ html[data-theme="dark"] #themeToggle [data-opt="dark"] {
    rules (p, ul, li, a, button) would otherwise win. */
 .xp { position: relative; }
 .xp .xp-btn {
+  position: relative;
   display: block;
   width: 100%;
   margin: 0;
@@ -504,6 +507,22 @@ html[data-theme="dark"] #themeToggle [data-opt="dark"] {
 .xp .xp-row { display: flex; justify-content: space-between; gap: var(--s3); margin: 0; font-variant-numeric: tabular-nums; }
 .xp .xp-p-rate { font-weight: 700; }
 .xp .xp-note { margin: var(--s2) 0 0; color: var(--ink-2); font-size: var(--fs-meta); }
+/* One short fact about me at a time; two lines tall, so the tools below stay put. */
+.xp .xp-facts { margin-bottom: var(--s4); padding-bottom: var(--s4); border-bottom: 1px solid var(--rule-soft); }
+.xp .xp-fact {
+  display: -webkit-box;
+  min-height: 2.9em;
+  margin: 0;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  transition: opacity .25s ease;
+}
+.xp .xp-fact.is-out { opacity: 0; }
+/* How long the fact stays: a thin line that runs down (started from stone-exp.js). */
+.xp .xp-fact-time { display: block; height: 2px; margin-top: var(--s2); background: var(--rule-soft); overflow: hidden; }
+.xp .xp-fact-time > span { display: block; height: 100%; background: var(--ink-2); transform-origin: left; }
+@keyframes xp-fact-count { from { transform: scaleX(1); } to { transform: scaleX(0); } }
 .xp .xp-how { margin: var(--s2) 0 0; padding-left: 1.1em; list-style: "\2013  "; }
 .xp .xp-how li { margin: 0 0 var(--s1); }
 
@@ -532,6 +551,16 @@ html[data-theme="dark"] #themeToggle [data-opt="dark"] {
 .xp-art .xp-block { stroke: var(--ink-2); }
 .xp-art .xp-head-stroke { stroke-width: 3.5; }
 .xp-art .xp-spark { stroke: var(--accent-ui); opacity: 0; }
+.xp-art .xp-thick,
+.xp-art .xp-bar { stroke-width: 3.5; }
+.xp-art .xp-brick { stroke-width: 1.6; }
+.xp-art .xp-ball { fill: currentColor; stroke: none; }
+.xp-art .xp-layer { stroke: var(--ink-2); stroke-width: 2.6; }
+.xp-art .xp-barrel { stroke-width: 5.5; }
+.xp-art .xp-barrel--thin { stroke-width: 4; }
+.xp-art .xp-beam { stroke: var(--accent-ui); stroke-width: 1.6; opacity: 0; }
+.xp-art .xp-car { fill: currentColor; stroke: none; }
+.xp-art .xp-car-nose { fill: var(--paper); stroke: none; }
 .xp .xp-tool-main { display: flex; flex-direction: column; gap: .1rem; min-width: 0; }
 .xp .xp-tool-name { font-size: var(--fs-meta); font-weight: 700; letter-spacing: var(--track-meta); text-transform: uppercase; }
 .xp .xp-tool-count { color: var(--accent-ui); font-variant-numeric: tabular-nums; }
@@ -562,31 +591,66 @@ html[data-theme="dark"] #themeToggle [data-opt="dark"] {
 .xp .xp-buy[hidden] { display: none; }
 .xp .xp-more summary { margin: 0; cursor: pointer; }
 
-/* Owned tools work the block: draw back along the handle, strike, spark. */
-.xp-tool.is-working .xp-strike { animation: xp-strike 1.8s cubic-bezier(.5, 0, .5, 1) infinite; }
+/* Owned tools work the stone: the pickaxe swings, the paddle's ball bounces,
+   the printer prints, the cannons fire a car block (the laser's rides a beam).
+   Each reaches the stone 60% into its cycle, and that is when the spark flies. */
+.xp-tool.is-working .xp-strike { animation: xp-strike 1.8s linear infinite; }
 .xp-tool.is-working .xp-spark { animation: xp-spark 1.8s linear infinite; }
-.xp-art .xp-pound { transform: translateY(-4px); }
-.xp-tool.is-working .xp-pound { animation: xp-pound 1.8s cubic-bezier(.5, 0, .5, 1) infinite; }
-.xp-tool:nth-child(2).is-working .xp-strike,
-.xp-tool:nth-child(2).is-working .xp-spark { animation-delay: -.6s; }
-.xp-tool:nth-child(3).is-working .xp-strike,
-.xp-tool:nth-child(3).is-working .xp-spark { animation-delay: -1.2s; }
+.xp-tool.is-working .xp-ball { animation: xp-ball 1.8s linear infinite; }
+.xp-tool.is-working .xp-brick-hit { animation: xp-brick-hit 1.8s linear infinite; }
+.xp-tool.is-working .xp-bar-move { animation: xp-bar-move 1.8s ease-in-out infinite; }
+.xp-tool.is-working .xp-nozzle { animation: xp-nozzle .9s ease-in-out infinite alternate; }
+.xp-tool.is-working .xp-layer { animation: 3.6s linear infinite; }
+.xp-tool.is-working .xp-layer:nth-child(1) { animation-name: xp-layer-1; }
+.xp-tool.is-working .xp-layer:nth-child(2) { animation-name: xp-layer-2; }
+.xp-tool.is-working .xp-layer:nth-child(3) { animation-name: xp-layer-3; }
+.xp-tool.is-working .xp-layer:nth-child(4) { animation-name: xp-layer-4; }
+.xp-tool.is-working .xp-recoil { animation: xp-recoil 1.8s ease-out infinite; }
+.xp-tool.is-working .xp-shot { animation: xp-shot 1.8s linear infinite; }
+.xp-tool.is-working .xp-beam { animation: xp-beam 1.8s linear infinite; }
+/* The pickaxe turns about the end of its handle: up slowly, down fast onto
+   the stone, a small bounce, rest. */
 @keyframes xp-strike {
-  0%, 30%, 72%, 100% { transform: none; }
-  50% { transform: translate(4px, -4px) rotate(-10deg); }
-  60% { transform: translate(-1px, 1px) rotate(2deg); }
+  0%, 14% { transform: none; animation-timing-function: ease-in-out; }
+  46% { transform: rotate(30deg); animation-timing-function: cubic-bezier(.6, 0, 1, .6); }
+  60% { transform: none; animation-timing-function: ease-out; }
+  65% { transform: rotate(4deg); animation-timing-function: ease-in; }
+  71%, 100% { transform: none; }
 }
-/* The pile driver's ram: hauled up the rails, then dropped onto the pile. */
-@keyframes xp-pound {
-  0%, 30%, 100% { transform: translateY(-4px); }
-  45% { transform: translateY(-7px); }
-  56% { transform: translateY(3px); }
-  64% { transform: translateY(2px); }
+/* The paddle's ball: off the bar, up to a brick (which blinks), down onto the stone, back. */
+@keyframes xp-ball {
+  0%, 100% { transform: translate(7px, 12.9px); }
+  30% { transform: translate(4px, -14px); }
+  60% { transform: translate(-10.5px, 7.2px); }
+}
+@keyframes xp-brick-hit { 0%, 28%, 44%, 100% { opacity: 1; } 32%, 40% { opacity: .25; } }
+@keyframes xp-bar-move { 0%, 100% { transform: none; } 70% { transform: translateX(-3px); } }
+/* The print head sweeps; the stone comes up a layer at a time, then starts over. */
+@keyframes xp-nozzle { from { transform: translateX(-5px); } to { transform: translateX(5px); } }
+@keyframes xp-layer-1 { 0%, 8% { opacity: 0; } 10%, 88% { opacity: 1; } 94%, 100% { opacity: 0; } }
+@keyframes xp-layer-2 { 0%, 28% { opacity: 0; } 30%, 88% { opacity: 1; } 94%, 100% { opacity: 0; } }
+@keyframes xp-layer-3 { 0%, 48% { opacity: 0; } 50%, 88% { opacity: 1; } 94%, 100% { opacity: 0; } }
+@keyframes xp-layer-4 { 0%, 68% { opacity: 0; } 70%, 88% { opacity: 1; } 94%, 100% { opacity: 0; } }
+/* Fire: the barrel kicks back as the car block leaves the muzzle and hits the stone. */
+@keyframes xp-recoil {
+  0%, 48%, 80%, 100% { transform: none; }
+  52% { transform: translate(2.5px, -1px); }
+}
+@keyframes xp-shot {
+  0%, 47% { opacity: 0; transform: translate(6px, -1.5px); }
+  50% { opacity: 1; transform: translate(5px, -1.2px); }
+  60% { opacity: 1; transform: translate(-3px, 1.4px); }
+  66%, 100% { opacity: 0; transform: translate(-4px, 1.8px); }
+}
+@keyframes xp-beam {
+  0%, 48% { opacity: 0; }
+  50%, 60% { opacity: 1; }
+  68%, 100% { opacity: 0; }
 }
 @keyframes xp-spark {
-  0%, 58% { opacity: 0; }
-  62% { opacity: 1; }
-  78%, 100% { opacity: 0; }
+  0%, 59.9% { opacity: 0; }
+  60% { opacity: 1; }
+  76%, 100% { opacity: 0; }
 }
 
 /* Unlocks, level-ups and chat rewards. Fixed: the masthead isn't sticky and
@@ -629,14 +693,46 @@ html[data-theme="dark"] #themeToggle [data-opt="dark"] {
 .xp-toast-text { opacity: .8; }
 @keyframes xp-toast-in { from { opacity: 0; transform: translateY(-.5rem); } }
 
+/* The click and question bonuses: a "+N" rises off the bar and fades. */
+.xp .xp-gain {
+  position: absolute;
+  right: 0;
+  bottom: 100%;
+  color: var(--accent-ui);
+  font-size: var(--fs-meta);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: var(--track-meta);
+  white-space: nowrap;
+  pointer-events: none;
+  animation: xp-gain 1.3s ease-out forwards;
+}
+@keyframes xp-gain {
+  0% { opacity: 0; transform: translateY(.6em); }
+  15% { opacity: 1; transform: none; }
+  65% { opacity: 1; }
+  100% { opacity: 0; transform: translateY(-.5em); }
+}
+@keyframes xp-gain-fade { 0%, 100% { opacity: 0; } 15%, 65% { opacity: 1; } }
+
 /* The homepage is outside the site-wide reduced-motion rule, so say it here. */
 @media (prefers-reduced-motion: reduce) {
   .xp .xp-fill,
+  .xp .xp-fact,
   .mast-burger-box span,
   .xp-toast { transition: none; }
+  .xp .xp-gain { animation-name: xp-gain-fade; }
+  .xp .xp-fact-time { display: none; }
   .xp.is-levelup .xp-fill,
   .xp-tool.is-working .xp-strike,
-  .xp-tool.is-working .xp-pound,
+  .xp-tool.is-working .xp-ball,
+  .xp-tool.is-working .xp-brick-hit,
+  .xp-tool.is-working .xp-bar-move,
+  .xp-tool.is-working .xp-nozzle,
+  .xp-tool.is-working .xp-layer,
+  .xp-tool.is-working .xp-recoil,
+  .xp-tool.is-working .xp-shot,
+  .xp-tool.is-working .xp-beam,
   .xp-tool.is-working .xp-spark,
   .xp-toast { animation: none; }
 }
@@ -913,8 +1009,7 @@ main { display: block; padding-top: var(--s8); }
 }
 #flip-game > .meta { grid-column: 4 / span 6; margin: 0; max-width: var(--measure); }
 #flip-game > .flip-ui { grid-column: 4 / -1; }
-#flip-game > .flip-grid,
-#flip-game > .flip-message { grid-column: 1 / -1; }
+#flip-game > .flip-stage { grid-column: 1 / -1; }
 @media (max-width: 1023px) {
   #flip-game > h3, #flip-game > .meta, #flip-game > .flip-ui { grid-column: 1 / -1; }
 }
@@ -926,6 +1021,7 @@ main { display: block; padding-top: var(--s8); }
   font-variant-numeric: tabular-nums;
   color: var(--ink-2);
 }
+.flip-stage { position: relative; }
 .flip-grid {
   display: grid;
   grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
@@ -968,7 +1064,6 @@ main { display: block; padding-top: var(--s8); }
 .flip-card:hover:not(:disabled):not(.is-flipped):not(.is-matched) .flip-card-front { background: var(--ink); color: var(--paper); }
 .flip-card-back { transform: rotateY(180deg); background: var(--frame); }
 .flip-card-back img { width: 100%; height: 100%; object-fit: cover; display: block; }
-.flip-message { margin: var(--s3) 0 0; font-weight: 700; color: var(--accent-ui); }
 
 /* ---------- Skills ---------- */
 #skills { counter-reset: skill; }
@@ -1131,6 +1226,9 @@ html[lang="zh"] #education h3 > [data-lang="zh"] {
 
 /* ---------- Agents ---------- */
 #agents { counter-reset: agent; }
+/* Groups by what a skill is for; the numbering runs on across them. */
+.agent-group + .agent-group { margin-top: var(--s7); }
+.wrap .agent-group-head { margin: 0 0 var(--s3); font-size: var(--fs-h4); }
 .agent-list { margin: 0; }
 .agent-item { counter-increment: agent; border-top: 1px solid var(--ink); }
 .agent-item:last-child { border-bottom: 1px solid var(--ink); }
@@ -1984,6 +2082,108 @@ html[data-theme="light"] .p3-row.active .p3-label {
 /* Homepage ground: the same paper / ink as every page. */
 .p3-body { background: var(--paper); color: var(--ink); }
 
+/* ---------- Mini game veil and card ----------
+   One look for everything laid over a game's stage: the gate
+   (scripts/game-gate.js: Click to play, Paused) and each game's result.
+   Sits inside the game's positioned stage. */
+.game-veil {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  display: grid;
+  place-items: center;
+  background: rgba(242, 240, 233, .72);
+  background: color-mix(in srgb, var(--paper) 72%, transparent);
+  -webkit-backdrop-filter: blur(1.5px);
+  backdrop-filter: blur(1.5px);
+}
+.game-veil[hidden] { display: none; }
+.gg-start {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  cursor: pointer;
+}
+.gg-start > span {
+  padding: .7rem 1.2rem;
+  border: 1px solid var(--ink);
+  background: var(--paper);
+  font-size: var(--fs-meta);
+  font-weight: 700;
+  letter-spacing: var(--track-meta);
+  text-transform: uppercase;
+}
+.gg-start:hover > span,
+.gg-start:focus-visible > span { border-color: var(--accent-ui); color: var(--accent-ui); }
+.gg-start:focus-visible { outline: none; }
+.gg[data-state="idle"] .gg-paused,
+.gg[data-state="paused"] .gg-start { display: none; }
+.game-card {
+  max-width: calc(100% - 2 * var(--s4));
+  padding: var(--s5);
+  border: 1px solid var(--ink);
+  border-top: 4px solid var(--accent-ui);
+  background: var(--paper);
+  text-align: center;
+}
+.wrap .game-card-title { margin: 0; font-size: var(--fs-h3); font-weight: 700; }
+.wrap .game-card-text { margin: var(--s2) auto 0; color: var(--ink-2); }
+.wrap .game-card > .toggle,
+.wrap .game-card > .gg-actions { margin-top: var(--s4); }
+.wrap .gg-actions { display: flex; justify-content: center; gap: var(--s3); margin: 0; }
+
+/* ---------- Agent Bricks (pages/agents.html, below the list) ----------
+   A brick-breaker drawn on a canvas by scripts/bricks/game.js; the wall is a
+   pixel word cloud of the skill names in the list above. */
+.bk { margin-top: var(--s8); }
+.bk-head { margin-bottom: var(--s5); }
+.wrap .bk-head h3 {
+  margin: 0 0 var(--s3);
+  padding-bottom: var(--s3);
+  border-bottom: 1px solid var(--ink);
+  font-size: var(--fs-h4);
+}
+.wrap .bk-head .meta { margin: 0; max-width: var(--measure); }
+.bk-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s3) var(--s4);
+  max-width: 720px;
+  margin-bottom: var(--s4);
+  padding-bottom: var(--s3);
+  border-bottom: 1px solid var(--rule-soft);
+}
+.wrap .bk-status {
+  display: flex;
+  gap: var(--s4);
+  margin: 0 0 0 auto;
+  color: var(--ink-2);
+  font-size: var(--fs-meta);
+  letter-spacing: var(--track-meta);
+  text-transform: uppercase;
+}
+.bk-status b { color: var(--ink); font-variant-numeric: tabular-nums; }
+.bk-stage { position: relative; max-width: 720px; }
+.bk-canvas { display: block; width: 100%; height: auto; cursor: none; touch-action: pan-y; }
+.bk-canvas:focus-visible { outline: 2px solid var(--accent-ui); outline-offset: 4px; }
+.wrap .bk-say { min-height: 3em; max-width: var(--measure); margin: var(--s4) 0 0; }
+.bk-say b { margin-right: .35em; color: var(--accent-ui); }
+.wrap .bk-help { margin: var(--s2) 0 0; max-width: var(--measure); }
+/* A row whose name the wall has spoken. */
+.agent-item.is-spoken .agent-name { color: var(--accent-ui); }
+@media (max-width: 639px) {
+  .wrap .bk-status { width: 100%; margin-left: 0; }
+}
+
 /* ---------- Skill Jam (pages/skills.html, below the skills) ----------
    The stage is a canvas drawn by scripts/skilljam/view.js; everything around
    it - level picker, buttons, status, result card, editor panel - is plain
@@ -2046,20 +2246,6 @@ html[data-theme="light"] .p3-row.active .p3-label {
 .sj-stage { position: relative; }
 .sj-canvas { display: block; width: 100%; height: auto; cursor: pointer; touch-action: manipulation; }
 .sj-canvas:focus-visible { outline: 2px solid var(--accent-ui); outline-offset: 4px; }
-.sj-result {
-  position: absolute;
-  top: 28%;
-  left: 8%;
-  right: 8%;
-  padding: var(--s5);
-  border: 1px solid var(--ink);
-  border-top: 4px solid var(--accent-ui);
-  background: var(--paper);
-  text-align: center;
-}
-.sj-result[hidden] { display: none; }
-.wrap .sj-result-title { margin: 0; font-size: var(--fs-h3); font-weight: 700; }
-.wrap .sj-result-text { margin: var(--s2) auto var(--s4); color: var(--ink-2); }
 .wrap .sj-panel h4 { margin-top: 0; }
 .wrap .sj-panel ul { max-width: var(--measure); }
 .wrap .sj-msg { min-height: 1.5em; margin: var(--s3) 0 0; color: var(--ink-2); font-size: var(--fs-small); }

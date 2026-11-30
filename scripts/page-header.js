@@ -14,15 +14,18 @@
 (function () {
   'use strict';
 
-  // Section order and numbering follow the landing menu (scripts/p3-menu.js).
+  // Section order and numbering follow the landing menu (scripts/p3-menu.js);
+  // each page's data-index matches. game: true marks a page with a mini game
+  // (flip cards, Skill Jam, Agent Bricks) with a "*".
   var SECTIONS = [
-    { file: 'projects.html',     en: 'Projects',     zh: '项目' },
-    { file: 'skills.html',       en: 'Skills',       zh: '技能' },
+    { file: 'projects.html',     en: 'Projects',     zh: '项目', game: true },
+    { file: 'skills.html',       en: 'Skills',       zh: '技能', game: true },
+    { file: 'agents.html',       en: 'Agents',       zh: '智能体', game: true },
     { file: 'education.html',    en: 'Education',    zh: '教育' },
     { file: 'publications.html', en: 'Publications', zh: '论文' },
-    { file: 'agents.html',       en: 'Agents',       zh: '智能体' },
     { file: 'toolbox.html',      en: 'Toolbox',      zh: '工具箱' }
   ];
+  var GAME_TIP = { en: 'Has a mini game', zh: '有小游戏' };
 
   function pad(n) { return (n < 10 ? '0' : '') + n; }
 
@@ -44,9 +47,12 @@
     var nav = SECTIONS.map(function (s, i) {
       var current = s.file === file ? ' aria-current="page"'
         : (inProject && s.file === 'projects.html' ? ' aria-current="true"' : '');
-      return '<li><a href="' + pagesPrefix + s.file + '"' + current + '>' +
+      var tip = s.game ? ' title="' + GAME_TIP.en + '" data-ti-en="' + GAME_TIP.en + '" data-ti-zh="' + GAME_TIP.zh + '"' : '';
+      var mark = s.game ? '<span class="mast-game" aria-hidden="true">*</span><span class="sr-only">' +
+        '<span data-lang="en"> (' + GAME_TIP.en.toLowerCase() + ')</span><span data-lang="zh">（' + GAME_TIP.zh + '）</span></span>' : '';
+      return '<li><a href="' + pagesPrefix + s.file + '"' + current + tip + '>' +
         '<span class="mast-num">' + pad(i + 1) + '</span>' +
-        '<span><span data-lang="en">' + s.en + '</span><span data-lang="zh">' + s.zh + '</span></span>' +
+        '<span><span data-lang="en">' + s.en + '</span><span data-lang="zh">' + s.zh + '</span>' + mark + '</span>' +
         '</a></li>';
     }).join('');
 

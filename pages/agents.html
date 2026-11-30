@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title data-en="Agents - Yuanchen Wang" data-zh="智能体 - 王元辰">Agents - Yuanchen Wang</title>
-  <meta name="description" content="Agent skills by Yuanchen Wang for coding practice, code cleanup, research visualization, study materials, calendar creation, and task delegation." data-zh="王元辰开发的 Agent 技能合集，涵盖编程测评练习、代码清理、研究数据可视化、复习资料整理、日历生成和任务分发。" />
+  <meta name="description" content="Agent skills by Yuanchen Wang for coding practice, code cleanup, research visualization, study materials, calendar creation, task delegation, meeting a reconstruction of your past self, and building and evaluating agent skills test-first, with Agent Bricks, a brick-breaker whose wall spells out the skills." data-zh="王元辰开发的 Agent 技能合集，涵盖编程测评练习、代码清理、研究数据可视化、复习资料整理、日历生成、任务分发、与重建出的过去的自己对话，以及以评测驱动的方式构建和检验 Agent 技能；页面下方还有一面用技能名字砌成的打砖块小游戏。" />
   <meta name="page-title" content="Agents" data-zh="智能体" />
   <link rel="icon" type="image/png" href="../images/wyc.png" />
   <link rel="stylesheet" href="../styles.css" />
@@ -15,6 +15,9 @@
   <script src="../scripts/stone-renderer.js" defer></script>
   <script src="../scripts/chat-widget.js" defer></script>
   <script src="../scripts/stone-exp.js" defer></script>
+  <script src="../scripts/game-gate.js" defer></script>
+  <script src="../scripts/bricks/rules.js" defer></script>
+  <script src="../scripts/bricks/game.js" defer></script>
 </head>
 <body id="top">
   <div class="wrap">
@@ -22,184 +25,288 @@
 
 
     <main>
-      <section id="agents" class="page-section" data-index="05">
+      <section id="agents" class="page-section" data-index="03">
         <h2><span data-lang="en">Agents</span><span data-lang="zh">智能体</span></h2>
         <p class="meta">
           <span data-lang="en">Agent skills for Claude and Cursor. Install one from GitHub, then ask your agent to use it. Click a skill name to open its repository, or expand the row for installation instructions and details.</span>
           <span data-lang="zh">适用于 Claude 和 Cursor 的 Agent 技能。从 GitHub 安装后，即可在对话中让 Agent 调用。点击技能名称可打开仓库，展开条目可查看安装命令和详细说明。</span>
         </p>
 
-        <div class="agent-list">
-          <details class="agent-item">
-            <summary>
-              <a class="agent-name" href="https://github.com/wyc79/oa-practice-skill" target="_blank" rel="noopener">oa-practice</a>
-              <span class="agent-pitch">
-                <span data-lang="en">Turn a coding-assessment problem into a local OA workspace with Run / Submit scoring.</span>
-                <span data-lang="zh">把笔试或机考题变成支持 Run／Submit 评分的本地 OA 练习环境。</span>
-              </span>
-            </summary>
-            <div class="agent-body">
-              <p class="agent-highlights">
-                <span class="pill"><span data-lang="en">Harness-oriented</span><span data-lang="zh">围绕评测框架</span></span>
-                <span class="pill"><span data-lang="en">Hidden judge</span><span data-lang="zh">隐藏判题器</span></span>
-                <span class="pill"><span data-lang="en">Complexity profiling</span><span data-lang="zh">复杂度剖析</span></span>
-                <span class="pill"><span data-lang="en">Score-gated practice</span><span data-lang="zh">按分练习</span></span>
-              </p>
-              <p>
-                <span data-lang="en">Paste a problem statement; the skill scaffolds a workspace with samples wired to a runner and a hidden judge over generated tests. It leaves <code>solve()</code> as a TODO unless you ask otherwise. Use when you want OA practice with a real score, not a solved algorithm handed to you.</span>
-                <span data-lang="zh">粘贴题面后，技能会搭好包含样例运行器和隐藏评测的工作区，默认把 <code>solve()</code> 留作 TODO，不直接替你写算法。适合想自己练习 OA、获得真实评分的场景。</span>
-              </p>
-              <div class="agent-install">
-                <code data-install>npx skills add wyc79/oa-practice-skill</code>
-                <button type="button" class="toggle agent-copy" data-en="Copy" data-zh="复制">Copy</button>
+        <section class="agent-group" aria-labelledby="ag-meta">
+          <h3 id="ag-meta" class="agent-group-head"><span data-lang="en">Meta</span><span data-lang="zh">元技能</span></h3>
+          <div class="agent-list">
+            <details class="agent-item">
+              <summary>
+                <a class="agent-name" href="https://github.com/wyc79/skill-skill" target="_blank" rel="noopener">skill-skill</a>
+                <span class="agent-pitch">
+                  <span data-lang="en">Build, test and improve agent skills test-first: eval cases before the skill, a no-skill baseline to beat, and a recorded verdict.</span>
+                  <span data-lang="zh">以测试先行的方式构建、测试和改进 Agent 技能：先写评测用例，再和不用技能的基线对比，并记录结论。</span>
+                </span>
+              </summary>
+              <div class="agent-body">
+                <p class="agent-highlights">
+                  <span class="pill"><span data-lang="en">Evaluation-driven</span><span data-lang="zh">评测驱动</span></span>
+                  <span class="pill"><span data-lang="en">No-skill baseline</span><span data-lang="zh">无技能基线</span></span>
+                  <span class="pill"><span data-lang="en">Holdout split</span><span data-lang="zh">留出集</span></span>
+                  <span class="pill"><span data-lang="en">Release gate</span><span data-lang="zh">发布门槛</span></span>
+                  <span class="pill"><span data-lang="en">Recorded runs</span><span data-lang="zh">运行记录</span></span>
+                </p>
+                <p>
+                  <span data-lang="en">Ask your agent to make, change or review a skill and it works through a fixed lifecycle: whether you need a skill at all, a specification, eval cases written before any implementation, a run without the skill as the baseline, the smallest skill that fixes what the baseline got wrong, then a comparison under identical conditions recorded with the commit it came from. It picks an evaluation depth (Quick, Standard or Research) and says why. Release criteria are fixed in advance and never loosened to pass. It drives tools that already exist, such as Waza, <code>claude plugin eval</code>, Promptfoo, skill-creator, skills-ref and MLflow, rather than shipping a framework.</span>
+                  <span data-lang="zh">让 Agent 新建、修改或评审一个技能时，它会按固定流程推进：先判断是否真的需要技能，再写规格；在任何实现之前先写评测用例；先跑一遍不用技能的基线；然后写出能修好基线问题的最小技能；最后在相同条件下对比，并把结果连同对应的提交一起记录下来。它会选择评测深度（Quick、Standard 或 Research）并说明理由。发布标准事先定好，不会为了通过而放宽。它调用已有的工具，例如 Waza、<code>claude plugin eval</code>、Promptfoo、skill-creator、skills-ref 和 MLflow，而不是另造一个框架。</span>
+                </p>
+                <div class="agent-install">
+                  <code data-install>npx skills add wyc79/skill-skill</code>
+                  <button type="button" class="toggle agent-copy" data-en="Copy" data-zh="复制">Copy</button>
+                </div>
+                <p class="meta"><a href="https://github.com/wyc79/skill-skill" target="_blank" rel="noopener">https://github.com/wyc79/skill-skill</a></p>
               </div>
-              <p class="meta"><a href="https://github.com/wyc79/oa-practice-skill" target="_blank" rel="noopener">https://github.com/wyc79/oa-practice-skill</a></p>
-            </div>
-          </details>
+            </details>
 
-          <details class="agent-item">
-            <summary>
-              <a class="agent-name" href="https://github.com/wyc79/code-winnow-skill" target="_blank" rel="noopener">code-winnow</a>
-              <span class="agent-pitch">
-                <span data-lang="en">Strip AI-generated chaff from a diff before you commit.</span>
-                <span data-lang="zh">提交前从 diff 里剔除 AI 生成的冗余代码。</span>
-              </span>
-            </summary>
-            <div class="agent-body">
-              <p class="agent-highlights">
-                <span class="pill"><span data-lang="en">Multi-agent review</span><span data-lang="zh">多智能体评审</span></span>
-                <span class="pill"><span data-lang="en">Context management</span><span data-lang="zh">上下文管理</span></span>
-                <span class="pill"><span data-lang="en">Diff-scoped</span><span data-lang="zh">限定 Diff 范围</span></span>
-                <span class="pill"><span data-lang="en">Parallel judgment</span><span data-lang="zh">并行判定</span></span>
-                <span class="pill"><span data-lang="en">Apply-on-approval</span><span data-lang="zh">批准后应用</span></span>
-              </p>
-              <p>
-                <span data-lang="en">Reviews only lines the current change added or modified — restated comments, unused bindings, mock-only tests, speculative abstraction, docs the change made false. Not a general code review or security audit. Say “winnow this” before opening a PR on agent-written code.</span>
-                <span data-lang="zh">只检查当前改动触及的行，找出重复注释、无用绑定、只验证 mock 的测试、过度抽象，以及已被改动内容推翻的文档。它不是通用代码审查或安全审计；在 Agent 生成的代码准备开 PR 前说一句 “winnow this” 即可。</span>
-              </p>
-              <div class="agent-install">
-                <code data-install>npx skills add wyc79/code-winnow-skill</code>
-                <button type="button" class="toggle agent-copy" data-en="Copy" data-zh="复制">Copy</button>
+            <details class="agent-item">
+              <summary>
+                <a class="agent-name" href="https://github.com/wyc79/agent-delegation-skill" target="_blank" rel="noopener">agent-delegation</a>
+                <span class="agent-pitch">
+                  <span data-lang="en">Run jobs you already decomposed across multiple provider seats, each in its own worktree.</span>
+                  <span data-lang="zh">把已经拆分好的任务分发给多个模型服务席位并行执行，每项任务使用独立的 worktree。</span>
+                </span>
+              </summary>
+              <div class="agent-body">
+                <p class="agent-highlights">
+                  <span class="pill"><span data-lang="en">Multi-provider routing</span><span data-lang="zh">多提供方路由</span></span>
+                  <span class="pill"><span data-lang="en">Quota-aware failover</span><span data-lang="zh">配额感知故障转移</span></span>
+                  <span class="pill"><span data-lang="en">Isolated worktrees</span><span data-lang="zh">隔离 worktree</span></span>
+                  <span class="pill"><span data-lang="en">Scope + cost per job</span><span data-lang="zh">按任务记录范围与开销</span></span>
+                  <span class="pill"><span data-lang="en">Wrapper, not workflow</span><span data-lang="zh">只负责调度</span></span>
+                </p>
+                <p>
+                  <span data-lang="en">A CLI wrapper with no planner and no reviewer: your agent writes the jobs, <code>delegate</code> sends each to a seat that still has quota, runs it in an isolated git worktree, and moves work when one provider hits a wall. Only worth it with more than one provider enrolled — <code>delegate init</code> prints the tier-to-seat table and says so outright. Nothing reviews the result; you get the files each job touched, what the checks said, and what each seat cost.</span>
+                  <span data-lang="zh">这是一个不含规划器或评审器的命令行封装。任务由你的 Agent 预先拆分，<code>delegate</code> 再把每项任务分给仍有可用配额的席位，并在隔离的 Git worktree 中执行；某个服务商额度耗尽时，任务会自动转移。它只有在接入多个服务商时才有价值，<code>delegate init</code> 会列出层级与席位的对应关系并明确提示是否值得启用。工具不会评审结果，只会报告每项任务修改了哪些文件、检查结果如何，以及各席位的开销。</span>
+                </p>
+                <p class="meta">
+                  <span data-lang="en">Two halves: clone the repo for the <code>delegate</code> CLI (Python 3.9+, stdlib only), then copy <code>agent-delegation/</code> into your agent's skills directory — the skill alone does nothing.</span>
+                  <span data-lang="zh">安装分为两部分：先克隆仓库获取 <code>delegate</code> CLI（Python 3.9+，仅使用标准库），再把 <code>agent-delegation/</code> 复制到 Agent 的 skills 目录；只安装技能本身无法运行。</span>
+                </p>
+                <div class="agent-install">
+                  <code data-install>git clone https://github.com/wyc79/agent-delegation-skill.git</code>
+                  <button type="button" class="toggle agent-copy" data-en="Copy" data-zh="复制">Copy</button>
+                </div>
+                <p class="meta"><a href="https://github.com/wyc79/agent-delegation-skill" target="_blank" rel="noopener">https://github.com/wyc79/agent-delegation-skill</a></p>
               </div>
-              <p class="meta"><a href="https://github.com/wyc79/code-winnow-skill" target="_blank" rel="noopener">https://github.com/wyc79/code-winnow-skill</a></p>
-            </div>
-          </details>
+            </details>
+          </div>
+        </section>
 
-          <details class="agent-item">
-            <summary>
-              <a class="agent-name" href="https://github.com/wyc79/cheatsheet-creator-skill" target="_blank" rel="noopener">cheatsheet-creator</a>
-              <span class="agent-pitch">
-                <span data-lang="en">Build exam cheatsheets from lectures, homeworks, and past exams.</span>
-                <span data-lang="zh">根据讲义、作业与往年考题生成考试小抄。</span>
-              </span>
-            </summary>
-            <div class="agent-body">
-              <p class="agent-highlights">
-                <span class="pill"><span data-lang="en">Multi-agent review</span><span data-lang="zh">多智能体评审</span></span>
-                <span class="pill"><span data-lang="en">Context management</span><span data-lang="zh">上下文管理</span></span>
-                <span class="pill"><span data-lang="en">Ablation self-test</span><span data-lang="zh">消融自测</span></span>
-                <span class="pill"><span data-lang="en">Coverage audit</span><span data-lang="zh">覆盖审计</span></span>
-                <span class="pill"><span data-lang="en">Source-linked output</span><span data-lang="zh">出处关联输出</span></span>
-                <span class="pill"><span data-lang="en">Multi-format ingest</span><span data-lang="zh">多格式摄入</span></span>
-              </p>
-              <p>
-                <span data-lang="en">Uploads course materials (PDF / PPTX / DOCX / notes) and produces a concise cheatsheet plus an expanded version with source refs. Tuned for math/science and CS; self-checks that mined exam problems are solvable from the sheet. Use before a final when you want formulas, caveats, and worked examples in one place.</span>
-                <span data-lang="zh">上传课件、作业或笔记（PDF／PPTX／DOCX 等），即可生成精简版小抄和带出处的详细版。它针对数理与计算机课程优化，还会检查往年题能否仅凭小抄解出，适合在期末前把公式、易错点和例题整理到一起。</span>
-              </p>
-              <div class="agent-install">
-                <code data-install>npx skills add wyc79/cheatsheet-creator-skill</code>
-                <button type="button" class="toggle agent-copy" data-en="Copy" data-zh="复制">Copy</button>
+        <section class="agent-group" aria-labelledby="ag-solve">
+          <h3 id="ag-solve" class="agent-group-head"><span data-lang="en">Problem solving</span><span data-lang="zh">解决问题</span></h3>
+          <div class="agent-list">
+            <details class="agent-item">
+              <summary>
+                <a class="agent-name" href="https://github.com/wyc79/oa-practice-skill" target="_blank" rel="noopener">oa-practice</a>
+                <span class="agent-pitch">
+                  <span data-lang="en">Turn a coding-assessment problem into a local OA workspace with Run / Submit scoring.</span>
+                  <span data-lang="zh">把笔试或机考题变成支持 Run／Submit 评分的本地 OA 练习环境。</span>
+                </span>
+              </summary>
+              <div class="agent-body">
+                <p class="agent-highlights">
+                  <span class="pill"><span data-lang="en">Harness-oriented</span><span data-lang="zh">围绕评测框架</span></span>
+                  <span class="pill"><span data-lang="en">Hidden judge</span><span data-lang="zh">隐藏判题器</span></span>
+                  <span class="pill"><span data-lang="en">Complexity profiling</span><span data-lang="zh">复杂度剖析</span></span>
+                  <span class="pill"><span data-lang="en">Score-gated practice</span><span data-lang="zh">按分练习</span></span>
+                </p>
+                <p>
+                  <span data-lang="en">Paste a problem statement; the skill scaffolds a workspace with samples wired to a runner and a hidden judge over generated tests. It leaves <code>solve()</code> as a TODO unless you ask otherwise. Use when you want OA practice with a real score, not a solved algorithm handed to you.</span>
+                  <span data-lang="zh">粘贴题面后，技能会搭好包含样例运行器和隐藏评测的工作区，默认把 <code>solve()</code> 留作 TODO，不直接替你写算法。适合想自己练习 OA、获得真实评分的场景。</span>
+                </p>
+                <div class="agent-install">
+                  <code data-install>npx skills add wyc79/oa-practice-skill</code>
+                  <button type="button" class="toggle agent-copy" data-en="Copy" data-zh="复制">Copy</button>
+                </div>
+                <p class="meta"><a href="https://github.com/wyc79/oa-practice-skill" target="_blank" rel="noopener">https://github.com/wyc79/oa-practice-skill</a></p>
               </div>
-              <p class="meta"><a href="https://github.com/wyc79/cheatsheet-creator-skill" target="_blank" rel="noopener">https://github.com/wyc79/cheatsheet-creator-skill</a></p>
-            </div>
-          </details>
+            </details>
 
-          <details class="agent-item">
-            <summary>
-              <a class="agent-name" href="https://github.com/wyc79/research-viz-skill" target="_blank" rel="noopener">research-viz</a>
-              <span class="agent-pitch">
-                <span data-lang="en">Turn a folder of research data into a reproducible visualization workspace.</span>
-                <span data-lang="zh">把研究数据文件夹变成可复现的可视化工作区。</span>
-              </span>
-            </summary>
-            <div class="agent-body">
-              <p class="agent-highlights">
-                <span class="pill"><span data-lang="en">Reproducible pipeline</span><span data-lang="zh">可复现流水线</span></span>
-                <span class="pill"><span data-lang="en">Agent-independent rerun</span><span data-lang="zh">无需 Agent 即可复跑</span></span>
-                <span class="pill"><span data-lang="en">Stats + dashboards</span><span data-lang="zh">统计与仪表盘</span></span>
-                <span class="pill"><span data-lang="en">Domain visualizations</span><span data-lang="zh">领域可视化</span></span>
-              </p>
-              <p>
-                <span data-lang="en">Point an agent at a <code>data/</code> folder; it builds cleaning, plotting, and optional Streamlit dashboard scripts you can rerun without the agent. Use when you need figures and stats that stay reproducible six months later.</span>
-                <span data-lang="zh">让 Agent 读取 <code>data/</code> 文件夹，它会生成数据清洗、绘图和可选的 Streamlit 仪表盘脚本；之后无需 Agent 也能重复运行。适合制作半年后仍可复现的图表和统计结果。</span>
-              </p>
-              <div class="agent-install">
-                <code data-install>npx skills add wyc79/research-viz-skill</code>
-                <button type="button" class="toggle agent-copy" data-en="Copy" data-zh="复制">Copy</button>
+            <details class="agent-item">
+              <summary>
+                <a class="agent-name" href="https://github.com/wyc79/code-winnow-skill" target="_blank" rel="noopener">code-winnow</a>
+                <span class="agent-pitch">
+                  <span data-lang="en">Strip AI-generated chaff from a diff before you commit.</span>
+                  <span data-lang="zh">提交前从 diff 里剔除 AI 生成的冗余代码。</span>
+                </span>
+              </summary>
+              <div class="agent-body">
+                <p class="agent-highlights">
+                  <span class="pill"><span data-lang="en">Multi-agent review</span><span data-lang="zh">多智能体评审</span></span>
+                  <span class="pill"><span data-lang="en">Context management</span><span data-lang="zh">上下文管理</span></span>
+                  <span class="pill"><span data-lang="en">Diff-scoped</span><span data-lang="zh">限定 Diff 范围</span></span>
+                  <span class="pill"><span data-lang="en">Parallel judgment</span><span data-lang="zh">并行判定</span></span>
+                  <span class="pill"><span data-lang="en">Apply-on-approval</span><span data-lang="zh">批准后应用</span></span>
+                </p>
+                <p>
+                  <span data-lang="en">Reviews only lines the current change added or modified — restated comments, unused bindings, mock-only tests, speculative abstraction, docs the change made false. Not a general code review or security audit. Say “winnow this” before opening a PR on agent-written code.</span>
+                  <span data-lang="zh">只检查当前改动触及的行，找出重复注释、无用绑定、只验证 mock 的测试、过度抽象，以及已被改动内容推翻的文档。它不是通用代码审查或安全审计；在 Agent 生成的代码准备开 PR 前说一句 “winnow this” 即可。</span>
+                </p>
+                <div class="agent-install">
+                  <code data-install>npx skills add wyc79/code-winnow-skill</code>
+                  <button type="button" class="toggle agent-copy" data-en="Copy" data-zh="复制">Copy</button>
+                </div>
+                <p class="meta"><a href="https://github.com/wyc79/code-winnow-skill" target="_blank" rel="noopener">https://github.com/wyc79/code-winnow-skill</a></p>
               </div>
-              <p class="meta"><a href="https://github.com/wyc79/research-viz-skill" target="_blank" rel="noopener">https://github.com/wyc79/research-viz-skill</a></p>
-            </div>
-          </details>
+            </details>
 
-          <details class="agent-item">
-            <summary>
-              <a class="agent-name" href="https://github.com/wyc79/calendar-creator-skill" target="_blank" rel="noopener">calendar-creator</a>
-              <span class="agent-pitch">
-                <span data-lang="en">Turn syllabi and schedules into an importable <code>.ics</code> calendar.</span>
-                <span data-lang="zh">把大纲与课表变成可导入的 <code>.ics</code> 日历。</span>
-              </span>
-            </summary>
-            <div class="agent-body">
-              <p class="agent-highlights">
-                <span class="pill"><span data-lang="en">Deterministic ICS</span><span data-lang="zh">结果稳定一致</span></span>
-                <span class="pill"><span data-lang="en">RRULE + holidays</span><span data-lang="zh">RRULE 与节假日排除</span></span>
-                <span class="pill"><span data-lang="en">Editable JSON spec</span><span data-lang="zh">可编辑 JSON 规格</span></span>
-                <span class="pill"><span data-lang="en">Multimodal extract</span><span data-lang="zh">多模态抽取</span></span>
-              </p>
-              <p>
-                <span data-lang="en">Feed syllabus PDFs, portal screenshots, and academic-calendar pages; get an <code>.ics</code> plus editable JSON. Recurring classes, holiday exclusions, and reminders are handled for you. Come back later with the JSON to tweak rooms or reminders without re-uploading syllabi.</span>
-                <span data-lang="zh">提供课程大纲 PDF、选课截图和校历页面，即可生成 <code>.ics</code> 日历与可编辑的 JSON。重复课程、节假日停课和提醒都会自动处理；以后只需修改 JSON 就能更新教室或提醒，无需重新上传大纲。</span>
-              </p>
-              <div class="agent-install">
-                <code data-install>npx skills add wyc79/calendar-creator-skill</code>
-                <button type="button" class="toggle agent-copy" data-en="Copy" data-zh="复制">Copy</button>
+            <details class="agent-item">
+              <summary>
+                <a class="agent-name" href="https://github.com/wyc79/cheatsheet-creator-skill" target="_blank" rel="noopener">cheatsheet-creator</a>
+                <span class="agent-pitch">
+                  <span data-lang="en">Build exam cheatsheets from lectures, homeworks, and past exams.</span>
+                  <span data-lang="zh">根据讲义、作业与往年考题生成考试小抄。</span>
+                </span>
+              </summary>
+              <div class="agent-body">
+                <p class="agent-highlights">
+                  <span class="pill"><span data-lang="en">Multi-agent review</span><span data-lang="zh">多智能体评审</span></span>
+                  <span class="pill"><span data-lang="en">Context management</span><span data-lang="zh">上下文管理</span></span>
+                  <span class="pill"><span data-lang="en">Ablation self-test</span><span data-lang="zh">消融自测</span></span>
+                  <span class="pill"><span data-lang="en">Coverage audit</span><span data-lang="zh">覆盖审计</span></span>
+                  <span class="pill"><span data-lang="en">Source-linked output</span><span data-lang="zh">出处关联输出</span></span>
+                  <span class="pill"><span data-lang="en">Multi-format ingest</span><span data-lang="zh">多格式摄入</span></span>
+                </p>
+                <p>
+                  <span data-lang="en">Uploads course materials (PDF / PPTX / DOCX / notes) and produces a concise cheatsheet plus an expanded version with source refs. Tuned for math/science and CS; self-checks that mined exam problems are solvable from the sheet. Use before a final when you want formulas, caveats, and worked examples in one place.</span>
+                  <span data-lang="zh">上传课件、作业或笔记（PDF／PPTX／DOCX 等），即可生成精简版小抄和带出处的详细版。它针对数理与计算机课程优化，还会检查往年题能否仅凭小抄解出，适合在期末前把公式、易错点和例题整理到一起。</span>
+                </p>
+                <div class="agent-install">
+                  <code data-install>npx skills add wyc79/cheatsheet-creator-skill</code>
+                  <button type="button" class="toggle agent-copy" data-en="Copy" data-zh="复制">Copy</button>
+                </div>
+                <p class="meta"><a href="https://github.com/wyc79/cheatsheet-creator-skill" target="_blank" rel="noopener">https://github.com/wyc79/cheatsheet-creator-skill</a></p>
               </div>
-              <p class="meta"><a href="https://github.com/wyc79/calendar-creator-skill" target="_blank" rel="noopener">https://github.com/wyc79/calendar-creator-skill</a></p>
-            </div>
-          </details>
+            </details>
 
-          <details class="agent-item">
-            <summary>
-              <a class="agent-name" href="https://github.com/wyc79/agent-delegation-skill" target="_blank" rel="noopener">agent-delegation</a>
-              <span class="agent-pitch">
-                <span data-lang="en">Run jobs you already decomposed across multiple provider seats, each in its own worktree.</span>
-                <span data-lang="zh">把已经拆分好的任务分发给多个模型服务席位并行执行，每项任务使用独立的 worktree。</span>
-              </span>
-            </summary>
-            <div class="agent-body">
-              <p class="agent-highlights">
-                <span class="pill"><span data-lang="en">Multi-provider routing</span><span data-lang="zh">多提供方路由</span></span>
-                <span class="pill"><span data-lang="en">Quota-aware failover</span><span data-lang="zh">配额感知故障转移</span></span>
-                <span class="pill"><span data-lang="en">Isolated worktrees</span><span data-lang="zh">隔离 worktree</span></span>
-                <span class="pill"><span data-lang="en">Scope + cost per job</span><span data-lang="zh">按任务记录范围与开销</span></span>
-                <span class="pill"><span data-lang="en">Wrapper, not workflow</span><span data-lang="zh">只负责调度</span></span>
-              </p>
-              <p>
-                <span data-lang="en">A CLI wrapper with no planner and no reviewer: your agent writes the jobs, <code>delegate</code> sends each to a seat that still has quota, runs it in an isolated git worktree, and moves work when one provider hits a wall. Only worth it with more than one provider enrolled — <code>delegate init</code> prints the tier-to-seat table and says so outright. Nothing reviews the result; you get the files each job touched, what the checks said, and what each seat cost.</span>
-                <span data-lang="zh">这是一个不含规划器或评审器的命令行封装。任务由你的 Agent 预先拆分，<code>delegate</code> 再把每项任务分给仍有可用配额的席位，并在隔离的 Git worktree 中执行；某个服务商额度耗尽时，任务会自动转移。它只有在接入多个服务商时才有价值，<code>delegate init</code> 会列出层级与席位的对应关系并明确提示是否值得启用。工具不会评审结果，只会报告每项任务修改了哪些文件、检查结果如何，以及各席位的开销。</span>
-              </p>
-              <p class="meta">
-                <span data-lang="en">Two halves: clone the repo for the <code>delegate</code> CLI (Python 3.9+, stdlib only), then copy <code>agent-delegation/</code> into your agent's skills directory — the skill alone does nothing.</span>
-                <span data-lang="zh">安装分为两部分：先克隆仓库获取 <code>delegate</code> CLI（Python 3.9+，仅使用标准库），再把 <code>agent-delegation/</code> 复制到 Agent 的 skills 目录；只安装技能本身无法运行。</span>
-              </p>
-              <div class="agent-install">
-                <code data-install>git clone https://github.com/wyc79/agent-delegation-skill.git</code>
-                <button type="button" class="toggle agent-copy" data-en="Copy" data-zh="复制">Copy</button>
+            <details class="agent-item">
+              <summary>
+                <a class="agent-name" href="https://github.com/wyc79/research-viz-skill" target="_blank" rel="noopener">research-viz</a>
+                <span class="agent-pitch">
+                  <span data-lang="en">Turn a folder of research data into a reproducible visualization workspace.</span>
+                  <span data-lang="zh">把研究数据文件夹变成可复现的可视化工作区。</span>
+                </span>
+              </summary>
+              <div class="agent-body">
+                <p class="agent-highlights">
+                  <span class="pill"><span data-lang="en">Reproducible pipeline</span><span data-lang="zh">可复现流水线</span></span>
+                  <span class="pill"><span data-lang="en">Agent-independent rerun</span><span data-lang="zh">无需 Agent 即可复跑</span></span>
+                  <span class="pill"><span data-lang="en">Stats + dashboards</span><span data-lang="zh">统计与仪表盘</span></span>
+                  <span class="pill"><span data-lang="en">Domain visualizations</span><span data-lang="zh">领域可视化</span></span>
+                </p>
+                <p>
+                  <span data-lang="en">Point an agent at a <code>data/</code> folder; it builds cleaning, plotting, and optional Streamlit dashboard scripts you can rerun without the agent. Use when you need figures and stats that stay reproducible six months later.</span>
+                  <span data-lang="zh">让 Agent 读取 <code>data/</code> 文件夹，它会生成数据清洗、绘图和可选的 Streamlit 仪表盘脚本；之后无需 Agent 也能重复运行。适合制作半年后仍可复现的图表和统计结果。</span>
+                </p>
+                <div class="agent-install">
+                  <code data-install>npx skills add wyc79/research-viz-skill</code>
+                  <button type="button" class="toggle agent-copy" data-en="Copy" data-zh="复制">Copy</button>
+                </div>
+                <p class="meta"><a href="https://github.com/wyc79/research-viz-skill" target="_blank" rel="noopener">https://github.com/wyc79/research-viz-skill</a></p>
               </div>
-              <p class="meta"><a href="https://github.com/wyc79/agent-delegation-skill" target="_blank" rel="noopener">https://github.com/wyc79/agent-delegation-skill</a></p>
-            </div>
-          </details>
+            </details>
+
+            <details class="agent-item">
+              <summary>
+                <a class="agent-name" href="https://github.com/wyc79/calendar-creator-skill" target="_blank" rel="noopener">calendar-creator</a>
+                <span class="agent-pitch">
+                  <span data-lang="en">Turn syllabi and schedules into an importable <code>.ics</code> calendar.</span>
+                  <span data-lang="zh">把大纲与课表变成可导入的 <code>.ics</code> 日历。</span>
+                </span>
+              </summary>
+              <div class="agent-body">
+                <p class="agent-highlights">
+                  <span class="pill"><span data-lang="en">Deterministic ICS</span><span data-lang="zh">结果稳定一致</span></span>
+                  <span class="pill"><span data-lang="en">RRULE + holidays</span><span data-lang="zh">RRULE 与节假日排除</span></span>
+                  <span class="pill"><span data-lang="en">Editable JSON spec</span><span data-lang="zh">可编辑 JSON 规格</span></span>
+                  <span class="pill"><span data-lang="en">Multimodal extract</span><span data-lang="zh">多模态抽取</span></span>
+                </p>
+                <p>
+                  <span data-lang="en">Feed syllabus PDFs, portal screenshots, and academic-calendar pages; get an <code>.ics</code> plus editable JSON. Recurring classes, holiday exclusions, and reminders are handled for you. Come back later with the JSON to tweak rooms or reminders without re-uploading syllabi.</span>
+                  <span data-lang="zh">提供课程大纲 PDF、选课截图和校历页面，即可生成 <code>.ics</code> 日历与可编辑的 JSON。重复课程、节假日停课和提醒都会自动处理；以后只需修改 JSON 就能更新教室或提醒，无需重新上传大纲。</span>
+                </p>
+                <div class="agent-install">
+                  <code data-install>npx skills add wyc79/calendar-creator-skill</code>
+                  <button type="button" class="toggle agent-copy" data-en="Copy" data-zh="复制">Copy</button>
+                </div>
+                <p class="meta"><a href="https://github.com/wyc79/calendar-creator-skill" target="_blank" rel="noopener">https://github.com/wyc79/calendar-creator-skill</a></p>
+              </div>
+            </details>
+          </div>
+        </section>
+
+        <section class="agent-group" aria-labelledby="ag-explore">
+          <h3 id="ag-explore" class="agent-group-head"><span data-lang="en">Exploring &amp; fun</span><span data-lang="zh">探索与趣味</span></h3>
+          <div class="agent-list">
+            <details class="agent-item">
+              <summary>
+                <a class="agent-name" href="https://github.com/wyc79/then-me-skill" target="_blank" rel="noopener">then-me</a>
+                <span class="agent-pitch">
+                  <span data-lang="en">Meet a grounded reconstruction of your past self, or of a historical figure as of a chosen year, after an interview that never puts words in your mouth.</span>
+                  <span data-lang="zh">先接受一场不替你编记忆的访谈，再和根据你的回忆重建出的过去的自己（或某一年的历史人物）对话。</span>
+                </span>
+              </summary>
+              <div class="agent-body">
+                <p class="agent-highlights">
+                  <span class="pill"><span data-lang="en">Interview first</span><span data-lang="zh">先访谈</span></span>
+                  <span class="pill"><span data-lang="en">Persona capsule</span><span data-lang="zh">人物胶囊</span></span>
+                  <span class="pill"><span data-lang="en">Cutoff-checked</span><span data-lang="zh">时间截止校验</span></span>
+                  <span class="pill"><span data-lang="en">Voice-friendly</span><span data-lang="zh">适合语音</span></span>
+                  <span class="pill"><span data-lang="en">Standalone interviewer</span><span data-lang="zh">可单独使用的访谈技能</span></span>
+                </p>
+                <p>
+                  <span data-lang="en">Two skills in one repository. ThenMe interviews you about who you were at a chosen age, one question at a time and never suggesting memories you didn&rsquo;t mention, then writes a Persona Capsule holding only what that younger you could have known. You paste it into a fresh chat with memory off and meet them, ideally by voice; they ask their own questions and don&rsquo;t know how your life turned out. The same method rebuilds a historical figure as of a cutoff year from documents, or lets two versions of one person meet. Interview, the adaptive interviewer it uses, also works on its own for life stories, interviewing a parent, user research or requirements. Tested against a no-skill control, with planted future facts that must never reach the past self.</span>
+                  <span data-lang="zh">一个仓库里有两个技能。ThenMe 会就你某个年龄时的样子对你进行访谈：每次只问一个问题，从不替你补充没提过的回忆；之后写出一份“人物胶囊”，只保留那时的你可能知道的内容。把胶囊粘贴到关闭记忆的新对话里，就能和过去的自己见面，最好用语音；那时的你会主动提问，也不知道你后来的人生如何。同样的方法也能根据文献重建某个截止年份时的历史人物，或者让同一个人的两个版本见面。它所用的自适应访谈技能 Interview 也可以单独使用，用于整理人生经历、采访父母、用户研究或梳理需求。技能经过与无技能对照组的对比测试，并埋入“未来事实”检查它们是否会泄露给过去的自己。</span>
+                </p>
+                <p class="meta">
+                  <span data-lang="en">The command installs both skills; use <code>--skill interview</code> for Interview on its own. Chat apps without skill support can attach <code>thenme-portable.md</code> instead.</span>
+                  <span data-lang="zh">这条命令会同时安装两个技能；只要 Interview 时改用 <code>--skill interview</code>。不支持技能的聊天应用，可以直接附上 <code>thenme-portable.md</code>。</span>
+                </p>
+                <div class="agent-install">
+                  <code data-install>npx skills add https://github.com/wyc79/then-me-skill --skill '*'</code>
+                  <button type="button" class="toggle agent-copy" data-en="Copy" data-zh="复制">Copy</button>
+                </div>
+                <p class="meta"><a href="https://github.com/wyc79/then-me-skill" target="_blank" rel="noopener">https://github.com/wyc79/then-me-skill</a></p>
+              </div>
+            </details>
+          </div>
+        </section>
+      </section>
+
+      <section class="bk" id="agent-bricks" aria-labelledby="bk-title">
+        <div class="bk-head">
+          <h3 id="bk-title"><span data-lang="en">Agent Bricks Mini Game</span><span data-lang="zh">智能体打砖块小游戏</span></h3>
+          <p class="meta">
+            <span data-lang="en">Every skill above is written into this wall in pixels. Break a name and it tells you what it does; break them all to clear the wall.</span>
+            <span data-lang="zh">上面的每一项技能都用像素写在这面墙上。打碎一个名字，它会告诉你自己是做什么的；把名字全部打碎就能打穿砖墙。</span>
+            <a href="mini-games.html#agent-bricks"><span data-lang="en">How it&rsquo;s built &rarr;</span><span data-lang="zh">实现细节 &rarr;</span></a>
+          </p>
         </div>
+        <div class="bk-bar">
+          <button type="button" class="toggle" data-bk-restart><span data-lang="en">Restart</span><span data-lang="zh">重来</span></button>
+          <p class="bk-status">
+            <span><span data-lang="en">Names</span><span data-lang="zh">名字</span> <b data-bk-names>0/0</b></span>
+            <span><span data-lang="en">Time</span><span data-lang="zh">用时</span> <b data-bk-time>0</b></span>
+            <span><span data-lang="en">Misses</span><span data-lang="zh">漏球</span> <b data-bk-misses>0</b></span>
+          </p>
+        </div>
+        <div class="bk-stage">
+          <canvas class="bk-canvas" tabindex="0" aria-describedby="bk-help" aria-label="Agent Bricks: a wall of skill names to break with a ball and a bar." data-al-en="Agent Bricks: a wall of skill names to break with a ball and a bar." data-al-zh="智能体打砖块：用挡板和球打碎写满技能名字的砖墙。"></canvas>
+          <div class="game-veil" data-bk-result hidden>
+            <div class="game-card">
+              <p class="game-card-title" data-bk-result-title></p>
+              <p class="game-card-text" data-bk-result-text></p>
+              <button type="button" class="toggle toggle--primary" data-bk-retry><span data-lang="en">Play again</span><span data-lang="zh">再玩一次</span></button>
+            </div>
+          </div>
+        </div>
+        <p class="bk-say" data-bk-say aria-live="polite"></p>
+        <p class="meta bk-help" id="bk-help"><span data-lang="en">Click the game to wake it, then move the bar with the mouse, a finger or the &larr; &rarr; keys; click, tap or press Space to serve. Clicking anywhere off the board or scrolling it away pauses it. A name breaks once nine tenths of it is gone.</span><span data-lang="zh">先点一下游戏唤醒它，再用鼠标、手指或 &larr; &rarr; 键移动挡板；点击、轻触或按空格发球。点击游戏画面以外的任何地方或把它滚出屏幕会暂停。一个名字被打掉九成就算打碎。</span></p>
       </section>
     </main>
 

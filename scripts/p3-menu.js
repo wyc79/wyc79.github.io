@@ -16,15 +16,15 @@
   //              backOffX is NEGATIVE so the pink back layer peeks to the LEFT,
   //              backOffY sets its vertical drop.
   var ITEMS = [
-    { id: 'projects',     label: 'PROJECTS', labelZh: '项目', href: 'pages/projects.html',     fontSize: 96, offsetX: 0,  offsetY: 0, tilt: -3.0, shift:  0,
+    { id: 'projects',     label: 'PROJECTS', labelZh: '项目', href: 'pages/projects.html', game: true, fontSize: 96, offsetX: 0,  offsetY: 0, tilt: -3.0, shift:  0,
       wedge: { baseTop: -0.04, baseBot: 1.00, leanBot: 0.18, tipY: 0.48, tipScale: 1.45, backOffX: -0.045, backOffY: 0.09 } },
-    { id: 'skills',       label: 'SKILLS', labelZh: '技能', href: 'pages/skills.html',       fontSize: 88, offsetX: 44, offsetY: 0, tilt:  4.0, shift: -4,
+    { id: 'skills',       label: 'SKILLS', labelZh: '技能', href: 'pages/skills.html', game: true, fontSize: 88, offsetX: 44, offsetY: 0, tilt:  4.0, shift: -4,
       wedge: { baseTop: -0.02, baseBot: 0.95, leanBot: 0.22, tipY: 0.40, tipScale: 1.60, backOffX: -0.055, backOffY: 0.07 } },
-    { id: 'education',    label: 'EDUCATION', labelZh: '教育背景', href: 'pages/education.html',    fontSize: 76, offsetX: 22, offsetY: 0, tilt: -2.0, shift:  2,
+    { id: 'agents',       label: 'AGENTS', labelZh: '智能体', href: 'pages/agents.html', game: true, fontSize: 76, offsetX: 22, offsetY: 0, tilt: -2.0, shift:  2,
       wedge: { baseTop: -0.06, baseBot: 1.05, leanBot: 0.15, tipY: 0.55, tipScale: 1.30, backOffX: -0.035, backOffY: 0.12 } },
-    { id: 'publications', label: 'PUBLICATIONS', labelZh: '论文', href: 'pages/publications.html', fontSize: 62, offsetX: 60, offsetY: 0, tilt:  5.0, shift: -4,
+    { id: 'education',    label: 'EDUCATION', labelZh: '教育背景', href: 'pages/education.html',    fontSize: 62, offsetX: 60, offsetY: 0, tilt:  5.0, shift: -4,
       wedge: { baseTop:  0.00, baseBot: 0.98, leanBot: 0.25, tipY: 0.42, tipScale: 1.55, backOffX: -0.050, backOffY: 0.08 } },
-    { id: 'agents',       label: 'AGENTS', labelZh: '智能体', href: 'pages/agents.html',       fontSize: 58, offsetX: 40, offsetY: 0, tilt: -3.5, shift:  1,
+    { id: 'publications', label: 'PUBLICATIONS', labelZh: '论文', href: 'pages/publications.html', fontSize: 58, offsetX: 40, offsetY: 0, tilt: -3.5, shift:  1,
       wedge: { baseTop: -0.03, baseBot: 1.00, leanBot: 0.18, tipY: 0.46, tipScale: 1.40, backOffX: -0.040, backOffY: 0.11 } },
     { id: 'toolbox',      label: 'TOOLBOX', labelZh: '工具箱', href: 'pages/toolbox.html',      fontSize: 56, offsetX: 28, offsetY: 0, tilt: -4.0, shift:  3,
       wedge: { baseTop: -0.05, baseBot: 1.04, leanBot: 0.20, tipY: 0.38, tipScale: 1.35, backOffX: -0.045, backOffY: 0.13 } },
@@ -38,7 +38,8 @@
   // if it is not loaded, fall back to English.
   function labelFor(item) {
     var lang = (window.YCI18N && window.YCI18N.current) ? window.YCI18N.current() : 'en';
-    return (lang === 'zh' && item.labelZh) ? item.labelZh : item.label;
+    // A "*" marks a page with a mini game, as in the masthead's index.
+    return ((lang === 'zh' && item.labelZh) ? item.labelZh : item.label) + (item.game ? '*' : '');
   }
 
   // Build the highlighted-item SVG composition for one row:
