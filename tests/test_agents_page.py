@@ -19,6 +19,8 @@ class AgentsPage(unittest.TestCase):
         expected = {
             "then-me": "npx skills add https://github.com/wyc79/then-me-skill --skill '*'",
             "skill-skill": "npx skills add wyc79/skill-skill",
+            "build-essential": "npx skills add wyc79/build-essential-skill",
+            "palimtex": "npx skills add wyc79/palimtex --skill palimtex-review",
         }
         found = {}
         for body in items(self.HTML):
@@ -42,9 +44,9 @@ class AgentsPage(unittest.TestCase):
                             self.HTML, re.S)
         got = [(en, zh, re.findall(r'class="agent-name"[^>]*>([^<]+)</a>', body)) for en, zh, body in groups]
         self.assertEqual(got, [
-            ("Meta", "元技能", ["skill-skill", "agent-delegation"]),
+            ("Meta", "元技能", ["skill-skill", "build-essential", "agent-delegation"]),
             ("Problem solving", "解决问题", ["oa-practice", "code-winnow", "cheatsheet-creator", "research-viz",
-                                         "calendar-creator"]),
+                                         "palimtex", "calendar-creator"]),
             ("Exploring &amp; fun", "探索与趣味", ["then-me"]),
         ])
         self.assertEqual(sum(len(g[2]) for g in got), len(items(self.HTML)))   # every skill is in a group
@@ -58,7 +60,10 @@ class AgentsPage(unittest.TestCase):
         meta = re.search(r'<meta name="description" content="([^"]+)" data-zh="([^"]+)"', self.HTML)
         self.assertIn("past self", meta.group(1))
         self.assertIn("evaluat", meta.group(1))
+        self.assertIn("repositories for coding agents", meta.group(1))
+        self.assertIn("LaTeX", meta.group(1))
         self.assertIn("过去的自己", meta.group(2))
+        self.assertIn("LaTeX", meta.group(2))
 
 
 class AgentBricksOnThePage(unittest.TestCase):

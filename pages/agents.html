@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title data-en="Agents - Yuanchen Wang" data-zh="智能体 - 王元辰">Agents - Yuanchen Wang</title>
-  <meta name="description" content="Agent skills by Yuanchen Wang for coding practice, code cleanup, research visualization, study materials, calendar creation, task delegation, meeting a reconstruction of your past self, and building and evaluating agent skills test-first, with Agent Bricks, a brick-breaker whose wall spells out the skills." data-zh="王元辰开发的 Agent 技能合集，涵盖编程测评练习、代码清理、研究数据可视化、复习资料整理、日历生成、任务分发、与重建出的过去的自己对话，以及以评测驱动的方式构建和检验 Agent 技能；页面下方还有一面用技能名字砌成的打砖块小游戏。" />
+  <meta name="description" content="Agent skills by Yuanchen Wang for coding practice, code cleanup, setting up repositories for coding agents, research visualization, reviewing LaTeX papers with Track Changes, study materials, calendar creation, task delegation, meeting a reconstruction of your past self, and building and evaluating agent skills test-first, with Agent Bricks, a brick-breaker whose wall spells out the skills." data-zh="王元辰开发的 Agent 技能合集，涵盖编程测评练习、代码清理、为编程 Agent 整理代码仓库、研究数据可视化、以修订模式审阅 LaTeX 论文、复习资料整理、日历生成、任务分发、与重建出的过去的自己对话，以及以评测驱动的方式构建和检验 Agent 技能；页面下方还有一面用技能名字砌成的打砖块小游戏。" />
   <meta name="page-title" content="Agents" data-zh="智能体" />
   <link rel="icon" type="image/png" href="../images/wyc.png" />
   <link rel="stylesheet" href="../styles.css" />
@@ -60,6 +60,35 @@
                   <button type="button" class="toggle agent-copy" data-en="Copy" data-zh="复制">Copy</button>
                 </div>
                 <p class="meta"><a href="https://github.com/wyc79/skill-skill" target="_blank" rel="noopener">https://github.com/wyc79/skill-skill</a></p>
+              </div>
+            </details>
+
+            <details class="agent-item">
+              <summary>
+                <a class="agent-name" href="https://github.com/wyc79/build-essential-skill" target="_blank" rel="noopener">build-essential</a>
+                <span class="agent-pitch">
+                  <span data-lang="en">Set up a repository so coding agents reuse what already exists, notice when they break something, and work test-first.</span>
+                  <span data-lang="zh">把代码仓库整理成适合 Agent 开发的样子：让编程 Agent 复用已有的代码、及时发现自己弄坏了什么，并以测试先行的方式工作。</span>
+                </span>
+              </summary>
+              <div class="agent-body">
+                <p class="agent-highlights">
+                  <span class="pill"><span data-lang="en">Folder catalogues</span><span data-lang="zh">目录清单</span></span>
+                  <span class="pill"><span data-lang="en">Catalogue check</span><span data-lang="zh">清单校验</span></span>
+                  <span class="pill"><span data-lang="en">Test baseline first</span><span data-lang="zh">先记录测试基线</span></span>
+                  <span class="pill"><span data-lang="en">Duplicate scan</span><span data-lang="zh">重复代码扫描</span></span>
+                  <span class="pill"><span data-lang="en">Uses your installed skills</span><span data-lang="zh">衔接已装技能</span></span>
+                  <span class="pill"><span data-lang="en">Asks before moving code</span><span data-lang="zh">改动结构前先询问</span></span>
+                </p>
+                <p>
+                  <span data-lang="en">Agents rebuild what they cannot find, and one big root <code>AGENTS.md</code> goes stale because an agent editing one folder treats it as outside its task. For a new or existing package, library, CLI, app or game, the skill writes a short root <code>AGENTS.md</code> (plus the one-line <code>CLAUDE.md</code> Claude Code needs before it reads it), a small catalogue in every code folder saying what lives there and how to test it, and a check that fails when a catalogue falls behind its files. It sets up one command for the fast checks and one that runs what ships the way a user would, and points each stage of the loop (plan, build test-first, review, verify) at skills you already have, such as superpowers, the Karpathy guidelines or code-winnow. In an existing repository it records the test baseline first and looks for duplicated helpers; it merges them only when you ask, after tests pin what every caller does today. On five eval cases its set-ups passed 45 of 46 deterministic checks; without the skill, 23.</span>
+                  <span data-lang="zh">Agent 找不到的东西就会重新造一遍；而把所有说明写进根目录一个大大的 <code>AGENTS.md</code>，很快就会过时，因为只改某个文件夹的 Agent 会觉得根目录的文件与当前任务无关。无论是新建还是已有的包、库、命令行工具、应用或游戏，这个技能都会写一份简短的根目录 <code>AGENTS.md</code>（再加一行 Claude Code 读取它所需的 <code>CLAUDE.md</code>），在每个代码文件夹里放一份小清单，说明这里有什么、怎么测试，并加上一项检查：清单跟不上文件时就报错。它会配好两条命令，一条跑快速检查，一条像真实用户那样运行要交付的产物；还会把开发流程的每个阶段（计划、测试先行地实现、评审、验证）指向你已经安装的技能，例如 superpowers、Karpathy 准则或 code-winnow。对已有的仓库，它会先记录测试基线，再查找重复的辅助代码；只有在你要求时才会合并，并且先用测试固定每个调用方现在的行为。在五个评测用例上，它生成的配置通过了 46 项确定性检查中的 45 项；不用这个技能时只通过 23 项。</span>
+                </p>
+                <div class="agent-install">
+                  <code data-install>npx skills add wyc79/build-essential-skill</code>
+                  <button type="button" class="toggle agent-copy" data-en="Copy" data-zh="复制">Copy</button>
+                </div>
+                <p class="meta"><a href="https://github.com/wyc79/build-essential-skill" target="_blank" rel="noopener">https://github.com/wyc79/build-essential-skill</a></p>
               </div>
             </details>
 
@@ -208,6 +237,39 @@
                   <button type="button" class="toggle agent-copy" data-en="Copy" data-zh="复制">Copy</button>
                 </div>
                 <p class="meta"><a href="https://github.com/wyc79/research-viz-skill" target="_blank" rel="noopener">https://github.com/wyc79/research-viz-skill</a></p>
+              </div>
+            </details>
+
+            <details class="agent-item">
+              <summary>
+                <a class="agent-name" href="https://github.com/wyc79/palimtex" target="_blank" rel="noopener">palimtex</a>
+                <span class="agent-pitch">
+                  <span data-lang="en">Review LaTeX papers in VS Code with Word-style Track Changes; agents comment and suggest edits, and nothing changes until you accept.</span>
+                  <span data-lang="zh">在 VS Code 里用类似 Word 修订的方式审阅 LaTeX 论文；Agent 可以批注、提出修改建议，但在你接受之前，原稿一个字都不会变。</span>
+                </span>
+              </summary>
+              <div class="agent-body">
+                <p class="agent-highlights">
+                  <span class="pill"><span data-lang="en">VS Code extension</span><span data-lang="zh">VS Code 扩展</span></span>
+                  <span class="pill"><span data-lang="en">Track Changes</span><span data-lang="zh">修订模式</span></span>
+                  <span class="pill"><span data-lang="en">Shadow PDF builds</span><span data-lang="zh">影子 PDF 编译</span></span>
+                  <span class="pill"><span data-lang="en">Headless CLI</span><span data-lang="zh">无界面命令行</span></span>
+                  <span class="pill"><span data-lang="en">Anchored comments</span><span data-lang="zh">锚定批注</span></span>
+                  <span class="pill"><span data-lang="en">Source never touched</span><span data-lang="zh">不改动原稿</span></span>
+                </p>
+                <p>
+                  <span data-lang="en">A VS Code extension, a <code>palimtex</code> CLI and the <code>palimtex-review</code> skill, sharing one TypeScript core. The Document View shows a <code>.tex</code> file as readable prose with equations, tables and figures rendered; select text to comment on it, or type in Suggesting mode for Word-style redlines. Render PDF builds a timestamped PDF with your pending changes applied, without touching the source. Through the CLI, an agent reads the open comments, checks earlier rounds for decisions and rejected suggestions, flags comments that contradict each other, leaves its questions as comments anchored beside the passage, and proposes edits that appear as marked suggestions in the PDF. Your <code>.tex</code>, <code>.bib</code> and image files change only when you accept, and an edit that slips a TODO into the source is refused. Use it for a revision round with co-authors or reviewers&rsquo; comments.</span>
+                  <span data-lang="zh">它由一个 VS Code 扩展、一个 <code>palimtex</code> 命令行工具和 <code>palimtex-review</code> 技能组成，三者共用同一个 TypeScript 核心。文档视图把 <code>.tex</code> 文件显示成易读的正文，公式、表格和插图都会渲染出来；选中文字即可批注，也可以在“建议”模式下直接输入，生成类似 Word 的修订标记。“渲染 PDF”会生成一份带时间戳、已套用待定修改的 PDF，原稿不受影响。Agent 通过命令行读取未解决的批注，查看之前几轮的决定和被拒绝的建议，指出相互矛盾的批注，把问题作为批注锚定在相关段落旁边，并提出修改建议，这些建议会在 PDF 中逐处标出。只有你接受之后，<code>.tex</code>、<code>.bib</code> 和图片文件才会改变；试图把 TODO 之类的备注写进原稿的修改会被直接拒绝。适合和合作者一起改稿，或逐条处理审稿意见。</span>
+                </p>
+                <p class="meta">
+                  <span data-lang="en">Not on the VS Code Marketplace yet. Two halves: clone and build the repository for the extension and the <code>palimtex</code> CLI (Node.js 20+; <code>latexmk</code> for PDFs), then add the skill, which needs the CLI to do anything.</span>
+                  <span data-lang="zh">目前尚未上架 VS Code 扩展市场。安装分为两部分：先克隆并构建仓库，得到扩展和 <code>palimtex</code> 命令行工具（需要 Node.js 20+，生成 PDF 需要 <code>latexmk</code>）；再安装技能。技能本身离不开命令行工具。</span>
+                </p>
+                <div class="agent-install">
+                  <code data-install>npx skills add wyc79/palimtex --skill palimtex-review</code>
+                  <button type="button" class="toggle agent-copy" data-en="Copy" data-zh="复制">Copy</button>
+                </div>
+                <p class="meta"><a href="https://github.com/wyc79/palimtex" target="_blank" rel="noopener">https://github.com/wyc79/palimtex</a></p>
               </div>
             </details>
 

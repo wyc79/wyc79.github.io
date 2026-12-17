@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" width="1600" height="900">
+  <rect x="24" y="24" width="1552" height="852" fill="none" stroke="#8C8A84" stroke-width="6" stroke-dasharray="28 20"/>
+  <circle cx="800" cy="410" r="110" fill="none" stroke="#8C8A84" stroke-width="10"/>
+  <polygon points="765,350 765,470 865,410" fill="#8C8A84"/>
+  <text x="800" y="600" text-anchor="middle" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="56" font-weight="700" fill="#8C8A84">ONLY FIGHTS</text>
+  <text x="800" y="670" text-anchor="middle" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="36" fill="#8C8A84">video coming soon</text>
+</svg>
