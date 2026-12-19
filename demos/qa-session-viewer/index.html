@@ -1,0 +1,965 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>QA Session Viewer - Only Fights</title>
+<link rel="icon" type="image/png" href="../../images/wyc.png">
+<style>
+  :root{
+    --bg:#13151b; --panel:#1b1e27; --panel-2:#22262f; --line:#2c313d;
+    --ink:#e9eaef; --ink-2:#a3a8b8; --ink-3:#6d7385;
+    --player:#3987e5; --enemy:#e0663a; --other:#b58cf0;
+    --good:#2fb57f; --bad:#e66767; --chat:#b58cf0; --wave:#d9a520; --tele:#6f93c9; --meta:#8a90a0; --input:#e58fd0;
+    --radius:6px;
+    font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+    color-scheme:dark;
+  }
+  *{box-sizing:border-box}
+  [hidden]{display:none !important}
+  body{margin:0;background:var(--bg);color:var(--ink);padding:18px 20px 40px;line-height:1.45;font-size:13.5px}
+  .wrap{max-width:1600px;margin:0 auto;display:grid;gap:14px}
+  h1{font-size:22px;margin:0;font-weight:700}
+  h3{font-size:12px;margin:0;font-weight:600;text-transform:uppercase;letter-spacing:.09em;color:var(--ink-2)}
+  .mono,code{font-family:ui-monospace,Consolas,Menlo,monospace}
+  .num{font-variant-numeric:tabular-nums}
+  .muted{color:var(--ink-3)}
+
+  header{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+  header .meta{color:var(--ink-2);font-size:12.5px;display:flex;gap:14px;flex-wrap:wrap}
+  header .meta b{color:var(--ink);font-weight:600}
+  .spacer{flex:1}
+
+  .btn{background:var(--panel-2);color:var(--ink);border:1px solid var(--line);border-radius:4px;padding:6px 11px;font:inherit;font-size:13px;cursor:pointer}
+  .btn:hover{border-color:var(--ink-3)}
+  .btn:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--player);outline-offset:2px}
+  select,input[type=search]{background:var(--panel-2);color:var(--ink);border:1px solid var(--line);border-radius:4px;padding:5px 8px;font:inherit;font-size:12.5px}
+  label.chk{display:inline-flex;align-items:center;gap:5px;color:var(--ink-2);font-size:12.5px;cursor:pointer;user-select:none}
+
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);min-width:0}
+  .card-h{display:flex;align-items:center;gap:12px;padding:8px 12px;border-bottom:1px solid var(--line);flex-wrap:wrap;min-height:40px}
+  .card-b{padding:10px 12px}
+
+  /* timeline */
+  .transport{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .transport .time{font-family:ui-monospace,Consolas,Menlo,monospace;font-size:13px}
+  .transport .scene-name{font-weight:600}
+  #playBtn{width:74px}
+  #slider{width:100%;margin:10px 0 4px;accent-color:var(--player);height:20px}
+  #lane{width:100%;height:58px;display:block;cursor:pointer;border-radius:4px}
+
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .grid-log{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  @media (max-width:1000px){.grid2,.grid-log{grid-template-columns:1fr}}
+
+  .viewport{position:relative;width:100%;aspect-ratio:16/9;background:#0e1015;border-radius:4px;overflow:hidden}
+  .viewport canvas{position:absolute;inset:0;width:100%;height:100%}
+  .viewport .empty{position:absolute;inset:0;display:grid;place-items:center;text-align:center;color:var(--ink-3);font-size:13px;padding:20px}
+  .badge{font-family:ui-monospace,Consolas,Menlo,monospace;font-size:11px;padding:1px 6px;border-radius:3px;border:1px solid var(--line);color:var(--ink-2)}
+  .badge.warn{border-color:var(--wave);color:var(--wave)}
+
+  /* event log */
+  .log{height:360px;overflow:auto;font-size:12.5px}
+  .log table{width:100%;border-collapse:collapse}
+  .log td{padding:3px 8px;border-bottom:1px solid #222631;vertical-align:top;white-space:nowrap}
+  .log td.d{white-space:normal;color:var(--ink-2);width:100%}
+  .log tr{cursor:pointer}
+  .log tr:hover td{background:#232734}
+  .log tr.future td{opacity:.38}
+  .log tr.now td{background:#1f2b40}
+  .log tr.hidden{display:none}
+  .log .t{font-family:ui-monospace,Consolas,Menlo,monospace;color:var(--ink-3)}
+  .log .k{font-family:ui-monospace,Consolas,Menlo,monospace;font-size:11px}
+  .log .n{font-weight:600}
+  .log tr.scene-row td{background:#191c24;border-top:1px solid var(--line)}
+  .chips{display:flex;gap:10px;flex-wrap:wrap}
+
+  /* actors */
+  .actors{height:360px;overflow:auto;font-size:12.5px}
+  .actors table{width:100%;border-collapse:collapse}
+  .actors th{position:sticky;top:0;background:var(--panel);text-align:left;font-weight:600;color:var(--ink-3);font-size:11px;text-transform:uppercase;letter-spacing:.06em;padding:4px 8px;border-bottom:1px solid var(--line)}
+  .actors td{padding:3px 8px;border-bottom:1px solid #222631;white-space:nowrap}
+  .actors tr.gone td{opacity:.4}
+  .actors td.soft{white-space:normal;min-width:110px}
+  .actors table.players{table-layout:fixed}
+  .actors td.device{white-space:normal;overflow-wrap:anywhere}
+  .actors td.presses{white-space:normal;overflow-wrap:anywhere}
+  .hpbar{display:inline-block;width:60px;height:6px;border-radius:3px;background:var(--line);margin-left:8px;vertical-align:middle;overflow:hidden}
+  .hpbar i{display:block;height:100%;background:var(--good)}
+  .actors table.enemies{margin-top:14px}
+  .dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;vertical-align:middle}
+
+  #tip{position:fixed;pointer-events:none;background:#0b0d12;border:1px solid var(--line);border-radius:4px;padding:4px 8px;font-size:12px;display:none;z-index:5;font-family:ui-monospace,Consolas,Menlo,monospace}
+</style>
+</head>
+<body>
+<div id="tip"></div>
+<div class="wrap">
+
+  <header>
+    <h1>QA Session Viewer</h1>
+    <div class="meta" id="fileMeta"><span class="muted">Loading a recorded session...</span></div>
+  </header>
+
+  <section class="card">
+    <div class="card-b">
+      <div class="transport">
+        <button class="btn" id="prevBtn" disabled title="Previous sample (Left arrow)">&#9664; Sample</button>
+        <button class="btn" id="playBtn" disabled>Play</button>
+        <button class="btn" id="nextBtn" disabled title="Next sample (Right arrow)">Sample &#9654;</button>
+        <select id="speed" title="Playback speed">
+          <option value="0.25">0.25x</option><option value="0.5">0.5x</option>
+          <option value="1" selected>1x</option><option value="2">2x</option><option value="4">4x</option>
+        </select>
+        <span class="time num" id="timeText">0:00.00 / 0:00.00</span>
+        <span class="scene-name" id="sceneText"></span>
+        <span class="muted mono" id="runtimeText"></span>
+        <span id="pausedBadge" class="badge warn" hidden>PAUSED</span>
+        <span class="spacer"></span>
+        <span class="muted" style="font-size:12px">Space play/pause, arrows step one sample, click an event to jump</span>
+      </div>
+      <input type="range" id="slider" min="0" max="1" step="0.01" value="0" disabled>
+      <canvas id="lane"></canvas>
+    </div>
+  </section>
+
+  <div class="grid2">
+    <section class="card">
+      <div class="card-h">
+        <h3>Overall scene</h3>
+        <span class="spacer"></span>
+        <label class="chk"><input type="checkbox" id="optTrails" checked>Trails</label>
+        <label class="chk"><input type="checkbox" id="optLabels" checked>Labels</label>
+        <label class="chk"><input type="checkbox" id="optSnapshot" checked>Snapshot</label>
+        <span class="badge" id="snapBadge" hidden></span>
+      </div>
+      <div class="card-b">
+        <div class="viewport" id="worldBox"><canvas id="world"></canvas><div class="empty" id="worldEmpty">Loading the session...</div></div>
+      </div>
+    </section>
+    <section class="card">
+      <div class="card-h">
+        <h3>Camera view</h3>
+        <span class="spacer"></span>
+        <span class="muted mono" id="camText"></span>
+      </div>
+      <div class="card-b">
+        <div class="viewport" id="camBox"><canvas id="cam"></canvas><div class="empty" id="camEmpty">Loading the session...</div></div>
+      </div>
+    </section>
+  </div>
+
+  <div class="grid-log">
+    <section class="card">
+      <div class="card-h">
+        <h3>Event log</h3>
+        <span class="muted num" id="logCount"></span>
+        <span class="spacer"></span>
+        <div class="chips" id="kindChips"></div>
+        <input type="search" id="search" placeholder="Filter text" style="width:150px">
+        <label class="chk"><input type="checkbox" id="optFollow" checked>Follow</label>
+      </div>
+      <div class="log" id="log"><table><tbody id="logBody"></tbody></table></div>
+    </section>
+    <section class="card">
+      <div class="card-h"><h3>Actors</h3><span class="muted num" id="actorCount"></span></div>
+      <div class="actors">
+        <table class="players">
+          <colgroup><col style="width:110px"><col style="width:105px"><col style="width:62px"><col style="width:90px"><col style="width:80px"><col style="width:110px"><col style="width:180px"><col></colgroup>
+          <thead><tr><th>Player</th><th>World x, y</th><th title="Inside the camera view in this sample">On screen</th><th>Viewers / Pop</th><th title="Chat messages per second. Random mode: λ, the full rate. Constant mode: the fixed rate + λ of the burst.">Chat</th><th>Device</th><th>Presses (last 1 s)</th><th>Since last sample</th></tr></thead>
+          <tbody id="playerBody"></tbody>
+        </table>
+        <table class="enemies">
+          <thead><tr><th>Enemy / other</th><th>World x, y</th><th title="Inside the camera view in this sample">On screen</th><th>HP / max</th></tr></thead>
+          <tbody id="enemyBody"></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+</div>
+
+<script>
+// Optional scene snapshots made by the Unity menu "Tools/QA/Capture Scene Snapshot".
+window.QA_SCENE_SNAPSHOTS = window.QA_SCENE_SNAPSHOTS || {};
+</script>
+<script src="scenes/scenes.js" onerror="void 0"></script>
+<script>
+(() => {
+'use strict';
+
+const $ = id => document.getElementById(id);
+const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const COLORS = {
+  player: css('--player'), enemy: css('--enemy'), other: css('--other'),
+  good: css('--good'), bad: css('--bad'), chat: css('--chat'), wave: css('--wave'), tele: css('--tele'), meta: css('--meta'),
+  input: css('--input'),
+};
+const TIER_COLORS = { Positive: '#2fb57f', Neutral: '#e5c43a', Negative: '#e66767' };
+const TIER_FALLBACK = { positive: 50, negative: 30 };  // LiveStreamController thresholds on the player prefabs
+const PLAYER_PALETTE = ['#3987e5', '#2fb5b0', '#9b7cf0', '#e0c341'];
+const INTERP_MAX_GAP = 1.0;   // seconds; hold the last sample when samples are further apart
+const FX_LIFE = 0.8;          // seconds an event flash stays on screen
+const TRAIL_SECONDS = 2.0;
+const PRESS_WINDOW = 1.0;    // seconds of press counts summed in the actors table
+
+// ---------- state ----------
+let S = null;           // parsed session
+let now = 0;            // global seconds
+let playing = false;
+let lastFrame = 0;
+const snapImages = {};  // scene name -> HTMLImageElement
+
+// ---------- helpers ----------
+function fmt(t) {
+  if (!isFinite(t)) t = 0;
+  const m = Math.floor(t / 60), s = t - m * 60;
+  return m + ':' + s.toFixed(2).padStart(5, '0');
+}
+function esc(s) { return String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+function median(a) {
+  if (!a.length) return null;
+  const b = a.slice().sort((x, y) => x - y), m = b.length >> 1;
+  return b.length % 2 ? b[m] : (b[m - 1] + b[m]) / 2;
+}
+// last index with arr[i][key] <= t, or -1
+function lastLE(arr, t, key = 't') {
+  let lo = 0, hi = arr.length - 1, ans = -1;
+  while (lo <= hi) { const mid = (lo + hi) >> 1; if (arr[mid][key] <= t) { ans = mid; lo = mid + 1; } else hi = mid - 1; }
+  return ans;
+}
+function actorType(id) {
+  if (/player/i.test(id)) return 'player';
+  if (/enemy|boss/i.test(id)) return 'enemy';
+  return 'other';
+}
+function shortName(id) {
+  const base = id.split('(')[0].split('#')[0].replace(/_(PlayerPrefab|Player|Enemy|Prefab)$/i, '');
+  const m = id.match(/#-?(\d+)/);
+  return m ? base + ' ' + m[1] : base;
+}
+function eventCategory(r) {
+  if (r.kind === 'scene') return 'scene';
+  if (r.kind === 'meta') return 'meta';
+  if (r.kind === 'telemetry') return 'tele';
+  if (r.kind === 'input') return 'input';
+  const e = r.event || '';
+  if (/got_hit|interrupted|died|death|down|_low$|fell|drop/.test(e)) return 'bad';
+  if (/chat|viewer|popular/.test(e)) return 'chat';
+  if (/wave|encounter|spawn|boss/.test(e)) return 'wave';
+  return 'good';
+}
+function catColor(c) { return c === 'scene' ? '#e9eaef' : COLORS[c] || COLORS.meta; }
+
+// ---------- parsing ----------
+function parse(text, fileName) {
+  const lines = text.split(/\r?\n/);
+  const header = { schema: '?', started: null };
+  const segments = [];
+  const bad = [];
+  let seg = null;
+  const newSeg = (name, entered) => {
+    seg = { name, entered, samples: [], records: [], pauses: [], maxRuntime: 0 };
+    segments.push(seg);
+  };
+  lines.forEach((line, i) => {
+    line = line.trim();
+    if (!line) return;
+    let r;
+    try { r = JSON.parse(line); } catch { bad.push(i + 1); return; }
+    if (r.kind === 'schema') { header.schema = r.schema; header.started = Date.parse(r.started); return; }
+    if (r.kind === 'scene') { newSeg(r.name || '(unnamed)', Date.parse(r.entered)); seg.records.push(r); return; }
+    if (!seg) newSeg('(before first scene)', header.started);
+    const rt = +r.runtime || 0;
+    seg.maxRuntime = Math.max(seg.maxRuntime, rt);
+    if (r.kind === 'sample') seg.samples.push(r); else seg.records.push(r);
+  });
+
+  // Global time: each scene starts at its wall-clock entry (relative to session start),
+  // pushed later if the previous scene's runtime would overlap it.
+  const t0 = isFinite(header.started) ? header.started : (segments[0] && segments[0].entered);
+  let cursor = 0;
+  segments.forEach(s => {
+    const wall = isFinite(s.entered) && isFinite(t0) ? (s.entered - t0) / 1000 : cursor;
+    s.start = Math.max(wall, cursor);
+    cursor = s.start + s.maxRuntime;
+  });
+  segments.forEach((s, i) => {
+    const next = segments[i + 1];
+    s.end = next ? next.start : s.start + Math.max(s.maxRuntime, 1);
+    s.samples.sort((a, b) => a.runtime - b.runtime);
+    s.samples.forEach(sm => { sm.t = s.start + sm.runtime; });
+    s.hasActors = s.samples.some(sm => sm.actors && sm.actors.length);
+    s.index = i;
+    analyseSegment(s);
+    fillTiers(s);
+  });
+
+  // Flat, time-ordered list of log rows and effect flashes.
+  const rows = [];
+  segments.forEach(s => s.records.forEach(r => {
+    const t = r.kind === 'scene' ? s.start : s.start + (+r.runtime || 0);
+    rows.push({ r, t, seg: s, cat: eventCategory(r) });
+  }));
+  rows.sort((a, b) => a.t - b.t);
+  rows.forEach((row, i) => row.i = i);
+
+  // Pause spans (meta paused -> unpaused, or to scene end).
+  segments.forEach(s => {
+    let open = null;
+    s.records.filter(r => r.kind === 'meta').forEach(r => {
+      const t = s.start + (+r.runtime || 0);
+      if (r.action === 'paused' && open === null) open = t;
+      else if (r.action === 'unpaused' && open !== null) { s.pauses.push([open, t]); open = null; }
+    });
+    if (open !== null) s.pauses.push([open, s.end]);
+  });
+
+  const fx = [];
+  rows.forEach(row => {
+    const r = row.r;
+    if (r.kind === 'event') {
+      const ids = [r.player, r.subject].filter(Boolean);
+      if (ids.length) fx.push({ t: row.t, ids, color: catColor(row.cat), text: r.event });
+    } else if (r.kind === 'input' && r.player) {
+      fx.push({ t: row.t, ids: [r.player], color: COLORS.input, text: r.button + ' x' });
+    } else if (r.kind === 'telemetry') {
+      const amount = (String(r.action || '').match(/amount=([\d.]+)/) || [])[1];
+      fx.push({ t: row.t, ids: [r.target1, r.target2].filter(Boolean), line: true, color: COLORS.bad, text: amount ? '-' + amount : '' });
+    }
+  });
+
+  const sampleTimes = segments.flatMap(s => s.samples.map(sm => sm.t)).sort((a, b) => a - b);
+  const duration = segments.length ? segments[segments.length - 1].end : 0;
+  const players = {};
+  let pi = 0;
+  segments.forEach(s => s.ids.forEach(id => { if (actorType(id) === 'player' && !(id in players)) players[id] = PLAYER_PALETTE[pi++ % PLAYER_PALETTE.length]; }));
+  return { fileName, header, segments, rows, fx, duration, bad, players, sampleTimes };
+}
+
+// Per scene: every actor id, world bounds, and the camera's world size estimated
+// from world position vs. viewport position (sx, sy) of each actor.
+function analyseSegment(s) {
+  const ids = new Set(), ws = [], hs = [];
+  let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+  s.samples.forEach(sm => {
+    const c = sm.camera || { x: 0, y: 0 };
+    (sm.actors || []).forEach(a => {
+      ids.add(a.id);
+      minX = Math.min(minX, a.x); maxX = Math.max(maxX, a.x);
+      minY = Math.min(minY, a.y); maxY = Math.max(maxY, a.y);
+      if (a.sx != null && Math.abs(a.sx - 0.5) > 0.12) ws.push((a.x - c.x) / (a.sx - 0.5));
+      if (a.sy != null && Math.abs(a.sy - 0.5) > 0.12) hs.push((a.y - c.y) / (a.sy - 0.5));
+    });
+  });
+  s.ids = [...ids];
+  let W = median(ws.filter(v => v > 0)), H = median(hs.filter(v => v > 0));
+  if (W && !H) H = W * 9 / 16;
+  if (H && !W) W = H * 16 / 9;
+  s.camSize = W && H ? { w: W, h: H } : null;
+  if (s.camSize) s.samples.forEach(sm => {
+    const c = sm.camera || { x: 0, y: 0 };
+    minX = Math.min(minX, c.x - W / 2); maxX = Math.max(maxX, c.x + W / 2);
+    minY = Math.min(minY, c.y - H / 2); maxY = Math.max(maxY, c.y + H / 2);
+  });
+  const snap = snapshotFor(s.name);
+  if (snap) {
+    minX = Math.min(minX, snap.minX); maxX = Math.max(maxX, snap.maxX);
+    minY = Math.min(minY, snap.minY); maxY = Math.max(maxY, snap.maxY);
+  }
+  s.bounds = isFinite(minX) ? { minX: minX - 1.5, maxX: maxX + 1.5, minY: minY - 1.5, maxY: maxY + 1.5 } : null;
+}
+
+// Pre-3.4 samples have no viewer tier: take it from the player's latest chat_state_* event,
+// else from popularity against the player prefab thresholds.
+function fillTiers(s) {
+  const chat = s.records.filter(r => r.kind === 'event' && /^chat_state_/.test(r.event || '') && r.tier)
+    .sort((a, b) => (+a.runtime || 0) - (+b.runtime || 0));
+  const last = {};
+  let j = 0;
+  s.samples.forEach(sm => {
+    for (; j < chat.length && (+chat[j].runtime || 0) <= sm.runtime; j++) last[chat[j].player] = chat[j].tier;
+    (sm.viewers || []).forEach(v => {
+      if (v.tier) return;
+      const p = +v.popularity;
+      v.tier = last[v.player] || (p >= TIER_FALLBACK.positive ? 'Positive' : p <= TIER_FALLBACK.negative ? 'Negative' : 'Neutral');
+    });
+  });
+}
+
+function snapshotFor(name) {
+  const m = window.QA_SCENE_SNAPSHOTS || {};
+  const snap = m[name];
+  if (!snap || !snap.image) return null;
+  if (!snapImages[name]) {
+    const img = new Image();
+    img.onload = () => draw();
+    img.onerror = () => { img.failed = true; draw(); };
+    img.src = 'scenes/' + snap.image;
+    snapImages[name] = img;
+  }
+  return snap;
+}
+function snapReady(name) { const i = snapImages[name]; return i && i.complete && !i.failed && i.naturalWidth > 0; }
+
+// ---------- time queries ----------
+function segmentAt(t) {
+  if (!S || !S.segments.length) return null;
+  let seg = S.segments[0];
+  for (const s of S.segments) { if (s.start <= t) seg = s; else break; }
+  return seg;
+}
+// Interpolated actor state at t. Returns { camera, actors: Map id->{x,y,sx,sy}, viewers, sample }.
+function stateAt(seg, t) {
+  const sm = seg.samples;
+  const i = lastLE(sm, t);
+  if (i < 0) return null;
+  const a = sm[i], b = sm[i + 1];
+  const actors = new Map();
+  const k = b && b.t - a.t < INTERP_MAX_GAP ? Math.min(1, (t - a.t) / (b.t - a.t)) : 0;
+  const bMap = k > 0 ? new Map(b.actors.map(x => [x.id, x])) : null;
+  (a.actors || []).forEach(p => {
+    const q = bMap && bMap.get(p.id);
+    actors.set(p.id, q ? {
+      x: p.x + (q.x - p.x) * k, y: p.y + (q.y - p.y) * k,
+      sx: p.sx + (q.sx - p.sx) * k, sy: p.sy + (q.sy - p.sy) * k,
+    } : { x: p.x, y: p.y, sx: p.sx, sy: p.sy });
+  });
+  const ca = a.camera || { x: 0, y: 0 }, cb = (b && b.camera) || ca;
+  const camera = { x: ca.x + (cb.x - ca.x) * k, y: ca.y + (cb.y - ca.y) * k };
+  return { camera, actors, viewers: a.viewers || [], sample: a };
+}
+function trailOf(seg, id, t) {
+  const pts = [];
+  const i = lastLE(seg.samples, t);
+  for (let j = i; j >= 0 && seg.samples[j].t >= t - TRAIL_SECONDS; j--) {
+    const p = (seg.samples[j].actors || []).find(x => x.id === id);
+    if (!p) break;
+    pts.push(p);
+  }
+  return pts.reverse();
+}
+function isPaused(seg, t) { return seg && seg.pauses.some(([a, b]) => t >= a && t <= b); }
+
+// ---------- canvas plumbing ----------
+function fitCanvas(cv) {
+  const dpr = window.devicePixelRatio || 1;
+  const w = Math.max(1, Math.round(cv.clientWidth * dpr)), h = Math.max(1, Math.round(cv.clientHeight * dpr));
+  if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
+  const ctx = cv.getContext('2d');
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  return { ctx, w: cv.clientWidth, h: cv.clientHeight };
+}
+function colorOf(id) { return S.players[id] || (actorType(id) === 'enemy' ? COLORS.enemy : COLORS.other); }
+
+function drawMarker(ctx, x, y, r, id, label, alpha = 1) {
+  const type = actorType(id);
+  ctx.globalAlpha = alpha;
+  ctx.fillStyle = colorOf(id);
+  ctx.beginPath();
+  if (type === 'enemy') { ctx.rect(x - r, y - r, r * 2, r * 2); } else { ctx.arc(x, y, r, 0, Math.PI * 2); }
+  ctx.fill();
+  ctx.lineWidth = type === 'player' ? 2 : 1;
+  ctx.strokeStyle = type === 'player' ? '#fff' : 'rgba(0,0,0,.6)';
+  ctx.stroke();
+  if (label) {
+    ctx.font = '11px system-ui,Segoe UI,sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillStyle = 'rgba(10,12,16,.75)';
+    const tw = ctx.measureText(label).width;
+    ctx.fillRect(x - tw / 2 - 3, y - r - 17, tw + 6, 14);
+    ctx.fillStyle = '#e9eaef';
+    ctx.fillText(label, x, y - r - 6);
+  }
+  ctx.globalAlpha = 1;
+}
+
+function drawFx(ctx, t, posOf) {
+  if (!S) return;
+  const end = lastLE(S.fx, t);
+  const stack = new Map();   // label slots per anchor so simultaneous events don't overlap
+  for (let i = end; i >= 0 && t - S.fx[i].t < FX_LIFE; i--) {
+    const f = S.fx[i], age = (t - f.t) / FX_LIFE;
+    const pts = f.ids.map(posOf).filter(Boolean);
+    if (!pts.length) continue;
+    const anchor = pts[pts.length - 1], key = anchor.join(',') + (f.line ? 'L' : 'E');
+    const slot = stack.get(key) || 0;
+    stack.set(key, slot + 1);
+    ctx.globalAlpha = 1 - age;
+    ctx.strokeStyle = f.color; ctx.fillStyle = f.color;
+    if (f.line && pts.length === 2) {
+      ctx.lineWidth = 2; ctx.setLineDash([5, 4]);
+      ctx.beginPath(); ctx.moveTo(pts[0][0], pts[0][1]); ctx.lineTo(pts[1][0], pts[1][1]); ctx.stroke();
+      ctx.setLineDash([]);
+      if (f.text) { ctx.font = 'bold 12px system-ui,sans-serif'; ctx.textAlign = 'center'; ctx.fillText(f.text, pts[1][0], pts[1][1] - 24 - slot * 13 - age * 12); }
+    } else {
+      const p = pts[pts.length - 1];
+      ctx.lineWidth = 2;
+      if (slot === 0) { ctx.beginPath(); ctx.arc(p[0], p[1], 10 + age * 22, 0, Math.PI * 2); ctx.stroke(); }
+      ctx.font = '11px system-ui,sans-serif'; ctx.textAlign = 'center';
+      ctx.fillStyle = 'rgba(10,12,16,.7)'; const tw = ctx.measureText(f.text).width; ctx.fillRect(p[0] - tw / 2 - 3, p[1] + 16 + slot * 14, tw + 6, 13);
+      ctx.fillStyle = f.color; ctx.fillText(f.text, p[0], p[1] + 26 + slot * 14);
+    }
+    ctx.globalAlpha = 1;
+  }
+}
+
+// ---------- overall scene ----------
+let worldXf = null;
+function drawWorld(seg, st) {
+  const { ctx, w, h } = fitCanvas($('world'));
+  ctx.clearRect(0, 0, w, h);
+  worldXf = null;
+  const empty = $('worldEmpty');
+  if (!seg || !seg.hasActors || !seg.bounds) {
+    empty.hidden = false;
+    empty.textContent = !S ? 'Loading the session...' : seg ? `${seg.name}: no actors logged in this scene.` : '';
+    return;
+  }
+  empty.hidden = !!st;
+  if (!st) empty.textContent = 'Waiting for the first sample...';
+  const b = seg.bounds;
+  const sc = Math.min(w / (b.maxX - b.minX), h / (b.maxY - b.minY));
+  const ox = (w - (b.maxX - b.minX) * sc) / 2, oy = (h - (b.maxY - b.minY) * sc) / 2;
+  const X = x => ox + (x - b.minX) * sc, Y = y => h - oy - (y - b.minY) * sc;
+  worldXf = { X, Y, sc, inv: (px, py) => [b.minX + (px - ox) / sc, b.minY + (h - oy - py) / sc] };
+
+  const snap = $('optSnapshot').checked && snapshotFor(seg.name);
+  if (snap && snapReady(seg.name)) {
+    ctx.drawImage(snapImages[seg.name], X(snap.minX), Y(snap.maxY), (snap.maxX - snap.minX) * sc, (snap.maxY - snap.minY) * sc);
+    ctx.fillStyle = 'rgba(14,16,21,.35)'; ctx.fillRect(0, 0, w, h);
+  }
+  // grid: 1 unit faint, 5 units stronger
+  const step = sc < 6 ? 5 : 1;
+  for (let gx = Math.ceil(b.minX / step) * step; gx <= b.maxX; gx += step) {
+    ctx.strokeStyle = gx === 0 ? 'rgba(255,255,255,.22)' : gx % 5 === 0 ? 'rgba(255,255,255,.08)' : 'rgba(255,255,255,.03)';
+    ctx.beginPath(); ctx.moveTo(X(gx), 0); ctx.lineTo(X(gx), h); ctx.stroke();
+  }
+  for (let gy = Math.ceil(b.minY / step) * step; gy <= b.maxY; gy += step) {
+    ctx.strokeStyle = gy === 0 ? 'rgba(255,255,255,.22)' : gy % 5 === 0 ? 'rgba(255,255,255,.08)' : 'rgba(255,255,255,.03)';
+    ctx.beginPath(); ctx.moveTo(0, Y(gy)); ctx.lineTo(w, Y(gy)); ctx.stroke();
+  }
+  if (!st) return;
+
+  if (seg.camSize) {
+    const c = st.camera, cw = seg.camSize.w, ch = seg.camSize.h;
+    ctx.strokeStyle = '#e9eaef'; ctx.lineWidth = 1.5; ctx.setLineDash([6, 4]);
+    ctx.strokeRect(X(c.x - cw / 2), Y(c.y + ch / 2), cw * sc, ch * sc);
+    ctx.setLineDash([]);
+    ctx.fillStyle = 'rgba(233,234,239,.8)'; ctx.font = '11px system-ui,sans-serif'; ctx.textAlign = 'left';
+    ctx.fillText('camera', X(c.x - cw / 2) + 4, Y(c.y + ch / 2) + 13);
+  }
+  if ($('optTrails').checked) {
+    st.actors.forEach((p, id) => {
+      const tr = trailOf(seg, id, now);
+      if (tr.length < 2) return;
+      ctx.strokeStyle = colorOf(id); ctx.globalAlpha = .45; ctx.lineWidth = 2;
+      ctx.beginPath(); tr.forEach((q, i) => i ? ctx.lineTo(X(q.x), Y(q.y)) : ctx.moveTo(X(q.x), Y(q.y)));
+      ctx.lineTo(X(p.x), Y(p.y)); ctx.stroke(); ctx.globalAlpha = 1;
+    });
+  }
+  const r = Math.max(4, Math.min(10, sc * 0.4));
+  const labels = $('optLabels').checked;
+  [...st.actors].sort((a, b) => (actorType(a[0]) === 'player') - (actorType(b[0]) === 'player'))
+    .forEach(([id, p]) => drawMarker(ctx, X(p.x), Y(p.y), r, id, labels ? shortName(id) : ''));
+  drawFx(ctx, now, id => { const p = st.actors.get(id); return p ? [X(p.x), Y(p.y)] : null; });
+}
+
+// ---------- camera view ----------
+function drawCam(seg, st) {
+  const box = $('camBox');
+  const ar = seg && seg.camSize ? seg.camSize.w / seg.camSize.h : 16 / 9;
+  box.style.aspectRatio = ar.toFixed(4);
+  const { ctx, w, h } = fitCanvas($('cam'));
+  ctx.clearRect(0, 0, w, h);
+  const empty = $('camEmpty');
+  $('camText').textContent = st && seg.camSize
+    ? `center ${st.camera.x.toFixed(2)}, ${st.camera.y.toFixed(2)} | ${seg.camSize.w.toFixed(1)} x ${seg.camSize.h.toFixed(1)} units`
+    : st ? `center ${st.camera.x.toFixed(2)}, ${st.camera.y.toFixed(2)}` : '';
+  if (!seg || !seg.hasActors || !st) {
+    empty.hidden = false;
+    empty.textContent = !S ? 'Loading the session...' : seg && !seg.hasActors ? `${seg.name}: nothing to show.` : 'Waiting for the first sample...';
+    return;
+  }
+  empty.hidden = true;
+
+  const snap = $('optSnapshot').checked && snapshotFor(seg.name);
+  if (snap && seg.camSize && snapReady(seg.name)) {
+    const img = snapImages[seg.name];
+    const c = st.camera, cw = seg.camSize.w, ch = seg.camSize.h;
+    const pxu = img.naturalWidth / (snap.maxX - snap.minX), pyu = img.naturalHeight / (snap.maxY - snap.minY);
+    const sx = (c.x - cw / 2 - snap.minX) * pxu, sy = (snap.maxY - (c.y + ch / 2)) * pyu;
+    ctx.drawImage(img, sx, sy, cw * pxu, ch * pyu, 0, 0, w, h);
+  } else if (seg.camSize) {
+    // world grid so camera motion is visible without a snapshot
+    const c = st.camera, cw = seg.camSize.w, ch = seg.camSize.h, k = w / cw;
+    ctx.strokeStyle = 'rgba(255,255,255,.05)';
+    for (let gx = Math.ceil(c.x - cw / 2); gx <= c.x + cw / 2; gx++) { const px = (gx - (c.x - cw / 2)) * k; ctx.beginPath(); ctx.moveTo(px, 0); ctx.lineTo(px, h); ctx.stroke(); }
+    for (let gy = Math.ceil(c.y - ch / 2); gy <= c.y + ch / 2; gy++) { const py = h - (gy - (c.y - ch / 2)) * k; ctx.beginPath(); ctx.moveTo(0, py); ctx.lineTo(w, py); ctx.stroke(); }
+  }
+
+  const labels = $('optLabels').checked;
+  const pos = new Map();
+  [...st.actors].sort((a, b) => (actorType(a[0]) === 'player') - (actorType(b[0]) === 'player')).forEach(([id, p]) => {
+    const px = p.sx * w, py = (1 - p.sy) * h;
+    const inside = p.sx >= 0 && p.sx <= 1 && p.sy >= 0 && p.sy <= 1;
+    if (inside) {
+      pos.set(id, [px, py]);
+      drawMarker(ctx, px, py, 9, id, labels ? shortName(id) : '');
+    } else {
+      // off-screen: arrow at the nearest edge
+      const ex = Math.min(w - 12, Math.max(12, px)), ey = Math.min(h - 12, Math.max(12, py));
+      const ang = Math.atan2(py - ey, px - ex);
+      ctx.save(); ctx.translate(ex, ey); ctx.rotate(ang);
+      ctx.fillStyle = colorOf(id); ctx.globalAlpha = .8;
+      ctx.beginPath(); ctx.moveTo(8, 0); ctx.lineTo(-6, -6); ctx.lineTo(-6, 6); ctx.closePath(); ctx.fill();
+      ctx.restore(); ctx.globalAlpha = 1;
+      pos.set(id, [ex, ey]);
+    }
+  });
+  drawFx(ctx, now, id => pos.get(id) || null);
+
+  // viewer HUD; the leading dot is the popularity band
+  ctx.font = '12px system-ui,sans-serif'; ctx.textAlign = 'left';
+  const feeds = chatFeedsAt(now);
+  st.viewers.forEach((v, i) => {
+    const chat = chatText(v, feeds.get(v.player));
+    const txt = `${shortName(v.player)}  viewers ${v.count}  pop ${(+v.popularity).toFixed(1)}` + (chat ? `  ${chat}` : '');
+    const tw = ctx.measureText(txt).width;
+    const dot = TIER_COLORS[v.tier], dx = dot ? 14 : 0;
+    ctx.fillStyle = 'rgba(10,12,16,.7)'; ctx.fillRect(8, 8 + i * 20, tw + 12 + dx, 18);
+    if (dot) { ctx.fillStyle = dot; ctx.beginPath(); ctx.arc(19, 17 + i * 20, 5, 0, Math.PI * 2); ctx.fill(); }
+    ctx.fillStyle = colorOf(v.player); ctx.fillText(txt, 14 + dx, 21 + i * 20);
+  });
+}
+
+// ---------- timeline lane ----------
+function drawLane() {
+  const { ctx, w, h } = fitCanvas($('lane'));
+  ctx.fillStyle = '#12141a'; ctx.fillRect(0, 0, w, h);
+  if (!S || !S.duration) return;
+  const X = t => t / S.duration * w;
+  S.segments.forEach((s, i) => {
+    ctx.fillStyle = s.hasActors ? (i % 2 ? '#1d2a40' : '#1a2536') : '#20222a';
+    ctx.fillRect(X(s.start), 0, Math.max(1, X(s.end) - X(s.start)), 20);
+    s.pauses.forEach(([a, b]) => { ctx.fillStyle = 'rgba(217,165,32,.18)'; ctx.fillRect(X(a), 0, Math.max(1, X(b) - X(a)), h); });
+    ctx.fillStyle = '#0e1015'; ctx.fillRect(X(s.start), 0, 1, h);
+    ctx.save(); ctx.beginPath(); ctx.rect(X(s.start) + 3, 0, X(s.end) - X(s.start) - 6, 20); ctx.clip();
+    ctx.fillStyle = s.hasActors ? '#cfe2ff' : '#8a90a0'; ctx.font = '11px system-ui,sans-serif'; ctx.textAlign = 'left';
+    ctx.fillText(s.name, X(s.start) + 5, 14); ctx.restore();
+  });
+  const laneY = { good: 24, chat: 30, wave: 36, bad: 42, input: 48, tele: 53, meta: 53 };
+  S.rows.forEach(row => {
+    if (row.cat === 'scene') return;
+    ctx.fillStyle = catColor(row.cat);
+    ctx.fillRect(Math.round(X(row.t)), laneY[row.cat] || 53, 2, 5);
+  });
+  ctx.fillStyle = '#fff'; ctx.fillRect(Math.round(X(now)) - 1, 0, 2, h);
+}
+
+// ---------- event log ----------
+const KINDS = [['event', 'Events'], ['input', 'Input'], ['telemetry', 'Telemetry'], ['meta', 'Meta'], ['scene', 'Scenes']];
+let logPast = -1;       // index of last row with t <= now
+let nowEl = null;
+function describe(r) {
+  if (r.kind === 'scene') return { name: 'Entered ' + r.name, detail: r.entered || '' };
+  if (r.kind === 'meta' && r.action === 'chat_feed') return { name: 'chat feed', detail: `${shortName(r.player || '')}  ${r.mode || '?'}` + (r.mode === 'Constant' ? `, rate ${(+r.rate).toFixed(2)}/s` : '') };
+  if (r.kind === 'meta' && r.action === 'device') return { name: 'device', detail: `${shortName(r.player || '')}  ${r.scheme || '?'}: ${r.devices || 'none'}` };
+  if (r.kind === 'meta') return { name: r.action || 'meta', detail: '' };
+  if (r.kind === 'input') return { name: (r.button || 'input') + ' refused', detail: `${shortName(r.player || '')}  ${r.reason || ''}` };
+  if (r.kind === 'telemetry') {
+    return { name: String(r.action || '').split('|')[0].trim() || 'telemetry',
+      detail: `${shortName(r.target1 || '')} → ${shortName(r.target2 || '')}  ${String(r.action || '').split('|').slice(1).join('|').trim()}` };
+  }
+  const parts = [];
+  if (r.player) parts.push(shortName(r.player));
+  if (r.subject) parts.push('→ ' + shortName(r.subject));
+  if (r.move) parts.push('move=' + r.move);
+  if (r.count) parts.push('count=' + r.count);
+  if (r.value) parts.push('value=' + r.value);
+  if (r.tier) parts.push('tier=' + r.tier);
+  const known = new Set(['kind', 'runtime', 'event', 'player', 'subject', 'move', 'count', 'value', 'tier']);
+  Object.keys(r).filter(k => !known.has(k)).forEach(k => parts.push(k + '=' + JSON.stringify(r[k])));
+  return { name: r.event, detail: parts.join('  ') };
+}
+function buildLog() {
+  const chips = $('kindChips');
+  chips.innerHTML = KINDS.map(([k, l]) => `<label class="chk"><input type="checkbox" data-kind="${k}" checked>${l}</label>`).join('');
+  const body = $('logBody');
+  const html = [];
+  S.rows.forEach(row => {
+    const d = describe(row.r);
+    const localT = row.r.kind === 'scene' ? '' : (+row.r.runtime || 0).toFixed(2) + 's';
+    row.text = (d.name + ' ' + d.detail + ' ' + row.seg.name).toLowerCase();
+    html.push(`<tr data-i="${row.i}" class="future${row.r.kind === 'scene' ? ' scene-row' : ''}">` +
+      `<td class="t num">${fmt(row.t)}</td><td class="t num" title="Scene runtime">${localT}</td>` +
+      `<td class="k" style="color:${catColor(row.cat)}">${row.r.kind}</td>` +
+      `<td class="n" style="color:${catColor(row.cat)}">${esc(d.name)}</td><td class="d">${esc(d.detail)}</td></tr>`);
+  });
+  body.innerHTML = html.join('');
+  S.rowEls = [...body.children];
+  logPast = -1;
+  nowEl = null;
+  applyFilter();
+}
+function applyFilter() {
+  if (!S) return;
+  const on = new Set([...document.querySelectorAll('#kindChips input:checked')].map(i => i.dataset.kind));
+  const q = $('search').value.trim().toLowerCase();
+  let shown = 0;
+  S.rows.forEach((row, i) => {
+    const vis = on.has(row.r.kind) && (!q || row.text.includes(q));
+    S.rowEls[i].classList.toggle('hidden', !vis);
+    if (vis) shown++;
+  });
+  $('logCount').textContent = `${shown} / ${S.rows.length}`;
+}
+function updateLog() {
+  if (!S) return;
+  const idx = lastLE(S.rows, now + 1e-6);
+  if (idx !== logPast) {
+    const lo = Math.min(idx, logPast) + 1, hi = Math.max(idx, logPast);
+    for (let i = Math.max(0, lo); i <= hi && i < S.rowEls.length; i++) S.rowEls[i].classList.toggle('future', i > idx);
+    logPast = idx;
+  }
+  // highlight the most recent visible row
+  let j = idx;
+  while (j >= 0 && S.rowEls[j].classList.contains('hidden')) j--;
+  const el = j >= 0 ? S.rowEls[j] : null;
+  if (el === nowEl) return;
+  if (nowEl) nowEl.classList.remove('now');
+  nowEl = el;
+  if (el) {
+    el.classList.add('now');
+    if ($('optFollow').checked) { const box = $('log'); box.scrollTop = Math.max(0, el.offsetTop - box.clientHeight / 2); }
+  }
+}
+
+// Chat feed, schema 3.6+. A chat_feed meta record carries the mode and Constant mode's fixed rate
+// (messages/s); samples carry chatLambda, the random rolls' lambda (Random: the full rate,
+// Constant: the burst alone). Blank for older logs or players with no feed.
+function chatFeedsAt(t) {
+  const feeds = new Map();
+  if (!S) return feeds;
+  if (!S.chatFeedRows) S.chatFeedRows = S.rows.filter(({ r }) => r.kind === 'meta' && r.action === 'chat_feed');
+  for (const { r, t: rt } of S.chatFeedRows) { if (rt > t) break; feeds.set(r.player, r); }
+  return feeds;
+}
+function chatText(v, f) {
+  if (!f || !v || v.chatLambda === undefined) return '';
+  const lambda = 'λ ' + (+v.chatLambda).toFixed(2);
+  return f.mode === 'Constant' ? `rate ${(+f.rate).toFixed(2)} + ${lambda}` : lambda;
+}
+
+// ---------- actors table ----------
+function updateActors(seg, st) {
+  if (!seg || !st) { $('playerBody').innerHTML = $('enemyBody').innerHTML = ''; $('actorCount').textContent = ''; return; }
+  const seen = new Set();
+  const upto = lastLE(seg.samples, now);
+  for (let i = 0; i <= upto; i++) (seg.samples[i].actors || []).forEach(a => seen.add(a.id));
+  const viewers = new Map(st.viewers.map(v => [v.player, v]));
+  const feeds = chatFeedsAt(now);
+  const devices = new Map();
+  seg.records.forEach(r => { if (r.kind === 'meta' && r.action === 'device' && seg.start + (+r.runtime || 0) <= now) devices.set(r.player, r); });
+  const presses = new Map();
+  for (let i = upto; i >= 0 && seg.samples[i].t > now - PRESS_WINDOW; i--) {
+    (seg.samples[i].presses || []).forEach(p => {
+      const m = presses.get(p.player) || new Map();
+      m.set(p.button, (m.get(p.button) || 0) + p.count);
+      presses.set(p.player, m);
+    });
+  }
+  const pressText = id => [...(presses.get(id) || [])].sort((a, b) => b[1] - a[1]).map(([b, n]) => b + ' ' + n).join(', ');
+  // Change from the previous sample to the current one: presses and refused presses in between,
+  // viewer, popularity and band changes.
+  const cur = seg.samples[upto], prev = upto > 0 ? seg.samples[upto - 1] : null;
+  const prevViewers = new Map(((prev && prev.viewers) || []).map(v => [v.player, v]));
+  const refused = new Map();
+  if (cur) seg.records.forEach(r => {
+    if (r.kind !== 'input') return;
+    const t = seg.start + (+r.runtime || 0);
+    if (t > (prev ? prev.t : -Infinity) && t <= cur.t) {
+      const m = refused.get(r.player) || new Map();
+      m.set(r.button, (m.get(r.button) || 0) + 1);
+      refused.set(r.player, m);
+    }
+  });
+  const signed = (n, d = 0) => (n > 0 ? '+' : '') + n.toFixed(d);
+  const deltaText = id => {
+    if (!cur) return '';
+    const parts = ((cur.presses || []).filter(p => p.player === id)).map(p => `${p.button} +${p.count}`);
+    (refused.get(id) || new Map()).forEach((n, b) => parts.push(`${b} refused ${n}`));
+    const v = viewers.get(id), pv = prevViewers.get(id);
+    if (v && pv) {
+      if (v.count !== pv.count) parts.push('viewers ' + signed(v.count - pv.count));
+      const dp = +v.popularity - +pv.popularity;
+      if (Math.abs(dp) >= 0.05) parts.push('pop ' + signed(dp, 1));
+      if (v.tier && pv.tier && v.tier !== pv.tier) parts.push(`${pv.tier} -> ${v.tier}`);
+      if (feeds.has(id) && v.chatLambda !== undefined && pv.chatLambda !== undefined) {
+        const dl = +v.chatLambda - +pv.chatLambda;
+        if (Math.abs(dl) >= 0.05) parts.push('λ ' + signed(dl, 2));
+      }
+    }
+    return parts.join(', ');
+  };
+  const ids = [...seen].sort((a, b) => a.localeCompare(b));
+  const playerIds = ids.filter(id => actorType(id) === 'player'), enemyIds = ids.filter(id => actorType(id) !== 'player');
+  // Shared first three cells; `extra` is how many player-only cells a gone row leaves blank.
+  const baseCells = (id, p, extra) => {
+    const name = `<td><span class="dot" style="background:${colorOf(id)}"></span>${esc(shortName(id))}</td>`;
+    if (!p) return `<tr class="gone" title="${esc(id)}">${name}<td class="muted">gone</td><td></td>${'<td></td>'.repeat(extra)}</tr>`;
+    const inView = p.sx >= 0 && p.sx <= 1 && p.sy >= 0 && p.sy <= 1;
+    return `<tr title="${esc(id)}">${name}<td class="mono num">${p.x.toFixed(2)}, ${p.y.toFixed(2)}</td>` +
+      `<td>${inView ? 'yes' : '<span style="color:var(--bad)">no</span>'}</td>`;
+  };
+  $('playerBody').innerHTML = playerIds.map(id => {
+    const p = st.actors.get(id);
+    if (!p) return baseCells(id, p, 5);
+    const v = viewers.get(id), d = devices.get(id);
+    return baseCells(id, p) +
+      `<td class="mono num">${v ? v.count + ' / ' + (+v.popularity).toFixed(1) : ''}</td>` +
+      `<td class="mono num" title="${feeds.has(id) ? esc(feeds.get(id).mode + ' mode') : ''}">${esc(chatText(v, feeds.get(id)))}</td>` +
+      `<td class="device" title="${d ? esc(`${d.scheme || '?'}: ${d.devices || 'none'}`) : ''}">${d ? esc(d.devices || d.scheme || '') : ''}</td>` +
+      `<td class="mono num presses" title="${esc(pressText(id))}">${esc(pressText(id))}</td><td class="mono num soft">${esc(deltaText(id))}</td></tr>`;
+  }).join('');
+  const health = new Map(((st.sample && st.sample.health) || []).map(h => [h.id, h]));
+  const hpCell = id => {
+    const h = health.get(id);
+    if (!h) return '<td></td>';
+    const f = h.max > 0 ? Math.max(0, Math.min(1, h.hp / h.max)) : 0;
+    const color = f > 0.5 ? 'var(--good)' : f > 0.25 ? 'var(--wave)' : 'var(--bad)';
+    return `<td class="mono num">${+h.hp.toFixed(1)} / ${+h.max.toFixed(1)}<span class="hpbar"><i style="width:${(f * 100).toFixed(0)}%;background:${color}"></i></span></td>`;
+  };
+  $('enemyBody').innerHTML = enemyIds.map(id => {
+    const p = st.actors.get(id);
+    return p ? baseCells(id, p) + hpCell(id) + '</tr>' : baseCells(id, p, 1);
+  }).join('');
+  $('actorCount').textContent = `${st.actors.size} alive, ${ids.length - st.actors.size} gone`;
+}
+
+// ---------- main draw ----------
+function draw() {
+  const seg = segmentAt(now);
+  const st = seg && seg.hasActors ? stateAt(seg, now) : null;
+  $('timeText').textContent = S ? `${fmt(now)} / ${fmt(S.duration)}` : '0:00.00 / 0:00.00';
+  $('sceneText').textContent = seg ? seg.name : '';
+  $('runtimeText').textContent = seg ? `runtime ${(now - seg.start).toFixed(2)}s` : '';
+  $('pausedBadge').hidden = !isPaused(seg, now);
+  const snap = seg && snapshotFor(seg.name);
+  $('snapBadge').hidden = !seg || !seg.hasActors;
+  $('snapBadge').textContent = snap ? (snapReady(seg.name) ? 'snapshot' : snapImages[seg.name] && snapImages[seg.name].failed ? 'snapshot missing' : 'loading') : 'no snapshot';
+  $('slider').value = now;
+  drawLane();
+  drawWorld(seg, st);
+  drawCam(seg, st);
+  updateActors(seg, st);
+  updateLog();
+}
+
+function seek(t) {
+  if (!S) return;
+  now = Math.max(0, Math.min(S.duration, t));
+  draw();
+}
+// Jumps to the next (dir > 0) or previous sample across all scenes.
+function stepSample(dir) {
+  if (!S || !S.sampleTimes.length) return;
+  setPlaying(false);
+  const ts = S.sampleTimes, eps = 1e-6;
+  const target = dir > 0 ? ts.find(t => t > now + eps) : ts.findLast(t => t < now - eps);
+  if (target !== undefined) seek(target);
+}
+function setPlaying(p) {
+  playing = p && !!S;
+  $('playBtn').textContent = playing ? 'Pause' : 'Play';
+  if (playing) {
+    if (now >= S.duration) now = 0;
+    lastFrame = performance.now();
+    requestAnimationFrame(tick);
+  }
+}
+function tick(ts) {
+  if (!playing) return;
+  const dt = Math.max(0, Math.min(0.1, (ts - lastFrame) / 1000));  // in an iframe the first ts can be early
+  lastFrame = ts;
+  now += dt * +$('speed').value;
+  if (now >= S.duration) { now = S.duration; setPlaying(false); }
+  draw();
+  if (playing) requestAnimationFrame(tick);
+}
+
+// ---------- loading ----------
+function load(text, name) {
+  setPlaying(false);
+  S = parse(text, name);
+  now = 0;
+  const firstPlay = S.segments.find(s => s.hasActors);
+  const started = isFinite(S.header.started) ? new Date(S.header.started).toISOString().replace('T', ' ').replace(/\.\d+Z$/, ' UTC') : 'unknown';
+  $('fileMeta').innerHTML =
+    `<span><b>${esc(name)}</b></span><span>schema <b>${esc(S.header.schema)}</b></span><span>started <b>${started}</b></span>` +
+    `<span>scenes <b>${S.segments.length}</b></span><span>records <b>${S.rows.length + S.segments.reduce((n, s) => n + s.samples.length, 0)}</b></span>` +
+    (S.bad.length ? `<span style="color:var(--bad)">${S.bad.length} unreadable line(s): ${S.bad.slice(0, 5).join(', ')}${S.bad.length > 5 ? '...' : ''}</span>` : '');
+  $('slider').max = S.duration || 1;
+  $('slider').disabled = $('playBtn').disabled = !S.rows.length && !S.segments.length;
+  $('prevBtn').disabled = $('nextBtn').disabled = !S.sampleTimes.length;
+  buildLog();
+  if (firstPlay) now = firstPlay.start;
+  draw();
+}
+
+// ---------- wiring ----------
+$('playBtn').onclick = () => setPlaying(!playing);
+$('prevBtn').onclick = () => stepSample(-1);
+$('nextBtn').onclick = () => stepSample(1);
+$('slider').oninput = e => seek(+e.target.value);
+['optTrails', 'optLabels', 'optSnapshot'].forEach(id => $(id).onchange = draw);
+$('search').oninput = () => { applyFilter(); nowEl = null; draw(); };
+$('kindChips').onchange = () => { applyFilter(); nowEl = null; draw(); };
+$('logBody').onclick = e => {
+  const tr = e.target.closest('tr');
+  if (tr && S) { setPlaying(false); seek(S.rows[+tr.dataset.i].t); }
+};
+let laneDrag = false;
+const laneSeek = e => { if (!S) return; const r = $('lane').getBoundingClientRect(); seek((e.clientX - r.left) / r.width * S.duration); };
+$('lane').onpointerdown = e => { laneDrag = true; $('lane').setPointerCapture(e.pointerId); laneSeek(e); };
+$('lane').onpointermove = e => { if (laneDrag) laneSeek(e); };
+$('lane').onpointerup = () => { laneDrag = false; };
+
+$('world').onmousemove = e => {
+  const tip = $('tip');
+  if (!worldXf || !S) { tip.style.display = 'none'; return; }
+  const r = $('world').getBoundingClientRect();
+  const px = e.clientX - r.left, py = e.clientY - r.top;
+  const [wx, wy] = worldXf.inv(px, py);
+  const seg = segmentAt(now), st = seg && stateAt(seg, now);
+  let best = null, bd = 14;
+  if (st) st.actors.forEach((p, id) => { const d = Math.hypot(worldXf.X(p.x) - px, worldXf.Y(p.y) - py); if (d < bd) { bd = d; best = id; } });
+  tip.textContent = best ? `${best}  (${st.actors.get(best).x.toFixed(2)}, ${st.actors.get(best).y.toFixed(2)})` : `x ${wx.toFixed(2)}  y ${wy.toFixed(2)}`;
+  tip.style.display = 'block';
+  tip.style.left = e.clientX + 14 + 'px'; tip.style.top = e.clientY + 12 + 'px';
+};
+$('world').onmouseleave = () => { $('tip').style.display = 'none'; };
+
+document.addEventListener('keydown', e => {
+  if (!S || e.target.matches('input[type=search],select')) return;
+  if (e.code === 'Space') { e.preventDefault(); setPlaying(!playing); }
+  else if (e.key === 'ArrowRight') { e.preventDefault(); stepSample(1); }
+  else if (e.key === 'ArrowLeft') { e.preventDefault(); stepSample(-1); }
+  else if (e.key === 'Home') seek(0);
+  else if (e.key === 'End') seek(S.duration);
+});
+addEventListener('resize', draw);
+
+window.__qa = { load, seek, get state() { return S; } };   // used by automated checks
+draw();
+
+// Portfolio demo: open on a recorded playtest, at a fight in the first level.
+// The file holds JSON Lines; it is named .json so the host serves it compressed.
+const DEMO = { url: 'session.json', name: 'session_20261209_030611_014Z_051c9f4b.jsonl', at: 206.25 };
+fetch(DEMO.url)
+  .then(r => { if (!r.ok) throw new Error(r.status); return r.text(); })
+  .then(text => { if (!S) { load(text, DEMO.name); seek(DEMO.at); } })
+  .catch(() => { if (!S) $('fileMeta').textContent = 'The recorded session could not be loaded.'; });
+})();
+</script>
+</body>
+</html>

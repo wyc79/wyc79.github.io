@@ -1567,6 +1567,8 @@ html[lang="zh"] #education h3 > [data-lang="zh"] {
   background: var(--frame);
 }
 .embed-frame--4x3 { aspect-ratio: 4 / 3; }
+/* The embedded page sets its own height; this holds the space until it loads. */
+.embed-frame--fit { height: 36.25rem; }
 /* Single-column media stops at 8 of the body's 10 columns, so wide screens
    keep whitespace instead of ever-larger frames. */
 @media (min-width: 1024px) {
@@ -1574,6 +1576,15 @@ html[lang="zh"] #education h3 > [data-lang="zh"] {
     max-width: calc((100% + var(--gap)) * .8 - var(--gap));
   }
 }
+/* A live tool runs in the page at full body width; below the tool's own
+   two-column width, a screenshot links to it instead. */
+.media-block--tool iframe.embed-frame { display: none; aspect-ratio: auto; height: 46rem; }
+@media (min-width: 1240px) {
+  .project-block > .media-block--tool { max-width: none; }
+  .media-block--tool iframe.embed-frame { display: block; }
+  .media-block--tool .tool-shot { display: none; }
+}
+.media-block--tool .tool-shot .embed-frame { aspect-ratio: auto; }
 /* Ruled panels and the one safety note that warrants the accent. */
 .panel { margin: 0 0 var(--s6); padding-top: var(--s3); border-top: 1px solid var(--ink); }
 .panel > :last-child { margin-bottom: 0; }

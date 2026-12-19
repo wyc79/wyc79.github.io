@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title data-en="Chat Cadence Lab - Only Fights" data-zh="弹幕节奏实验室 - Only Fights">Chat Cadence Lab - Only Fights</title>
+<link rel="icon" type="image/png" href="../../images/wyc.png">
+<script src="../../scripts/i18n.js"></script>
+<style>
+  :root{
+    --bg:#13151b; --panel:#1b1e27; --panel-2:#22262f; --line:#2c313d;
+    --ink:#e9eaef; --ink-2:#a3a8b8; --ink-3:#8a90a0;
+    --rate:#3987e5; --burst:#d95926; --burst-soft:rgba(217,89,38,.22); --live:#e66767;
+    font-family:system-ui,-apple-system,"Segoe UI",Roboto,"PingFang SC","Microsoft YaHei",sans-serif;
+    color-scheme:dark;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-size:14px;line-height:1.45}
+  .lab{max-width:1100px;margin:0 auto;padding:14px;display:grid;gap:12px;grid-template-columns:minmax(0,1fr) 270px;grid-template-areas:"kicks kicks" "rate chat" "shape chat"}
+  .kicks{grid-area:kicks;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+  .rate{grid-area:rate} .shape{grid-area:shape} .feed{grid-area:chat;display:flex;flex-direction:column}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:10px 12px 12px;min-width:0}
+  h2{margin:0 0 8px;font-size:13px;font-weight:600;color:var(--ink-2)}
+  button{background:var(--panel-2);color:var(--ink);border:1px solid var(--line);border-radius:4px;padding:5px 10px;font:inherit;font-size:12.5px;cursor:pointer}
+  button:hover{border-color:var(--ink-3)}
+  button:focus-visible{outline:2px solid var(--rate);outline-offset:2px}
+  .kicks button{border-color:var(--burst);color:#ffb08f;font-size:15px;font-weight:700;padding:10px 6px}
+  .kicks button:hover{background:var(--burst-soft)}
+  canvas{display:block;width:100%}
+  #chart{height:190px}
+  #curve{height:150px;background:var(--panel-2);border:1px solid var(--line);border-radius:4px;cursor:grab;touch-action:none}
+  .presets{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+  .live{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--live);margin-right:8px}
+  #chat{flex:1 1 0;min-height:230px;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;padding:8px 0;background:var(--panel-2);border:1px solid var(--line);border-radius:4px}
+  .msg{flex:none;padding:3px 10px;border-left:3px solid transparent;font-size:13.5px;line-height:1.35;animation:pop .18s ease-out}
+  .msg.echo{border-left-color:var(--burst);background:rgba(217,89,38,.08)}
+  .msg b{font-weight:600;margin-right:6px}
+  @keyframes pop{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+  @media (prefers-reduced-motion:reduce){.msg{animation:none}}
+  @media (max-width:640px){
+    .lab{padding:10px;grid-template-columns:minmax(0,1fr);grid-template-areas:"kicks" "chat" "rate" "shape"}
+    .kicks button{font-size:13.5px}
+    #chat{flex:none;height:230px}
+  }
+</style>
+</head>
+<body>
+<main class="lab" id="lab">
+  <div class="kicks">
+    <button data-kind="hype"><span data-lang="en">Combo landed</span><span data-lang="zh">打出连招</span></button>
+    <button data-kind="salty"><span data-lang="en">Player died</span><span data-lang="zh">玩家倒下</span></button>
+    <button data-kind="shock"><span data-lang="en">Boss down</span><span data-lang="zh">击败 Boss</span></button>
+  </div>
+  <section class="card rate">
+    <h2><span data-lang="en">Chat speed, last 20 seconds. Each tick is a message.</span><span data-lang="zh">最近 20 秒的弹幕速度，每条竖线是一条弹幕</span></h2>
+    <canvas id="chart" role="img" aria-label="Chat speed over the last 20 seconds" data-al-en="Chat speed over the last 20 seconds" data-al-zh="最近 20 秒的弹幕速度"></canvas>
+  </section>
+  <section class="card shape">
+    <h2><span data-lang="en">Shape of a burst. Drag the points.</span><span data-lang="zh">一次爆发的形状，拖动圆点来改</span></h2>
+    <canvas id="curve" role="img" aria-label="Burst curve editor" data-al-en="Burst curve editor" data-al-zh="爆发曲线编辑器"></canvas>
+    <div class="presets">
+      <button data-preset="hush"><span data-lang="en">Spike, then hush</span><span data-lang="zh">冲高后安静</span></button>
+      <button data-preset="swell"><span data-lang="en">Slow swell</span><span data-lang="zh">慢慢涨起</span></button>
+      <button data-preset="double"><span data-lang="en">Double tap</span><span data-lang="zh">连续两波</span></button>
+    </div>
+  </section>
+  <section class="card feed">
+    <h2><i class="live"></i><span data-lang="en">Stream chat</span><span data-lang="zh">直播弹幕</span></h2>
+    <div id="chat"></div>
+  </section>
+</main>
+
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const pick = a => a[Math.floor(Math.random() * a.length)];
+  const zh = () => document.documentElement.lang === 'zh';
+  const MONO = '11px ui-monospace, Consolas, Menlo, monospace';
+
+  // Messages per second in quiet chat, how much that drifts, and the burst's length and echo lines.
+  const S = { baseRate: .4, wobble: .3, wobblePeriod: 12, minGap: .06, dur: 4, echo: 4 };
+  const WINDOW = 20;
+  const YMIN = -1, YMAX = 6;   // burst curve: 0 = normal speed, -1 = silence, +5 = six times as fast
+  const PRESETS = {
+    hush:   [[0,0],[.05,5],[.2,2.2],[.4,.7],[.55,0],[.68,-.6],[.82,-.25],[1,0]],
+    swell:  [[0,0],[.25,.6],[.45,2.4],[.6,3],[.8,1.2],[1,0]],
+    double: [[0,0],[.08,4],[.3,.5],[.5,3.5],[.75,.6],[1,0]],
+  };
+  let pts = PRESETS.hush.map(p => p.slice());
+
+  // Monotone cubic, so the curve never overshoots between points.
+  function curveAt(u) {
+    const n = pts.length, d = [], m = [];
+    if (u <= 0) return pts[0][1];
+    if (u >= 1) return pts[n - 1][1];
+    for (let i = 0; i < n - 1; i++) d.push((pts[i + 1][1] - pts[i][1]) / (pts[i + 1][0] - pts[i][0]));
+    m[0] = d[0]; m[n - 1] = d[n - 2];
+    for (let i = 1; i < n - 1; i++) m[i] = d[i - 1] * d[i] <= 0 ? 0 : (d[i - 1] + d[i]) / 2;
+    for (let i = 0; i < n - 1; i++) {
+      if (Math.abs(d[i]) < 1e-9) { m[i] = m[i + 1] = 0; continue; }
+      const a = m[i] / d[i], b = m[i + 1] / d[i], h = a * a + b * b;
+      if (h > 9) { const k = 3 / Math.sqrt(h); m[i] = k * a * d[i]; m[i + 1] = k * b * d[i]; }
+    }
+    let i = 0;
+    while (i < n - 2 && u > pts[i + 1][0]) i++;
+    const h = pts[i + 1][0] - pts[i][0], x = (u - pts[i][0]) / h, x2 = x * x, x3 = x2 * x;
+    return clamp((2*x3 - 3*x2 + 1) * pts[i][1] + (x3 - 2*x2 + x) * h * m[i] + (3*x2 - 2*x3) * pts[i + 1][1] + (x3 - x2) * h * m[i + 1], YMIN, YMAX);
+  }
+
+  const seeds = Array.from({ length: 64 }, Math.random);
+  function noise(x) { const i = Math.floor(x), f = x - i, a = seeds[i & 63], b = seeds[(i + 1) & 63]; return a + (b - a) * f * f * (3 - 2 * f); }
+
+  // ---------- chat ----------
+  const USERS = ['xX_SaltLord_Xx','pogfrog99','coach_tina','lurker_dan','GaryFanClub','ratio_rita','m0th_lamp','bigslurp','vexnull','dennybean','kabuki_0','tenpointer','aria_nb','sk8rbaby'];
+  const COLORS = ['#ff7b7b','#ffb86b','#f7e36b','#8be28b','#6bd7d0','#7aa7ff','#c39bff','#ff8fd0','#9ad1ff','#d2c48b','#b5f28c','#ffa3a3','#8cf2e6','#f0b0ff'];
+  const NORMAL = ['W','clean','LOL','no way','mhm','ok','hm','wait','?','this stage again','lol','eh','fair','yes','L','bro','??','cooked','lmao','clip that','same','k','hi chat','nice','oof','again??','sheesh','built different'];
+  const ECHO = {
+    hype:  [['LOL','lol','LMAO','lmaooo','LOOOL'],['W','w','WWW'],['CLEAN','clean','cleannn']],
+    salty: [['L','l','LLL'],['LMAO','lmao','lmaooo'],['cooked','COOKED','cookedd'],['??','???','?']],
+    shock: [['NO WAY','no way','NO WAYYY','no wayy'],['GG','gg','GGG'],['W','WWW','w']],
+  };
+  const MARK = { hype: ['COMBO', '连招'], salty: ['DIED', '倒下'], shock: ['BOSS', 'BOSS'] };
+
+  let t = 0, sinceLast = 1, bursts = [];
+  const hist = [], msgs = [];
+
+  function emit() {
+    // The first few lines of a burst repeat one word from different viewers; the rest is normal chat.
+    const b = bursts.slice().reverse().find(x => x.echoLeft > 0 && t - x.t0 <= S.dur);
+    let u;
+    do u = Math.floor(Math.random() * USERS.length); while (b && b.users.has(u));
+    if (b) { b.users.add(u); b.echoLeft--; }
+    const row = document.createElement('div'), name = document.createElement('b');
+    row.className = b ? 'msg echo' : 'msg';
+    name.style.color = COLORS[u];
+    name.textContent = USERS[u];
+    row.append(name, pick(b ? b.words : NORMAL));
+    $('chat').append(row);
+    while ($('chat').children.length > 30) $('chat').firstChild.remove();
+    msgs.push({ t, echo: !!b });
+  }
+  function kick(kind) { bursts.push({ kind, t0: t, words: pick(ECHO[kind]), echoLeft: S.echo, users: new Set() }); }
+
+  // No timer: every step rolls against the current rate, so messages clump and go quiet on their own.
+  function step(dt) {
+    t += dt; sinceLast += dt;
+    const ambient = S.baseRate * (1 + S.wobble * (noise(t / S.wobblePeriod) * 2 - 1));
+    const burst = bursts.reduce((sum, b) => t - b.t0 <= S.dur ? sum + curveAt((t - b.t0) / S.dur) : sum, 0);
+    const rate = ambient * Math.max(0, 1 + burst);
+    hist.push({ t, rate, ambient });
+    const old = t - WINDOW - 1;
+    while (hist[0].t < old) hist.shift();
+    while (msgs.length && msgs[0].t < old) msgs.shift();
+    bursts = bursts.filter(b => b.t0 >= old);
+    if (sinceLast >= S.minGap && Math.random() < 1 - Math.exp(-rate * dt)) { sinceLast = 0; emit(); }
+  }
+
+  // ---------- drawing ----------
+  function canvas(c) {
+    const r = c.getBoundingClientRect(), k = window.devicePixelRatio || 1, w = Math.round(c.clientWidth * k), h = Math.round(c.clientHeight * k);
+    if (c.width !== w || c.height !== h) { c.width = w; c.height = h; }
+    const g = c.getContext('2d');
+    g.setTransform(k, 0, 0, k, 0, 0); g.clearRect(0, 0, r.width, r.height); g.font = MONO; g.textBaseline = 'middle';
+    return { g, w: c.clientWidth, h: c.clientHeight };
+  }
+  function line(g, x0, y0, x1, y1) { g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke(); }
+
+  function drawChart() {
+    const { g, w, h } = canvas($('chart')), L = 26, R = 8, T = 10, B = 46, pw = w - L - R, ph = h - T - B, base = T + ph;
+    const top = [1, 2, 4, 8].find(v => v >= Math.max(...hist.map(p => p.rate))) || 16;
+    const X = v => L + (v - t + WINDOW) / WINDOW * pw, Y = v => base - v / top * ph;
+    const trace = key => hist.forEach((p, i) => i ? g.lineTo(X(p.t), Y(p[key])) : g.moveTo(X(p.t), Y(p[key])));
+    g.lineWidth = 1; g.textAlign = 'right';
+    for (const v of [0, top / 2, top]) { g.strokeStyle = css('--line'); line(g, L, Y(v) + .5, w - R, Y(v) + .5); g.fillStyle = css('--ink-3'); g.fillText(v, L - 6, Y(v)); }
+    g.textAlign = 'left'; g.fillText(zh() ? '条/秒' : 'messages/s', L + 6, T + 8);
+
+    g.save(); g.beginPath(); g.rect(L, 0, pw + R, h); g.clip();
+    g.beginPath(); trace('rate');
+    for (let i = hist.length - 1; i >= 0; i--) g.lineTo(X(hist[i].t), Y(hist[i].ambient));
+    g.fillStyle = css('--burst-soft'); g.fill();
+    g.setLineDash([4, 4]); g.strokeStyle = css('--ink-3'); g.lineWidth = 1.5; g.beginPath(); trace('ambient'); g.stroke(); g.setLineDash([]);
+    g.strokeStyle = css('--rate'); g.lineWidth = 2; g.lineJoin = 'round'; g.beginPath(); trace('rate'); g.stroke();
+    g.lineWidth = 2;
+    for (const m of msgs) { g.strokeStyle = css(m.echo ? '--burst' : '--ink'); line(g, X(m.t), base + (m.echo ? 8 : 12), X(m.t), base + 26); }
+    g.lineWidth = 1; g.strokeStyle = g.fillStyle = css('--burst'); g.setLineDash([2, 3]);
+    for (const b of bursts) {
+      const s = MARK[b.kind][zh() ? 1 : 0], x = X(b.t0), flip = x + 8 + g.measureText(s).width > w;
+      line(g, x, T, x, base); g.textAlign = flip ? 'right' : 'left'; g.fillText(s, x + (flip ? -5 : 5), T + 8);
+    }
+    g.restore();
+
+    g.fillStyle = css('--ink-3');
+    g.textAlign = 'left'; g.fillText(zh() ? '20 秒前' : '20 s ago', L, h - 8);
+    g.textAlign = 'right'; g.fillText(zh() ? '现在' : 'now', w - R, h - 8);
+  }
+
+  const PAD = { l: 10, r: 10, t: 12, b: 10 };
+  let drag = -1;
+  function curveMap(w, h) {
+    const pw = w - PAD.l - PAD.r, ph = h - PAD.t - PAD.b;
+    return { X: u => PAD.l + u * pw, Y: v => PAD.t + (YMAX - v) / (YMAX - YMIN) * ph, U: x => (x - PAD.l) / pw, V: y => YMAX - (y - PAD.t) / ph * (YMAX - YMIN) };
+  }
+  function drawCurve() {
+    const { g, w, h } = canvas($('curve')), { X, Y } = curveMap(w, h);
+    g.fillStyle = 'rgba(255,255,255,.035)'; g.fillRect(X(0), Y(0), X(1) - X(0), Y(YMIN) - Y(0));
+    g.strokeStyle = css('--ink-3'); line(g, X(0), Y(0) + .5, X(1), Y(0) + .5);
+    g.fillStyle = css('--ink-2'); g.textAlign = 'right';
+    g.fillText(zh() ? '更快 ↑' : 'faster ↑', X(1), Y(5.4));
+    g.fillText(zh() ? '平时速度' : 'normal speed', X(1), Y(0) - 9);
+    g.beginPath(); g.moveTo(X(0), Y(0));
+    for (let i = 0; i <= 120; i++) g.lineTo(X(i / 120), Y(curveAt(i / 120)));
+    g.lineTo(X(1), Y(0)); g.fillStyle = css('--burst-soft'); g.fill();
+    g.beginPath();
+    for (let i = 0; i <= 120; i++) g.lineTo(X(i / 120), Y(curveAt(i / 120)));
+    g.strokeStyle = css('--burst'); g.lineWidth = 2; g.lineJoin = 'round'; g.stroke();
+    pts.forEach((p, i) => { g.beginPath(); g.arc(X(p[0]), Y(p[1]), i === drag ? 7 : 5, 0, Math.PI * 2); g.fillStyle = css('--panel-2'); g.fill(); g.stroke(); });
+  }
+
+  // ---------- input ----------
+  const cv = $('curve');
+  cv.addEventListener('pointerdown', e => {
+    const { X, Y } = curveMap(cv.clientWidth, cv.clientHeight);
+    const dist = pts.map(p => Math.hypot(X(p[0]) - e.offsetX, Y(p[1]) - e.offsetY)), near = Math.min(...dist);
+    if (near > (e.pointerType === 'touch' ? 26 : 14)) return;
+    drag = dist.indexOf(near); cv.setPointerCapture(e.pointerId); cv.style.cursor = 'grabbing'; drawCurve();
+  });
+  cv.addEventListener('pointermove', e => {
+    if (drag < 0) return;
+    const { U, V } = curveMap(cv.clientWidth, cv.clientHeight), last = pts.length - 1;
+    const u = drag === 0 ? 0 : drag === last ? 1 : clamp(U(e.offsetX), pts[drag - 1][0] + .02, pts[drag + 1][0] - .02);
+    pts[drag] = [u, clamp(V(e.offsetY), YMIN, YMAX)]; drawCurve();
+  });
+  for (const type of ['pointerup', 'pointercancel']) cv.addEventListener(type, () => { drag = -1; cv.style.cursor = ''; drawCurve(); });
+  document.querySelectorAll('[data-preset]').forEach(b => b.onclick = () => { pts = PRESETS[b.dataset.preset].map(p => p.slice()); drawCurve(); });
+  document.querySelectorAll('[data-kind]').forEach(b => b.onclick = () => kick(b.dataset.kind));
+
+  // Follow the site's language switch when embedded, and fit the frame to the content.
+  addEventListener('storage', e => { if (e.key === 'yc-lang') { window.YCI18N.apply(); drawCurve(); } });
+  new ResizeObserver(() => {
+    drawCurve();
+    const f = window.frameElement;
+    if (f) f.style.height = $('lab').offsetHeight + f.offsetHeight - f.clientHeight + 'px';
+  }).observe($('lab'));
+
+  // ---------- loop ----------
+  let visible = true, last = 0;
+  new IntersectionObserver(es => { visible = es[es.length - 1].isIntersecting; }).observe($('lab'));
+  function frame(now) {
+    if (visible) { step(clamp((now - last) / 1000, 0, .05)); drawChart(); }
+    last = now;
+    requestAnimationFrame(frame);
+  }
+  // Open mid-stream, with one burst already on the chart.
+  for (let i = 0; i < WINDOW * 60; i++) { if (i === 8 * 60) kick('hype'); step(1 / 60); }
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

@@ -29,10 +29,10 @@
           <div class="project-hero__meta">
             <div class="project-hero__meta-item"><span data-lang="en">Role: Engineering Lead · Gameplay Engineer</span><span data-lang="zh">职责：工程负责人 · 玩法工程师</span></div>
             <div class="project-hero__meta-item"><span data-lang="en">Tools: Unity 6 (URP 2D), C#, Input System, GitHub Actions + GameCI, Unity SmartMerge</span><span data-lang="zh">工具：Unity 6（URP 2D）、C#、Input System、GitHub Actions + GameCI、Unity SmartMerge</span></div>
-            <div class="project-hero__meta-item"><span data-lang="en">Team: USC MFA game project, June – December 2026</span><span data-lang="zh">团队：南加州大学 MFA 游戏项目，2026 年 6 月至 12 月</span></div>
+            <div class="project-hero__meta-item"><span data-lang="en">Team: USC MFA game project, June 2026 – ongoing</span><span data-lang="zh">团队：南加州大学 MFA 游戏项目，2026 年 6 月至今</span></div>
           </div>
         </div>
-        <figure class="project-hero__media"><img src="../images/only-fights/placeholder.svg" alt="" /></figure>
+        <figure class="project-hero__media"><img src="../images/only-fights/banner.webp" alt="Only Fights gameplay: Ollie between two bodybuilder enemies, with the stream chat and viewer count on screen" data-al-en="Only Fights gameplay: Ollie between two bodybuilder enemies, with the stream chat and viewer count on screen" data-al-zh="Only Fights 实机画面：Ollie 被两名健美先生敌人夹在中间，屏幕上有直播弹幕和观众人数" /></figure>
       </section>
 
       <section class="project-body">
@@ -81,7 +81,15 @@
 
           <article class="media-block">
             <p class="media-caption"><span data-lang="en">Gameplay</span><span data-lang="zh">实机演示</span></p>
-            <img class="embed-frame" src="../images/only-fights/placeholder-video.svg" alt="Placeholder for a gameplay video" data-al-en="Placeholder for a gameplay video" data-al-zh="实机演示视频占位图" />
+            <iframe
+              data-src-en="https://drive.google.com/file/d/1TlMNuSxV1toaYIA42gPaGm-7FXzzduWA/preview"
+              data-src-zh="https://drive.google.com/file/d/1TlMNuSxV1toaYIA42gPaGm-7FXzzduWA/preview"
+              class="embed-frame"
+              allowfullscreen
+              loading="lazy"
+              allow="autoplay"
+              title="Only Fights - gameplay">
+            </iframe>
           </article>
         </section>
 
@@ -96,6 +104,13 @@
 
           <h4><span data-lang="en">CI on a student budget</span><span data-lang="zh">学生预算下的持续集成</span></h4>
           <p class="meta"><span data-lang="en">Every pull request is built on GitHub Actions with GameCI: the project compiles, the EditMode and PlayMode tests run, and the main scenes are opened as a smoke test. Components that every level needs carry a RequiredInScene attribute, and the smoke test fails when a scene is missing one or has two, which catches the &ldquo;works in my scene&rdquo; kind of bug. Free CI minutes were the real limit, so the pipeline is shaped around them: drafts skip CI, docs-only changes get an instant no-op check under the same name so branch protection still passes, a new push cancels the older run, and a stuck run stops after 30 minutes instead of burning six hours. A local script runs exactly the same check before you push.</span><span data-lang="zh">每个拉取请求都会在 GitHub Actions 上用 GameCI 构建：编译整个项目，运行 EditMode 和 PlayMode 测试，再把主要场景打开跑一遍冒烟测试。每个关卡都必须有的组件会标上 RequiredInScene 特性，场景里缺了它或多了一个，冒烟测试就会失败，专门拦截&ldquo;在我的场景里明明能跑&rdquo;这类问题。真正的限制是免费的 CI 分钟数，所以流水线围绕它来设计：草稿不跑 CI；只改文档的提交会立即得到一个同名的空检查，分支保护照样能通过；新的推送会取消旧的运行；卡住的运行 30 分钟后自动停止，而不是白白烧掉六个小时。本地脚本跑的是完全相同的检查，推送之前先在自己电脑上跑一遍。</span></p>
+
+          <div class="figure">
+            <img src="../images/only-fights/local_ci.png" alt="Terminal output of the local CI script, with every EditMode and PlayMode test passing" aria-label="Terminal output of the local CI script, with every EditMode and PlayMode test passing" data-al-en="Terminal output of the local CI script, with every EditMode and PlayMode test passing" data-al-zh="本地 CI 脚本的终端输出，EditMode 与 PlayMode 测试全部通过" loading="lazy" />
+            <div class="figure-caption">
+              <p class="meta"><span data-lang="en">The local script: the same compile, test and scene checks as CI, run before a push.</span><span data-lang="zh">本地脚本：推送之前先跑一遍与 CI 相同的编译、测试和场景检查。</span></p>
+            </div>
+          </div>
 
           <h4><span data-lang="en">Rules for AI coding agents</span><span data-lang="zh">AI 编程助手的使用规则</span></h4>
           <p class="meta"><span data-lang="en">To set clear expectations for coding with AI agents, I wrote the team&rsquo;s guidelines and the AGENTS.md file every agent session loads. The short version: AI output is a draft, and you are the author of record. Read every line of the diff, watch the tests pass yourself, and be suspicious of a 600-line answer to a 50-line problem. Agents never edit scenes, prefabs, packages or project settings, and never commit, push or merge. People do all of that, and branch protection makes sure a person has reviewed every change.</span><span data-lang="zh">为了让大家用 AI 助手写代码时有统一的规矩，我写了团队指南，以及每次 Agent 会话都会加载的 AGENTS.md。简单说：AI 的产出只是草稿，你才是代码的作者。diff 要逐行读，测试要亲眼看着通过；用 600 行去解决一个 50 行的问题，本身就值得怀疑。Agent 不能修改场景、预制体、包和项目设置，也不能提交、推送或合并；这些都由人来做，而分支保护保证每个改动都经过人的审查。</span></p>
@@ -114,48 +129,133 @@
           <h4><span data-lang="en">Combat that designers can tune</span><span data-lang="zh">设计师可以自己调的战斗</span></h4>
           <p class="meta"><span data-lang="en">Combat is data. Each move is an asset holding its animation, its hit windows, how far it carries the character, and which moves may cancel it. Combos live in a combo table with its own editor window, which warns when two chains start the same way but lead to different moves. Hit stop can freeze the whole game or only the attacker and whoever was hit; I built both so the team could compare them by feel. Jumping, dashing and a dive attack from the air follow the same rules.</span><span data-lang="zh">战斗由数据驱动。每个招式都是一份资源，记录它的动画、命中判定窗口、会把角色带出多远，以及哪些招式可以取消它。连招写在连招表里，连招表有自己的编辑器窗口；如果两条连招开头相同、后面却接不同的招式，编辑器会给出警告。命中停顿（hit stop）既可以冻结整个游戏，也可以只冻结攻击者和被击中的对象；两种我都做了，方便团队凭手感比较。跳跃、冲刺和空中下砸攻击也遵循同一套规则。</span></p>
 
-          <article class="media-block">
-            <p class="media-caption"><span data-lang="en">Combos and hit stop</span><span data-lang="zh">连招与命中停顿</span></p>
-            <img class="embed-frame" src="../images/only-fights/placeholder-video.svg" alt="Placeholder for a video of combos and hit stop" data-al-en="Placeholder for a video of combos and hit stop" data-al-zh="连招与命中停顿视频占位图" />
-          </article>
+          <div class="two-col">
+            <div class="figure">
+              <img src="../images/only-fights/combo_table.png" alt="The combo table editor window, listing combos with their inputs and moves" aria-label="The combo table editor window, listing combos with their inputs and moves" data-al-en="The combo table editor window, listing combos with their inputs and moves" data-al-zh="连招表编辑器窗口，列出每条连招的输入与对应招式" loading="lazy" />
+              <div class="figure-caption">
+                <p class="meta"><span data-lang="en">The combo table editor: each row is a chain of inputs and the move each one plays.</span><span data-lang="zh">连招表编辑器：每一行是一串输入，以及每个输入对应的招式。</span></p>
+              </div>
+            </div>
+            <div class="figure">
+              <img src="../images/only-fights/action_data.png" alt="The inspector for one move, with animation, movement and dive settings" aria-label="The inspector for one move, with animation, movement and dive settings" data-al-en="The inspector for one move, with animation, movement and dive settings" data-al-zh="单个招式的检查器面板，包含动画、位移和下砸设置" loading="lazy" />
+              <div class="figure-caption">
+                <p class="meta"><span data-lang="en">One move as designers see it: animation, movement, and the settings for a dive attack.</span><span data-lang="zh">设计师看到的一个招式：动画、位移，以及下砸攻击的设置。</span></p>
+              </div>
+            </div>
+          </div>
 
           <h4><span data-lang="en">Enemy AI and character profiles</span><span data-lang="zh">敌人 AI 与角色配置</span></h4>
           <p class="meta"><span data-lang="en">Enemies are built from profiles made of attack phases. A phase can be a melee hit, a projectile or a special ability, each with its own movement and timing, and an optional first step lines the enemy up with the player&rsquo;s row or column. I made that step for the Bodybuilder&rsquo;s Roid Rage charge, and other enemies reuse it. Enemies react to light and heavy hits with different stuns, and when two of them crowd the same side of the player, one walks round to the other side before attacking. Each playable character is a profile too, holding their numbers and their active, passive and ultimate abilities, with the ultimate charged by the stream&rsquo;s popularity.</span><span data-lang="zh">敌人由若干&ldquo;攻击阶段&rdquo;组成的配置文件来定义。一个阶段可以是近战、投射物或特殊能力，各自有自己的位移和时机；还可以先加一个可选的&ldquo;对齐&rdquo;步骤，让敌人先与玩家站到同一行或同一列。这个步骤原本是为健美先生（Bodybuilder）的&ldquo;暴怒冲撞&rdquo;（Roid Rage）做的，后来其他敌人也在用。敌人受到轻击和重击时会有不同的硬直；当两个敌人挤在玩家同一侧时，其中一个会绕到另一侧再出手。每个可玩角色同样是一份配置文件，记录角色数值以及主动、被动和大招能力，其中大招由直播人气充能。</span></p>
+          <p class="meta"><span data-lang="en">A crowd should feel dangerous without everyone swinging at once, so enemies take turns. Each player has an attack zone on either side, and at most two enemies are picked to fight that player at a time. The rest hang back and shadow the player&rsquo;s movement until a place opens up.</span><span data-lang="zh">一群敌人要让人觉得危险，但不能所有人同时出手，所以敌人会轮流进攻。每名玩家左右两侧各有一个攻击区，同一时间最多只有两个敌人被选中与这名玩家交手；其余敌人在外围跟着玩家的移动而移动，等空位出现再上。</span></p>
+
+          <div class="two-col">
+            <div class="figure">
+              <img src="../images/only-fights/enemy_engagement.png" alt="Editor debug view: green attack zones on both sides of the player, with yellow circles on the two chosen enemies" aria-label="Editor debug view: green attack zones on both sides of the player, with yellow circles on the two chosen enemies" data-al-en="Editor debug view: green attack zones on both sides of the player, with yellow circles on the two chosen enemies" data-al-zh="编辑器调试视图：玩家两侧的绿色攻击区，两个被选中的敌人脚下有黄圈" loading="lazy" />
+              <div class="figure-caption">
+                <p class="meta"><span data-lang="en">Debug view of the attack zones. Yellow circles mark the two enemies whose turn it is.</span><span data-lang="zh">攻击区的调试视图。黄圈标出当前轮到出手的两个敌人。</span></p>
+              </div>
+            </div>
+            <div class="figure">
+              <img src="../images/only-fights/player_profile.png" alt="The inspector for Ollie&rsquo;s character profile, with the moveset, combo table and jump settings" aria-label="The inspector for Ollie&rsquo;s character profile, with the moveset, combo table and jump settings" data-al-en="The inspector for Ollie&rsquo;s character profile, with the moveset, combo table and jump settings" data-al-zh="Ollie 角色配置的检查器面板，包含招式、连招表和跳跃设置" loading="lazy" />
+              <div class="figure-caption">
+                <p class="meta"><span data-lang="en">Ollie&rsquo;s profile: the moves, combo table and jump numbers that make up the character.</span><span data-lang="zh">Ollie 的角色配置：构成这个角色的招式、连招表和跳跃数值。</span></p>
+              </div>
+            </div>
+          </div>
+
+          <article class="media-block">
+            <p class="media-caption"><span data-lang="en">Enemies taking turns</span><span data-lang="zh">敌人轮流进攻</span></p>
+            <iframe
+              data-src-en="https://drive.google.com/file/d/1zyD4hA2x-jpOxtA2S95zSmC7Dd0tNFuS/preview"
+              data-src-zh="https://drive.google.com/file/d/1zyD4hA2x-jpOxtA2S95zSmC7Dd0tNFuS/preview"
+              class="embed-frame"
+              allowfullscreen
+              loading="lazy"
+              allow="autoplay"
+              title="Only Fights - enemy engagement">
+            </iframe>
+          </article>
+
+          <article class="media-block">
+            <p class="media-caption"><span data-lang="en">Player ultimate</span><span data-lang="zh">玩家大招</span></p>
+            <iframe
+              data-src-en="https://drive.google.com/file/d/12tqfYmi6HiKlbsCoDT9YPYnpH31i99mF/preview"
+              data-src-zh="https://drive.google.com/file/d/12tqfYmi6HiKlbsCoDT9YPYnpH31i99mF/preview"
+              class="embed-frame"
+              allowfullscreen
+              loading="lazy"
+              allow="autoplay"
+              title="Only Fights - player ultimate">
+            </iframe>
+          </article>
 
           <h4><span data-lang="en">Two players, two streams</span><span data-lang="zh">两名玩家，两个直播间</span></h4>
           <p class="meta"><span data-lang="en">Local co-op pairs a new controller the moment someone presses a button on it, spawns the second player and gives each player their own stream, chat and viewer count, with shared tuning pushed to both and a HUD split into 1P and 2P. The roster rules (when the game is over, whether a fallen player can come back) are plain C# with no Unity objects, so tests check them without loading a scene.</span><span data-lang="zh">本地合作模式下，只要有人按下新手柄上的任意键，游戏就会把这个手柄配对给第二名玩家并生成角色；每名玩家都有自己的直播间、弹幕和观众数，两人共享同一份调参数据，界面也分成 1P 和 2P 两侧。阵容规则（什么时候算游戏结束、倒下的玩家能否复活）用不依赖 Unity 对象的纯 C# 编写，因此测试不需要加载场景就能检查它们。</span></p>
 
           <article class="media-block">
             <p class="media-caption"><span data-lang="en">Two-player co-op</span><span data-lang="zh">双人合作</span></p>
-            <img class="embed-frame" src="../images/only-fights/placeholder-video.svg" alt="Placeholder for a video of two-player co-op" data-al-en="Placeholder for a video of two-player co-op" data-al-zh="双人合作视频占位图" />
+            <iframe
+              data-src-en="https://drive.google.com/file/d/1eq8UAEq2N6m5hcE9yNDcar-lasX97QHJ/preview"
+              data-src-zh="https://drive.google.com/file/d/1eq8UAEq2N6m5hcE9yNDcar-lasX97QHJ/preview"
+              class="embed-frame"
+              allowfullscreen
+              loading="lazy"
+              allow="autoplay"
+              title="Only Fights - two-player co-op">
+            </iframe>
           </article>
 
           <h4><span data-lang="en">Events, telemetry and a playtest replay</span><span data-lang="zh">游戏事件、数据记录与试玩回放</span></h4>
           <p class="meta"><span data-lang="en">Gameplay systems talk through a typed event bus: enemy killed, boss phase, wave cleared, hit blocked, player died and so on. If one listener throws an error, the others still hear the event. A run log subscribes to the bus and records every session to a file, including button presses and failed inputs. I also wrote a QA session viewer, a single HTML page that replays a session: where each player and enemy was, viewers and chat over time, and which buttons were pressed. A playtest can be read back afterwards instead of reconstructed from memory. Under all of this sits the plumbing I wrote early on: object pooling, pooled hit effects, and one depth-sorting rule for every moving sprite.</span><span data-lang="zh">各玩法系统通过一条强类型的事件总线互相通信：击杀敌人、Boss 换阶段、清完一波、格挡成功、玩家死亡等等。即使某个监听者抛出异常，其他监听者照样能收到事件。运行日志订阅这条总线，把每一局都记录到文件里，包括按键和没有生效的输入。我还写了一个 QA 会话查看器：一个能把一局游戏回放出来的 HTML 页面，显示每名玩家和每个敌人在哪里、观众数和弹幕怎样变化、按了哪些键。试玩结束后可以直接回看，而不用凭记忆还原。这些系统底下还有我早期写的基础设施：对象池、复用的命中特效，以及所有移动精灵共用的一套深度排序规则。</span></p>
 
-          <div class="figure">
-            <img src="../images/only-fights/placeholder.svg" alt="Placeholder for a screenshot of the QA session viewer" aria-label="Placeholder for a screenshot of the QA session viewer" data-al-en="Placeholder for a screenshot of the QA session viewer" data-al-zh="QA 会话查看器截图占位图" />
-            <div class="figure-caption">
-              <p class="meta"><span data-lang="en">The QA session viewer replaying a playtest.</span><span data-lang="zh">QA 会话查看器正在回放一局试玩。</span></p>
-            </div>
-          </div>
+          <article class="media-block media-block--tool">
+            <p class="media-caption"><span data-lang="en">QA session viewer: try it</span><span data-lang="zh">QA 会话查看器：可直接操作</span></p>
+            <iframe class="embed-frame" src="../demos/qa-session-viewer/index.html" loading="lazy" title="QA session viewer replaying a recorded playtest"></iframe>
+            <a class="tool-shot" href="../demos/qa-session-viewer/index.html"><img class="embed-frame" src="../images/only-fights/qa_session_viewer.webp" alt="The QA session viewer: a timeline above a map of the level and the camera view" aria-label="The QA session viewer: a timeline above a map of the level and the camera view" data-al-en="The QA session viewer: a timeline above a map of the level and the camera view" data-al-zh="QA 会话查看器：上方是时间轴，下方是关卡地图与镜头视角" loading="lazy" /></a>
+            <p class="meta"><span data-lang="en">A playback-only version of the real tool, showing a six-minute playtest from December. Press Play, or click anywhere on the timeline. <a href="../demos/qa-session-viewer/index.html" target="_blank" rel="noopener">Open it full screen</a></span><span data-lang="zh">实际工具的纯回放版，播放的是十二月一局六分钟的试玩记录。按 Play 播放，或点击时间轴上的任意位置。<a href="../demos/qa-session-viewer/index.html" target="_blank" rel="noopener">全屏打开</a></span></p>
+          </article>
 
           <h4><span data-lang="en">A chat that sounds like chat</span><span data-lang="zh">像真弹幕的弹幕</span></h4>
           <p class="meta"><span data-lang="en">Before touching the stream chat in the game, I built a small lab page to work out its pacing. A designer draws the shape of a chat burst as a rate curve, every frame rolls against that rate, and messages clump and go quiet on their own instead of ticking on a timer. To keep the lines believable I measured 8.9 million real Twitch chat messages: the typical message is a single word. In the game, moments such as a boss kill fire a major or minor burst, all tuned in one shared asset.</span><span data-lang="zh">在动游戏里的直播弹幕之前，我先做了一个小实验页面来研究它的节奏：设计师把一次弹幕爆发画成一条速率曲线，游戏每一帧按这个速率掷一次骰子，于是弹幕会自然地扎堆、也会自然地安静下来，而不是按计时器匀速滚动。为了让弹幕读起来像真的，我统计了 890 万条真实的 Twitch 弹幕：最常见的弹幕只有一个词。游戏中，击败 Boss 之类的时刻会触发大爆发或小爆发，所有参数都在同一份共享资源里调。</span></p>
 
+          <article class="media-block">
+            <p class="media-caption"><span data-lang="en">Chat cadence lab: try it</span><span data-lang="zh">弹幕节奏实验室：可直接操作</span></p>
+            <iframe class="embed-frame embed-frame--fit" src="../demos/chat-cadence-lab/index.html" loading="lazy" title="Chat cadence lab: trigger a chat burst and reshape its curve"></iframe>
+            <p class="meta"><span data-lang="en">A cut-down version of that lab page. Press a button and watch the chat react, or drag the orange curve to change the shape of the next burst. Orange marks viewers echoing the same word. The lines themselves are placeholders.</span><span data-lang="zh">那个实验页面的简化版。点一个按钮，看弹幕怎么反应；或者拖动橙色曲线，改变下一次爆发的形状。橙色表示观众在跟着刷同一个词。弹幕内容只是占位文字。</span></p>
+          </article>
+
           <h4><span data-lang="en">Tutorial and choices</span><span data-lang="zh">教程与抉择</span></h4>
           <p class="meta"><span data-lang="en">The tutorial is a sequence of steps that designers put together in the editor: walk into a zone, show a prompt and wait for a button, pause the game, dim the screen around one part of the HUD, spawn a scripted enemy, lock the camera, or drive the stream. For co-op, each step says who it applies to and who has to complete it: both players, either one, player 1 or player 2. The choice system freezes the game for a two-way decision, and each player mashes the button for the option they want, pushing a shared tug-of-war bar toward their side.</span><span data-lang="zh">教程由一连串步骤组成，设计师直接在编辑器里拼装：走进某个区域、显示提示并等待按键、暂停游戏、压暗屏幕只留出界面上的某一处、按脚本生成敌人、锁定镜头，或者控制直播间。为了支持合作模式，每一步都可以指定作用于谁、由谁来完成：两名玩家都要、任意一人、仅 1P 或仅 2P。抉择系统会在需要二选一时冻结游戏，每名玩家狂按自己想选的那个选项，把一根共用的拔河条推向自己那一边。</span></p>
 
-          <div class="figure">
-            <img src="../images/only-fights/placeholder.svg" alt="Placeholder for a screenshot of the tutorial step editor" aria-label="Placeholder for a screenshot of the tutorial step editor" data-al-en="Placeholder for a screenshot of the tutorial step editor" data-al-zh="教程步骤编辑器截图占位图" />
-            <div class="figure-caption">
-              <p class="meta"><span data-lang="en">Tutorial steps as designers see them in the editor.</span><span data-lang="zh">设计师在编辑器里看到的教程步骤。</span></p>
-            </div>
-          </div>
+          <article class="media-block">
+            <p class="media-caption"><span data-lang="en">The tutorial system</span><span data-lang="zh">教程系统</span></p>
+            <iframe
+              data-src-en="https://drive.google.com/file/d/1sn6lLw_-DeqfaA36GYShTUxyIO9cN2Fe/preview"
+              data-src-zh="https://drive.google.com/file/d/1sn6lLw_-DeqfaA36GYShTUxyIO9cN2Fe/preview"
+              class="embed-frame"
+              allowfullscreen
+              loading="lazy"
+              allow="autoplay"
+              title="Only Fights - tutorial system">
+            </iframe>
+          </article>
 
-          <h4><span data-lang="en">An experiment with a deadline: language-model chat</span><span data-lang="zh">有截止日期的实验：用语言模型写弹幕</span></h4>
+          <h4><span data-lang="en">Under evaluation: language-model chat</span><span data-lang="zh">正在评估：用语言模型写弹幕</span></h4>
           <p class="meta"><span data-lang="en">Could a local language model write the stream chat? I started testing the idea in the summer, before anything depended on it. The model never reads the game; it gets a short description of the moment, written by game code, and answers as one of five chatter personas: a hype fan typing in caps, a sarcastic backseat gamer, a calm coach with one tip, a lurker who answers in one or two words, and a fan of the enemy. To compare models fairly I built a blind review page: 20 fight moments, 6 models, 3 candidate lines each, model names hidden, and designers counted how many lines they would happily see in the game.</span><span data-lang="zh">本地运行的语言模型能不能写直播弹幕？我在夏天、还没有任何东西依赖它的时候就开始验证这个想法。模型从不直接读取游戏状态，它只收到游戏代码写好的一段简短情境描述，再以五种观众人设之一来发言：全大写狂刷的热情粉丝、冷嘲热讽的&ldquo;场外指导&rdquo;、只给一条建议的冷静教练、只回一两个词的潜水党，以及支持敌人的对家粉丝。为了公平比较各个模型，我做了一个盲评页面：20 个战斗时刻、6 个模型、每个模型 3 条候选弹幕，模型名称隐藏，由设计师数出其中有几条是他们乐意在游戏里看到的。</span></p>
-          <p class="meta"><span data-lang="en">For the fall I set it up as an experiment with a go/no-go date, not a feature. A go needed three things: the target frame rate on a weak CPU during real two-player play, a clear win over the scripted chat in a blind test, and no lines that forget they come from a viewer or mix up who is winning. In late October I wired a local model into Unity for the short messages viewers attach to gifts, where a brief delay reads as natural, with a scripted line ready if the model is late. In the end the team chose to keep the chat hand-written, in line with the game&rsquo;s original vision. A no-go was always an allowed outcome, so nothing else depended on the prototype; it stayed on its own branch.</span><span data-lang="zh">秋季学期，我把它定为一个有&ldquo;继续或放弃&rdquo;截止日期的实验，而不是一个功能。要决定继续，需要同时满足三点：在真实的双人游戏中，弱 CPU 上也能达到目标帧率；盲测中明显胜过脚本弹幕；不出现忘了自己是观众、或者搞错谁输谁赢的弹幕。十月下旬，我把本地模型接进了 Unity，用来写观众&ldquo;打赏&rdquo;时附带的简短留言：这里稍有延迟反而显得自然，模型来不及时就改用预先写好的脚本台词。最终，团队决定弹幕继续由人工撰写，以保持游戏最初的设想。&ldquo;不做&rdquo;从一开始就是可以接受的结果，所以没有任何其他工作依赖这个原型；它一直留在单独的分支上。</span></p>
+          <p class="meta"><span data-lang="en">For the fall I set it up as an experiment, not a feature, with three things it has to prove: the target frame rate on a weak CPU during real two-player play, a clear win over the scripted chat in a blind test, and no lines that forget they come from a viewer or mix up who is winning. In late October I wired a local model into Unity for the short messages viewers attach to gifts, where a brief delay reads as natural, with a scripted line ready if the model is late. The team is still evaluating it and has not decided whether it goes into the game. The prototype lives on its own branch and nothing else depends on it, so the decision can wait for the evidence.</span><span data-lang="zh">秋季学期，我把它定为一个实验，而不是一个功能。它需要证明三点：在真实的双人游戏中，弱 CPU 上也能达到目标帧率；盲测中明显胜过脚本弹幕；不出现忘了自己是观众、或者搞错谁输谁赢的弹幕。十月下旬，我把本地模型接进了 Unity，用来写观众&ldquo;打赏&rdquo;时附带的简短留言：这里稍有延迟反而显得自然，模型来不及时就改用预先写好的脚本台词。目前团队仍在评估，是否放进游戏还没有决定。原型放在单独的分支上，没有任何其他工作依赖它，所以可以等证据充分了再做决定。</span></p>
+
+          <article class="media-block">
+            <p class="media-caption"><span data-lang="en">Local language model writing gift messages</span><span data-lang="zh">本地语言模型撰写打赏留言</span></p>
+            <iframe
+              data-src-en="https://drive.google.com/file/d/1RFqW1H9exIfpo50Byv38bt_Lo40NxxYq/preview"
+              data-src-zh="https://drive.google.com/file/d/1RFqW1H9exIfpo50Byv38bt_Lo40NxxYq/preview"
+              class="embed-frame"
+              allowfullscreen
+              loading="lazy"
+              allow="autoplay"
+              title="Only Fights - local language model">
+            </iframe>
+          </article>
         </section>
 
         <p class="page-links">

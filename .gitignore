@@ -9,3 +9,8 @@
 # Python bytecode from running the tests
 __pycache__/
 *.pyc
+
+# Only Fights art sources: only the reduced .webp versions are published
+images/only-fights/Only_Fights_Logo.PNG
+images/only-fights/banner.png
+images/only-fights/qa_session_viewer.png
