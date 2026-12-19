@@ -522,10 +522,11 @@ def test_writes_meta_json_with_the_widgets_five_fields_plus_build_stamp(
     assert set(meta) == {
         "schema_version", "model", "model_preset", "query_prefix", "chunks_file",
         "gate_remote", "gate_stat", "gate_threshold", "gate_margin", "built_at",
-        "dim", "chunk_count",
+        "dim", "chunk_count", "index_version",
     }
     # Fields the chunks file itself still carries must agree with meta's copy.
-    for field in ("schema_version", "model", "model_preset", "query_prefix", "built_at", "dim"):
+    for field in ("schema_version", "model", "model_preset", "query_prefix", "built_at", "dim",
+                  "index_version"):
         assert meta[field] == chunks_data[field], f"meta.{field} does not match chunks.json"
     assert meta["chunk_count"] == len(chunks_data["chunks"])
     assert meta["chunks_file"] == "chunks.json"
@@ -740,3 +741,18 @@ def test_build_index_end_to_end_leaves_a_real_stale_zh_gate_alone_when_the_bge_z
         "gate_zh_bge.json; it never had evidence the gate went stale"
     )
     assert json.loads(stale_path.read_text(encoding="utf-8")) == stale
+
+
+def test_index_version_follows_the_content_and_nothing_else() -> None:
+    """The widget calls the backend outdated when the two versions differ, so
+    a rebuild that changed nothing must keep the version, and any change to
+    what a visitor could be told must move it."""
+    chunks = [{"id": "a:0", "url": "a.html", "text": "one", "vector": [0.1]},
+              {"id": "b:0", "url": "b.html", "text": "two", "vector": [0.2]}]
+    version = index_builder.index_version("e5", chunks)
+
+    assert version == index_builder.index_version("e5", [{**c, "vector": [0.9]} for c in chunks])
+    reworded = [chunks[0], {**chunks[1], "text": "two!"}]
+    assert version != index_builder.index_version("e5", reworded)
+    assert version != index_builder.index_version("e5", chunks[:1])
+    assert version != index_builder.index_version("minilm", chunks)

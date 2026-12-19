@@ -604,7 +604,8 @@ def test_warming_notice_fires_well_before_the_embed_deadline_gives_up() -> None:
     assert warming_ms < embed_ms, "the warming notice must fire well before the deadline gives up"
 
 
-def _run_prewarm(worker_url_js: str, times: int, offline_js: str = "false") -> dict:
+def _run_prewarm(worker_url_js: str, times: int, offline_js: str = "false",
+                 health_js: str = "{ index_version: 'v2' }") -> dict:
     src = _widget_src()
     script = (
         "var calls = [];\n"
@@ -615,12 +616,15 @@ def _run_prewarm(worker_url_js: str, times: int, offline_js: str = "false") -> d
         "function showServer() { shown.push(state.connecting); }\n"
         "function fetchWithTimeout(url, opts, ms) {\n"
         "  calls.push({ url: url, ms: ms });\n"
-        "  return Promise.resolve({ res: { ok: true }, done: function () {} });\n"
+        "  return Promise.resolve({ done: function () { done++; },\n"
+        "    res: { ok: true, json: function () { return Promise.resolve(" + health_js + "); } } });\n"
         "}\n"
+        "var done = 0;\n"
         + extract_js_function(src, "function prewarm(") + "\n"
         + "\n".join(["prewarm();"] * times) + "\n"
         "setTimeout(function () { process.stdout.write(JSON.stringify({\n"
-        "  count: calls.length, calls: calls, shown: shown, warm: state.backendWarm })); }, 20);\n"
+        "  count: calls.length, calls: calls, shown: shown, warm: state.backendWarm,\n"
+        "  version: state.serverVersion, done: done })); }, 20);\n"
     )
     return run_node_json(script)
 
@@ -873,10 +877,23 @@ def test_the_server_button_reports_only_what_is_known() -> None:
         "  noAnswer: at({ connecting: false, backendWarm: false }),\n"
         "  failedSince: at({ connecting: false, backendWarm: true, remoteEmbedDownAt: Date.now() }),\n"
         "  cut: at({ offline: true, connecting: true, backendWarm: true }),\n"
+        "  sameVersion: at({ backendWarm: true, meta: { index_version: 'v2' }, serverVersion: 'v2' }),\n"
+        "  otherVersion: at({ backendWarm: true, meta: { index_version: 'v2' }, serverVersion: 'v1' }),\n"
+        "  noVersionReported: at({ backendWarm: true, meta: { index_version: 'v2' }, serverVersion: '' }),\n"
+        "  healthNotRead: at({ backendWarm: true, meta: { index_version: 'v2' }, serverVersion: null }),\n"
+        "  siteUnversioned: at({ backendWarm: true, meta: {}, serverVersion: '' }),\n"
+        "  otherVersionDown: at({ backendWarm: false, meta: { index_version: 'v2' }, serverVersion: 'v1' }),\n"
         "}));\n"
     )
     assert run_node_json(script) == {
         "waking": "wait", "answered": "on", "noAnswer": "down", "failedSince": "down", "cut": "off",
+        "sameVersion": "on", "otherVersion": "old",
+        # A package built before versions existed answers without one: it is
+        # older than any site that has one.
+        "noVersionReported": "old",
+        # Not knowing is not evidence of a mismatch.
+        "healthNotRead": "on", "siteUnversioned": "on",
+        "otherVersionDown": "down",
     }
 
 
@@ -886,6 +903,18 @@ def test_prewarm_shows_the_wait_and_then_the_result() -> None:
 
     assert got["shown"] == [True, False], "pending while the request is out, settled after it"
     assert got["warm"] is True
+    assert got["version"] == "v2" and got["done"] == 1
+
+
+@pytest.mark.skipif(not node_available(), reason="node not on PATH -- cannot execute the JS copy")
+def test_prewarm_tells_a_missing_version_from_an_unreadable_answer() -> None:
+    old = _run_prewarm("'http://example.invalid'", 1, health_js="{ ok: true }")
+    assert old["version"] == "", "an older package answers without a version"
+
+    garbled = _run_prewarm("'http://example.invalid'", 1, health_js="Promise.reject(new Error('x'))")
+    assert garbled["warm"] is True and garbled["shown"] == [True, False]
+    assert garbled.get("version") is None, "an unreadable answer says nothing about the version"
+    assert garbled["done"] == 1, "the request's timer must be cleared either way"
 
 
 @pytest.mark.skipif(not node_available(), reason="node not on PATH -- cannot execute the JS copy")

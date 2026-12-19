@@ -254,13 +254,15 @@
       // would render two.
       warming: 'Waking the server up. The first question can take a moment',
       // The server button (serverStatus). The word shows only while cut off.
-      srvOn: 'Server online. Click to disconnect and try offline mode',
-      srvWait: 'Connecting to the server…',
-      srvDown: 'The server isn\'t answering. Click for offline mode',
-      srvOff: 'Disconnected. Click to reconnect',
+      srvOn: 'Ready: the server is online. Click to disconnect and try offline mode',
+      srvOld: 'Outdated: the server has a different version of this site\'s content, so answers may miss recent changes. Click to disconnect and try offline mode',
+      srvWait: 'Getting ready: connecting to the server…',
+      srvDown: 'Offline: the server isn\'t answering. Click for offline mode',
+      srvOff: 'Offline: you disconnected. Click to reconnect',
       srvOffWord: 'Offline',
       backWait: 'Reconnecting to the server…',
       backOn: 'Connected again. Answers come from the AI service.',
+      backOld: 'Connected again. The server has a different version of this site\'s content, so answers may miss recent changes.',
       backDown: 'The server isn\'t answering yet. You can still ask, and the chat will try it again.',
       cutIntro: 'You disconnected the chat server. Questions now stay in your browser.',
       cutReady: 'Offline search is ready, and works even with no network at all. It finds the most relevant pages instead of writing an answer, and only understands English. Try one of these:',
@@ -315,26 +317,28 @@
       clearTitle: '清空当前对话',
       interrupted: '上一个问题还没得到回答，要再问一次吗？',
       warming: '正在唤醒服务器，第一个问题可能要等一会儿',
-      srvOn: '服务器在线，点击断开，试试离线模式',
-      srvWait: '正在连接服务器…',
-      srvDown: '服务器没有回应，点击进入离线模式',
-      srvOff: '已断开，点击重新连接',
+      srvOn: '已就绪：服务器在线。点击断开，试试离线模式',
+      srvOld: '版本不一致：服务器的内容和网页不是同一个版本，回答可能漏掉最近的更新。点击断开，试试离线模式',
+      srvWait: '准备中：正在连接服务器…',
+      srvDown: '离线：服务器没有回应。点击进入离线模式',
+      srvOff: '离线：已主动断开。点击重新连接',
       srvOffWord: '离线',
       backWait: '正在重新连接服务器…',
-      backOn: '已重新连接，回答恢复由 AI 服务生成。',
+      backOn: '已重新连接，之后由 AI 服务回答。',
+      backOld: '已重新连接，但服务器的内容和网页不是同一个版本，回答可能漏掉最近的更新。',
       backDown: '服务器还没有回应。可以照常提问，到时会再试一次。',
-      cutIntro: '已断开聊天服务器，现在起提问只留在你的浏览器里。',
-      cutReady: '离线检索准备好了，完全断网也能用。它只找出最相关的页面，不会写回答，而且只认英文问题。可以试试这些：',
+      cutIntro: '已断开聊天服务器。从现在起，你的提问只留在浏览器里。',
+      cutReady: '离线检索准备好了，完全断网也能用。它只找出最相关的页面，不会写回答，而且只支持英文提问。可以试试这些：',
       cutFail: '离线检索模型没有下载成功，请检查网络后再试。',
-      degradedCJKCut: '离线检索只认英文问题。可以换成英文再问，或者先看看这些页面：',
+      degradedCJKCut: '离线检索只支持英文提问。可以换成英文再问，或者先看看这些页面：',
       degradedLoadingCut: function (pct) { return '正在加载离线检索（' + pct + '%）…'; },
-      degradedSourcesCut: '离线检索找到的、和你的问题最接近的页面：',
+      degradedSourcesCut: '离线检索找到了这些最相关的页面：',
       degradedNoSourcesCut: '离线检索判断本站有相关内容，但没有哪一页足够接近，可以先看看这些：',
       backendDownCut: '离线检索没能加载出来。请检查网络后再问一次，或者点上面的服务器按钮重新连接。',
       offlineConsentCut: '离线模式需要一个约 23 MB 的检索模型，这台设备上还没有。现在下载吗？下载后会留在浏览器缓存里。',
       offlineUseCut: '下载（约 23 MB）',
       offlineBrowseCut: '先不用',
-      offlineDeclinedCut: '没问题。不下载的话，离线模式只能给出这些页面。之后随便问个问题，就会再问你要不要下载；也可以点上面的服务器按钮重新连接。',
+      offlineDeclinedCut: '没问题。不下载的话，离线模式只能给出这些页面。下次提问时会再次询问是否下载，也可以点上面的服务器按钮重新连接。',
     },
   };
   function t(key) {
@@ -368,6 +372,7 @@
     remoteEmbedDownAt: null, // ms timestamp of the last /embed give-up, or null
     prewarmed: false, // prewarm() has fired this page load (at most once, or once per reconnect)
     connecting: false, // a prewarm request is out: the server button shows its pending ring
+    serverVersion: null, // index_version from the backend's health check; '' if it sent none, null if not known
     offline: false, // the visitor cut the connection with the server button; kept for the tab
     backendWarm: false, // a /embed (or prewarm) has already succeeded this session -- gates the warming notice in send() (see WARMING_NOTICE_MS)
     busy: false,
@@ -527,6 +532,7 @@
       });
       state.roles = await rolesRes;
       state.meta = await metaRes;
+      showServer(); // the backend may have answered first: its version can be judged only now
       if (localModelMatchesIndex()) {
         // chunks_file (Task 29 Part 2) names the retrieval corpus for
         // WHATEVER preset actually built this meta.json -- fetched by name,
@@ -893,19 +899,23 @@
   // In the header, beside the title: whether the backend is there, and a way
   // to cut the connection and see that the chat still works without it.
   //   on    it has answered, and not failed since
+  //   old   the same, but its index was built from other content than this
+  //         site's: a site update went out and the function package did not
   //   wait  a prewarm is out (a cold start takes seconds)
   //   down  it did not answer
   //   off   the visitor disconnected: no request goes to the backend at all
   function serverStatus() {
     if (state.offline) return 'off';
     if (state.connecting) return 'wait';
-    return state.backendWarm && !remoteEmbedDown() ? 'on' : 'down';
+    if (!state.backendWarm || remoteEmbedDown()) return 'down';
+    var site = state.meta && state.meta.index_version;
+    return site && state.serverVersion != null && state.serverVersion !== site ? 'old' : 'on';
   }
 
   function showServer() {
     if (!els.server) return;
     var s = serverStatus();
-    var tip = t({ on: 'srvOn', wait: 'srvWait', down: 'srvDown', off: 'srvOff' }[s]);
+    var tip = t({ on: 'srvOn', old: 'srvOld', wait: 'srvWait', down: 'srvDown', off: 'srvOff' }[s]);
     els.server.setAttribute('data-state', s);
     els.server.setAttribute('data-tip', tip);
     els.server.setAttribute('aria-label', tip);
@@ -913,7 +923,7 @@
     els.serverWord.textContent = t('srvOffWord');
     // The page chip is answered by the backend; offline there is nothing behind it.
     els.pageActionBtn.style.display = s === 'off' ? 'none' : '';
-    if (els.backNote) els.backNote.textContent = t({ on: 'backOn', wait: 'backWait', down: 'backDown' }[s]);
+    if (els.backNote) els.backNote.textContent = t({ on: 'backOn', old: 'backOld', wait: 'backWait', down: 'backDown' }[s]);
   }
 
   function setOffline(off) {
@@ -921,6 +931,7 @@
     state.offlineConsent = null;
     state.remoteEmbedDownAt = null;
     state.backendWarm = false;
+    state.serverVersion = null;
     state.prewarmed = false;
     els.backNote = null;
     saveSession();
@@ -1172,15 +1183,19 @@
       ' box-shadow:none;overflow:hidden;font:14px/1.5 ' + FONT + ';}',
       '.ycchat-head{display:flex;align-items:center;gap:.5rem;padding:.7rem .9rem;border-bottom:1px solid ' + RULE + ';}',
       '.ycchat-head b{flex:none;' + LABEL + '}',
-      // The server button: outlined with a status mark while connected, lit
-      // and spelled out while the visitor has it disconnected.
+      // The server button. Its mark is green when ready, a ring while waking,
+      // a yellow "!" when outdated and red when there is no answer; the whole
+      // button turns red, with the word, while the visitor has it disconnected.
       '.ycchat-server{' + CHIP + 'position:relative;flex:none;display:flex;align-items:center;gap:.4rem;height:26px;padding:0 .4rem;}',
       '.ycchat-server:hover{border-color:' + INK + ';}',
       '.ycchat-server:disabled{cursor:default;border-color:' + RULE + ';}',
       '.ycchat-server svg{display:block;}',
-      '.ycchat-server i{box-sizing:border-box;width:9px;height:9px;border-radius:50%;border:1.5px solid ' + INK2 + ';}',
-      '.ycchat-server[data-state="on"] i{background:#2F7D4A;background:light-dark(#2F7D4A,#6FC08A);border-color:transparent;}',
-      '.ycchat-server[data-state="wait"] i{width:13px;height:13px;margin:0 -2px;border-width:2px;border-color:' + RULE + ';border-top-color:' + ACCENT + ';animation:ycchat-spin .8s linear infinite;}',
+      '.ycchat-server i{box-sizing:border-box;width:9px;height:9px;border-radius:50%;}',
+      '.ycchat-server[data-state="on"] i{background:#2F7D4A;background:light-dark(#2F7D4A,#6FC08A);}',
+      '.ycchat-server[data-state="down"] i{background:' + ACCENT + ';}',
+      '.ycchat-server[data-state="old"] i{display:grid;place-items:center;width:15px;height:15px;margin:0 -2px;background:#F2BE22;color:#111;font:700 11px/1 ' + FONT + ';}',
+      '.ycchat-server[data-state="old"] i::before{content:"!";}',
+      '.ycchat-server[data-state="wait"] i{width:13px;height:13px;margin:0 -2px;border:2px solid ' + RULE + ';border-top-color:' + INK + ';animation:ycchat-spin .8s linear infinite;}',
       '.ycchat-server span{display:none;}',
       '.ycchat-server[data-state="off"]{background:' + ACCENT + ';border-color:' + ACCENT + ';color:' + PAPER + ';}',
       '.ycchat-server[data-state="off"] i{display:none;}',
@@ -1726,7 +1741,13 @@
     showServer();
     try {
       fetchWithTimeout(WORKER_URL + '/', { method: 'GET' }, EMBED_TIMEOUT_MS)
-        .then(function (r) { if (r.res.ok) state.backendWarm = true; r.done(); })
+        .then(function (r) {
+          if (!r.res.ok) return r.done();
+          state.backendWarm = true;
+          return r.res.json()
+            .then(function (health) { state.serverVersion = health.index_version || ''; })
+            .then(r.done, r.done);
+        })
         .catch(function () {})
         .then(function () { state.connecting = false; showServer(); });
     } catch (e) { /* prewarming must never break the chat */ }

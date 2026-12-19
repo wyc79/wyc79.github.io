@@ -158,7 +158,7 @@ _gates: dict = {"en": None, "zh": None}
 # embedded with -- the authoritative value for what a query embedded against
 # them must use. _check_query_prefix() compares the effective QUERY_PREFIX env
 # var against it at startup; see there for why this warns and never refuses.
-_index: dict = {"matrix": None, "chunks": None, "error": None, "query_prefix": None}
+_index: dict = {"matrix": None, "chunks": None, "error": None, "query_prefix": None, "version": None}
 
 # Mirrors chat-widget.js's TOP_K/MIN_SCORE and portfolio_rag.runtime's same
 # constants -- see rank_chunks below and chat/tests/test_retrieval_sync.py,
@@ -344,6 +344,7 @@ def _load_index() -> None:
         _index["matrix"] = np.array([c["vector"] for c in chunks], dtype=np.float32)
         _index["chunks"] = chunks
         _index["query_prefix"] = payload.get("query_prefix")
+        _index["version"] = payload.get("index_version")
         log({"type": "index_loaded", "chunks": len(chunks),
              "model_preset": payload.get("model_preset"),
              "query_prefix": _index["query_prefix"]})
@@ -1375,6 +1376,9 @@ class Handler(BaseHTTPRequestHandler):
                 "retrieval": _index["matrix"] is not None,
                 "chunk_count": len(_index["chunks"] or []),
                 "retrieval_error": _index["error"],
+                # chat-widget.js compares this with the site's own
+                # meta.json and shows "outdated" when they differ.
+                "index_version": _index["version"],
                 # The effective QUERY_PREFIX beside what chunks.json says its
                 # own vectors were built with: a forgotten console step is a
                 # silent retrieval-quality regression, so it must be checkable

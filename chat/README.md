@@ -46,13 +46,19 @@ quoted here; `eval/KNOWN_ISSUES.md` records the counts as of its most recent
 measurement.
 
 **A visitor can cut the connection on purpose.** The server button beside the panel's
-title shows what is known about the backend (connecting, online, not answering) and
-toggles a manual offline mode, so anyone can check that degraded mode really works. While
+title shows what is known about the backend (green: ready; a ring: connecting; a yellow
+"!": outdated; red: offline) and toggles a manual offline mode, so anyone can check that degraded mode really works. While
 it is on, the widget sends the backend nothing at all (`/`, `/embed`, `/chat` and `/log`
 are all skipped), analytics events drop the question text, and the choice lasts for the
 tab. It runs the same degraded path as an outage, with its own wording: in `STR`, a
 `<key>Cut` string replaces `<key>`. The ~23 MB model is offered for download only when
 it is not already in the browser's cache. Pressing the button again reconnects.
+
+"Outdated" means the site and the deployed function were built from different content.
+`build_index.py` hashes the chunks (without their vectors) into `index_version`, which
+ships in `data/meta.json` and in the function's bundled chunks file; the function reports
+its copy at `GET /` and the widget compares the two. A rebuild that changes no text keeps
+the version. The warning clears once the new zip is uploaded.
 
 **The chat knows which page you are on.** The widget sends the current page's
 site-relative url (`pages/skills.html`) with every `/chat` request, and the

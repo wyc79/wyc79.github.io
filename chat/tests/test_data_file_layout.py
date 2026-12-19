@@ -151,6 +151,11 @@ def test_meta_json_agrees_with_the_real_chunks_and_gate_files_it_describes() -> 
         "meta.json names a chunks file that does not exist -- light mode would 404"
     )
     assert meta["chunk_count"] == len(chunks["chunks"])
+    assert meta["index_version"] == chunks["index_version"], (
+        "the widget compares meta.json's version with the one in the packaged "
+        "chunks file -- if they differ here, every visitor is told the server "
+        "is outdated, even right after a deploy"
+    )
     assert meta["dim"] == chunks["dim"]
     assert meta["model"] == chunks["model"]
     assert meta["query_prefix"] == chunks["query_prefix"]

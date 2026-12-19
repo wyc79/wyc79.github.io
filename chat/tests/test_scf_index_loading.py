@@ -110,6 +110,20 @@ def test_matching_preset_loads_the_index_with_no_warning(no_stray_chunks_json) -
     assert any(c.get("type") == "index_loaded" for c in calls)
 
 
+def test_health_reports_the_version_of_the_bundled_index(no_stray_chunks_json) -> None:
+    """The widget compares this with meta.json's index_version to tell a
+    visitor that the deployed package is older than the site."""
+    _write_index(no_stray_chunks_json, "e5")
+    payload = json.loads(no_stray_chunks_json.read_text(encoding="utf-8"))
+    no_stray_chunks_json.write_text(json.dumps({**payload, "index_version": "abc123"}), encoding="utf-8")
+    mod = _load_index_module()
+    mod.BUILD_INFO = {"preset": "e5"}
+
+    mod._load_index()
+
+    assert _health_payload(mod)["index_version"] == "abc123"
+
+
 def test_mismatched_preset_refuses_to_load(no_stray_chunks_json) -> None:
     # An e5 index packaged (by hand, or by a stale/mismatched zip) into a
     # build whose build_info.json declares minilm. Must refuse, not

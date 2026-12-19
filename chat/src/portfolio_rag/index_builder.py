@@ -11,6 +11,7 @@ Chunk ids are deterministic ({url}#{anchor}:{i}) so rebuilds are stable
 diffs.
 """
 
+import hashlib
 import json
 import logging
 import os
@@ -192,6 +193,17 @@ def _check_en_gate_margin(gate: dict) -> None:
         "queries. Set RAG_ALLOW_NEGATIVE_MARGIN=1 to build anyway, or "
         "RAG_MIN_GATE_MARGIN=<value> to change the floor."
     )
+
+
+def index_version(model_preset: str, chunks: list[dict]) -> str:
+    """Identifies what the index says, not when it was built: everything in
+    the chunks except their vectors. It ships in meta.json (the site) and in
+    the chunks file (the function package, whose GET / reports it), so the
+    widget can tell visitors when the two were built from different content.
+    """
+    content = [{k: v for k, v in c.items() if k != "vector"} for c in chunks]
+    blob = json.dumps([model_preset, content], ensure_ascii=False, sort_keys=True)
+    return hashlib.sha256(blob.encode("utf-8")).hexdigest()[:12]
 
 
 def _flush_build_outputs(writes: dict[Path, str], deletes: list[Path]) -> None:
@@ -555,7 +567,7 @@ def build_index(site_root: Path | None = None) -> dict:
 
     # chunks_*.json keys ("one file, one job" -- Task 29 Part 2 spec §2.2):
     # schema_version, model, model_preset, query_prefix, pooling, dim,
-    # built_at, chunk_size, chunk_overlap, chunks. No gate fields, no
+    # built_at, index_version, chunk_size, chunk_overlap, chunks. No gate fields, no
     # "multilingual" flag -- gate thresholds live in the gate files and in
     # meta.json below, not duplicated here.
     chunks_payload = {
@@ -566,6 +578,7 @@ def build_index(site_root: Path | None = None) -> dict:
         "pooling": preset.get("pooling", "mean"),
         "dim": int(vectors.shape[1]) if len(chunks) else 0,
         "built_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+        "index_version": index_version(settings.model_preset, chunks),
         "chunk_size": settings.chunk_size,
         "chunk_overlap": settings.chunk_overlap,
         "chunks": chunks,
@@ -596,6 +609,7 @@ def build_index(site_root: Path | None = None) -> dict:
         "gate_threshold": index_gate["gate_threshold"],
         "gate_margin": index_gate["gate_margin"],
         "built_at": chunks_payload["built_at"],
+        "index_version": chunks_payload["index_version"],
         "dim": chunks_payload["dim"],
         "chunk_count": len(chunks),
     }
