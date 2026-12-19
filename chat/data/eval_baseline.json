@@ -1,7 +1,7 @@
 {
   "k": 4,
-  "generated_at": "2026-10-21T07:20:39+00:00",
-  "index_built_at": "2026-10-21T07:04:53+00:00",
+  "generated_at": "2026-12-19T11:58:27+00:00",
+  "index_built_at": "2026-12-19T11:54:41+00:00",
   "gate": {
     "en": {
       "stat": "top",
@@ -21,9 +21,9 @@
       "n_positive": 12,
       "n_negative": 0,
       "gate_pass": 12,
-      "hit_at_4": 10,
+      "hit_at_4": 11,
       "hit_at_4_page_only": 7,
-      "keywords_found": 13,
+      "keywords_found": 14,
       "keywords_total": 20,
       "gate_available": true,
       "retrieved_langs": {
@@ -39,7 +39,7 @@
       "n_negative": 0,
       "gate_pass": 12,
       "hit_at_4": 9,
-      "hit_at_4_page_only": 5,
+      "hit_at_4_page_only": 4,
       "keywords_found": 10,
       "keywords_total": 15,
       "gate_available": true,
@@ -56,8 +56,8 @@
       "n_negative": 0,
       "gate_pass": 12,
       "hit_at_4": 11,
-      "hit_at_4_page_only": 7,
-      "keywords_found": 17,
+      "hit_at_4_page_only": 8,
+      "keywords_found": 16,
       "keywords_total": 24,
       "gate_available": true,
       "retrieved_langs": {
@@ -72,9 +72,9 @@
       "n_positive": 12,
       "n_negative": 0,
       "gate_pass": 12,
-      "hit_at_4": 11,
+      "hit_at_4": 10,
       "hit_at_4_page_only": 8,
-      "keywords_found": 18,
+      "keywords_found": 16,
       "keywords_total": 25,
       "gate_available": true,
       "retrieved_langs": {
@@ -91,7 +91,7 @@
       "gate_pass": 12,
       "hit_at_4": 11,
       "hit_at_4_page_only": 7,
-      "keywords_found": 15,
+      "keywords_found": 16,
       "keywords_total": 24,
       "gate_available": true,
       "retrieved_langs": {
@@ -108,7 +108,7 @@
       "gate_pass": 12,
       "hit_at_4": 11,
       "hit_at_4_page_only": 10,
-      "keywords_found": 16,
+      "keywords_found": 18,
       "keywords_total": 24,
       "gate_available": true,
       "retrieved_langs": {
@@ -124,7 +124,7 @@
       "n_negative": 0,
       "gate_pass": 14,
       "hit_at_4": 11,
-      "hit_at_4_page_only": 9,
+      "hit_at_4_page_only": 8,
       "keywords_found": 19,
       "keywords_total": 26,
       "gate_available": true,
@@ -141,8 +141,8 @@
       "n_negative": 0,
       "gate_pass": 14,
       "hit_at_4": 14,
-      "hit_at_4_page_only": 9,
-      "keywords_found": 18,
+      "hit_at_4_page_only": 11,
+      "keywords_found": 20,
       "keywords_total": 25,
       "gate_available": true,
       "retrieved_langs": {
