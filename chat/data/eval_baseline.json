@@ -1,7 +1,7 @@
 {
   "k": 4,
-  "generated_at": "2026-12-19T12:09:09+00:00",
-  "index_built_at": "2026-12-19T12:07:26+00:00",
+  "generated_at": "2026-12-19T21:28:07+00:00",
+  "index_built_at": "2026-12-19T21:27:54+00:00",
   "gate": {
     "en": {
       "stat": "top",
@@ -10,8 +10,8 @@
     },
     "zh": {
       "stat": "top",
-      "threshold": 0.4067,
-      "margin": 0.019
+      "threshold": 0.4066,
+      "margin": 0.0184
     }
   },
   "cells": {
@@ -38,9 +38,9 @@
       "n_positive": 12,
       "n_negative": 0,
       "gate_pass": 12,
-      "hit_at_4": 9,
-      "hit_at_4_page_only": 4,
-      "keywords_found": 10,
+      "hit_at_4": 10,
+      "hit_at_4_page_only": 5,
+      "keywords_found": 11,
       "keywords_total": 15,
       "gate_available": true,
       "retrieved_langs": {
@@ -56,7 +56,7 @@
       "n_negative": 0,
       "gate_pass": 12,
       "hit_at_4": 11,
-      "hit_at_4_page_only": 8,
+      "hit_at_4_page_only": 9,
       "keywords_found": 16,
       "keywords_total": 24,
       "gate_available": true,
@@ -74,7 +74,7 @@
       "gate_pass": 12,
       "hit_at_4": 10,
       "hit_at_4_page_only": 8,
-      "keywords_found": 16,
+      "keywords_found": 17,
       "keywords_total": 25,
       "gate_available": true,
       "retrieved_langs": {
