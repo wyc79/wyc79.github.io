@@ -308,6 +308,8 @@
     setColorBlind(read(CB_KEY) === '1');
 
     window.addEventListener('yc-langchange', function () { view.setLang(lang()); view.draw(0); if (state.shown) showResult(); });
+    // The canvas draws with whatever is loaded, so draw again once the title face is.
+    if (document.fonts && document.fonts.load) document.fonts.load('700 16px "Bebas Neue"').then(function () { view.draw(0); });
     new MutationObserver(function () { palette(); view.draw(0); }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
 
     // What the editor uses to play the level it is editing (and to stop the

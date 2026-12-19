@@ -30,7 +30,7 @@
 @font-face {
   font-family: "Bebas Neue";
   font-style: normal;
-  font-weight: 400;
+  font-weight: 400 700;
   font-display: swap;
   src: url("fonts/bebas-neue-latin.woff2") format("woff2");
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
@@ -38,7 +38,7 @@
 @font-face {
   font-family: "Bebas Neue";
   font-style: normal;
-  font-weight: 400;
+  font-weight: 400 700;
   font-display: swap;
   src: url("fonts/bebas-neue-latin-ext.woff2") format("woff2");
   unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
@@ -249,11 +249,14 @@ body {
 
 /* ---------- The wedge ----------
    The homepage's selection banner as CSS: a red triangle over a pink one
-   peeking out at the left. .wedge-title carries a page title that runs out
-   past the tip, so its letters are white on the red and ink beyond it (the
-   white copy comes from data-t and is clipped to the same triangle). The
+   peeking out at the left. .wedge-title carries a page title: plain ink until
+   the pointer is on it, then the wedge shoots out from the left as on the
+   homepage. The title runs out past the tip, so its letters are white on the
+   red and ink beyond it (the white copy comes from data-t and is clipped to
+   the same triangle). Without a pointer to hover with, the wedge stays. The
    small wedge, for nav items and tabs, covers its label whole. */
 .wrap .wedge-title {
+  display: grid;   /* lays the spans out as blocks; no display on them, see i18n.js */
   position: relative;
   isolation: isolate;
   width: max-content;
@@ -269,7 +272,7 @@ body {
   transform-origin: 0 100%;
   --wedge-shape: polygon(0 0, 100% 47%, .2em 100%);
 }
-.wedge-title > span { position: relative; display: inline-block; padding: .12em 1.5em .02em .24em; white-space: nowrap; }
+.wedge-title > span { position: relative; padding: .12em 1.5em .02em .24em; white-space: nowrap; }
 @media (max-width: 639px) { .wedge-title > span { padding-right: .9em; } }
 .wedge-title::before,
 .wedge-title > span::before,
@@ -277,12 +280,34 @@ body {
 .wedge-title::before { content: ""; z-index: -2; background: var(--wedge-back); transform: translate(-.05em, .08em); }
 .wedge-title > span::before { content: ""; z-index: -1; background: var(--wedge); }
 .wedge-title > span::after { content: attr(data-t); content: attr(data-t) / ""; padding: inherit; color: #fff; }
+@media (hover: hover) {
+  .wrap .wedge-title { margin-left: -.22em; }   /* the letters, not the wedge, line up with the page */
+  .wedge-title::before,
+  .wedge-title > span::before,
+  .wedge-title > span::after { transition: clip-path .28s var(--ease), opacity .08s ease-out; }
+  .wedge-title:not(:hover)::before,
+  .wedge-title:not(:hover) > span::before,
+  .wedge-title:not(:hover) > span::after {
+    clip-path: polygon(0 0, 0 47%, .2em 100%);
+    opacity: 0;
+    transition: clip-path .2s ease-in, opacity .08s ease-in .12s;
+  }
+}
 
 .mast-nav a[aria-current],
+.gg-start:hover > span,
+.gg-start:focus-visible > span,
+.wrap .sj .sj-modes .toggle[aria-pressed="true"],
 .wrap .tab-button[aria-selected="true"],
 .wrap .tablink[aria-selected="true"] { position: relative; isolation: isolate; color: #fff; }
 .mast-nav a[aria-current]::before,
 .mast-nav a[aria-current]::after,
+.gg-start:hover > span::before,
+.gg-start:hover > span::after,
+.gg-start:focus-visible > span::before,
+.gg-start:focus-visible > span::after,
+.sj-modes .toggle[aria-pressed="true"]::before,
+.sj-modes .toggle[aria-pressed="true"]::after,
 .tab-button[aria-selected="true"]::before,
 .tab-button[aria-selected="true"]::after,
 .tablink[aria-selected="true"]::before,
@@ -296,6 +321,9 @@ body {
   transform: rotate(-2deg);
 }
 .mast-nav a[aria-current]::before,
+.gg-start:hover > span::before,
+.gg-start:focus-visible > span::before,
+.sj-modes .toggle[aria-pressed="true"]::before,
 .tab-button[aria-selected="true"]::before,
 .tablink[aria-selected="true"]::before { background: var(--wedge-back); transform: translate(-3px, 3px) rotate(-2deg); }
 
@@ -303,7 +331,8 @@ body {
    One row: seal and name, the sections, the EXP bar, language and theme.
    The homepage has no section list (its menu is one) and shows the contact
    links there instead; every other page has them in its footer. */
-.page-head { padding: var(--s5) 0; }
+/* The height is held before the script fills it, so nothing below moves. */
+.page-head { min-height: calc(2.5rem + 2 * var(--s5)); padding: var(--s5) 0; }
 .mast {
   position: relative;
   display: flex;
@@ -415,7 +444,7 @@ html[data-theme="dark"] #themeToggle [data-opt="dark"] { color: var(--ink); font
   .mast-links, .mast-utils { flex-wrap: wrap; gap: var(--s3) var(--s5); }
 }
 @media (max-width: 639px) {
-  .page-head { padding: var(--s4) 0; }
+  .page-head { min-height: calc(2.5rem + 2 * var(--s4)); padding: var(--s4) 0; }
   .mast { gap: var(--s4) var(--s3); }
   .mast-exp { flex-basis: 5.5rem; }
   /* The homepage's name carries a second line: the bar gives up its stones. */
@@ -473,7 +502,10 @@ html[data-theme="dark"] #themeToggle [data-opt="dark"] { color: var(--ink); font
 .xp .xp-line { display: contents; white-space: nowrap; }
 .xp .xp-btn .xp-rate,
 .xp .xp-btn .xp-exp { display: none; }
-.xp .xp-lv { color: var(--ink); font-weight: 600; }
+/* Level and stones in the nav's own face, so the bar reads as one line with it. */
+.xp .xp-btn .xp-lv,
+.xp .xp-btn .xp-stones { font-family: var(--font-display); font-size: 1.125rem; font-weight: var(--fw-display); font-synthesis: none; line-height: 1; letter-spacing: .02em; }
+.xp .xp-lv { color: var(--ink); }
 .xp .xp-rate,
 .xp .xp-exp,
 .xp .xp-stones { font-variant-numeric: tabular-nums; }
@@ -514,6 +546,18 @@ html[data-theme="dark"] #themeToggle [data-opt="dark"] { color: var(--ink); font
   font-size: var(--fs-meta);
   font-weight: 600;
 }
+/* The panel's title and each tool's name: titles, so the title face. */
+.xp .xp-title,
+.xp .xp-p-lv,
+.xp .xp-tool-name,
+.xp-toast-title {
+  font-family: var(--font-display);
+  font-weight: var(--fw-display);
+  font-synthesis: none;
+  line-height: 1.2;
+  letter-spacing: .02em;
+}
+.xp .xp-title { margin: 0 0 var(--s3); font-size: var(--fs-h3); }
 .xp .xp-head { display: flex; justify-content: space-between; align-items: baseline; }
 .xp .xp-close {
   margin: -.25rem -.25rem 0 0;
@@ -528,7 +572,7 @@ html[data-theme="dark"] #themeToggle [data-opt="dark"] { color: var(--ink); font
 .xp .xp-close:hover { color: var(--ink); }
 .xp .xp-stats { margin-bottom: var(--s4); padding-bottom: var(--s4); border-bottom: 1px solid var(--rule-soft); }
 .xp .xp-big { display: flex; justify-content: space-between; align-items: baseline; margin: 0 0 var(--s2); }
-.xp .xp-p-lv { font-size: var(--fs-h3); font-weight: 600; }
+.xp .xp-p-lv { font-size: var(--fs-h4); }
 .xp .xp-p-exp { color: var(--ink-2); font-size: var(--fs-meta); font-variant-numeric: tabular-nums; }
 .xp .xp-bar--big { height: 4px; margin-bottom: var(--s3); }
 .xp .xp-row { display: flex; justify-content: space-between; gap: var(--s3); margin: 0; font-variant-numeric: tabular-nums; }
@@ -572,8 +616,8 @@ html[data-theme="dark"] #themeToggle [data-opt="dark"] { color: var(--ink); font
   fill: none;
   stroke: currentColor;
   stroke-width: 2;
-  stroke-linecap: round;
-  stroke-linejoin: round;
+  stroke-linecap: square;
+  stroke-linejoin: miter;
 }
 .xp-art .xp-block { stroke: var(--ink-2); }
 .xp-art .xp-head-stroke { stroke-width: 3.5; }
@@ -589,7 +633,8 @@ html[data-theme="dark"] #themeToggle [data-opt="dark"] { color: var(--ink); font
 .xp-art .xp-car { fill: currentColor; stroke: none; }
 .xp-art .xp-car-nose { fill: var(--paper); stroke: none; }
 .xp .xp-tool-main { display: flex; flex-direction: column; gap: .1rem; min-width: 0; }
-.xp .xp-tool-name { font-size: var(--fs-small); font-weight: 600; }
+.xp .xp-tool-name { font-size: 1.25rem; }
+html[lang="zh"] .xp .xp-tool-name { font-size: 1rem; }
 .xp .xp-tool-count { color: var(--accent-ui); font-variant-numeric: tabular-nums; }
 .xp .xp-tool-rate,
 .xp .xp-tool-how { color: var(--ink-2); font-size: var(--fs-meta); }
@@ -606,7 +651,7 @@ html[data-theme="dark"] #themeToggle [data-opt="dark"] { color: var(--ink); font
   background: var(--ink);
   color: var(--paper);
   font-size: var(--fs-meta);
-  font-weight: 600;
+  font-weight: 500;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
   cursor: pointer;
@@ -679,10 +724,11 @@ html[data-theme="dark"] #themeToggle [data-opt="dark"] { color: var(--ink); font
 }
 
 /* Unlocks, level-ups and chat rewards. Fixed: the masthead isn't sticky and
-   the flip game sits far down the Projects page. */
+   the flip game sits far down the Projects page. Low enough to leave the EXP
+   bar in view at the top of a page, where you'd look to see it move. */
 .xp-toasts {
   position: fixed;
-  top: var(--s4);
+  top: 5.5rem;
   right: var(--s4);
   z-index: 1300;
   display: flex;
@@ -708,10 +754,10 @@ html[data-theme="dark"] #themeToggle [data-opt="dark"] { color: var(--ink); font
 .xp-toast-title {
   display: inline-flex;
   align-items: center;
-  gap: .45em;
-  font-size: var(--fs-meta);
-  font-weight: 600;
+  gap: .35em;
+  font-size: 1.25rem;
 }
+html[lang="zh"] .xp-toast-title { font-size: 1rem; }
 .xp-toast-text { opacity: .8; }
 @keyframes xp-toast-in { from { opacity: 0; transform: translateY(-.5rem); } }
 
@@ -721,9 +767,7 @@ html[data-theme="dark"] #themeToggle [data-opt="dark"] { color: var(--ink); font
   right: 0;
   bottom: 100%;
   color: var(--accent-ui);
-  font-size: var(--fs-meta);
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
+  font: 400 1.125rem/1 var(--font-display);
   white-space: nowrap;
   pointer-events: none;
   animation: xp-gain 1.3s ease-out forwards;
@@ -913,14 +957,7 @@ main { display: block; padding-top: var(--s7); }
 #flip-game { gap: var(--s3); }
 #flip-game > * { order: 0; }
 #flip-game > .meta { max-width: var(--measure); }
-.flip-ui { display: flex; align-items: center; justify-content: space-between; gap: var(--s3); }
-.flip-stats {
-  display: flex;
-  gap: var(--s5);
-  font-size: var(--fs-small);
-  font-variant-numeric: tabular-nums;
-  color: var(--ink-2);
-}
+.flip-ui { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s3) var(--s4); }
 .flip-stage { position: relative; }
 .flip-grid {
   display: grid;
@@ -960,8 +997,8 @@ main { display: block; padding-top: var(--s7); }
   overflow: hidden;
   backface-visibility: hidden;
 }
-.flip-card-front { background: var(--paper); color: var(--ink-2); font-weight: 600; }
-.flip-card:hover:not(:disabled):not(.is-flipped):not(.is-matched) .flip-card-front { background: var(--ink); color: var(--paper); }
+.flip-card-front { background: var(--paper); color: var(--ink-2); font: var(--fw-display) 2rem/1 var(--font-display); }
+.flip-card:hover:not(:disabled):not(.is-flipped):not(.is-matched) .flip-card-front { background: var(--wedge); color: #fff; }
 .flip-card-back { transform: rotateY(180deg); background: var(--frame); }
 .flip-card-back img { width: 100%; height: 100%; object-fit: cover; display: block; }
 
@@ -1184,7 +1221,8 @@ html[lang="zh"] .edu-dates { font-size: var(--fs-meta); }
   margin: 0 0 var(--s7) -.6rem;
 }
 .wrap .tab-button,
-.wrap .tablink {
+.wrap .tablink,
+.wrap .sj .sj-modes .toggle {
   appearance: none;
   margin: 0;
   padding: .4rem .9rem .3rem;
@@ -1201,9 +1239,11 @@ html[lang="zh"] .edu-dates { font-size: var(--fs-meta); }
   cursor: pointer;
 }
 html[lang="zh"] .wrap .tab-button,
-html[lang="zh"] .wrap .tablink { padding-block: .4rem; font-size: 1rem; letter-spacing: 0; }
+html[lang="zh"] .wrap .tablink,
+html[lang="zh"] .wrap .sj .sj-modes .toggle { padding-block: .4rem; font-size: 1rem; letter-spacing: 0; }
 .wrap .tab-button:hover:not([aria-selected="true"]),
-.wrap .tablink:hover:not([aria-selected="true"]) { color: var(--accent-ui); }
+.wrap .tablink:hover:not([aria-selected="true"]),
+.wrap .sj .sj-modes .toggle:hover:not([aria-pressed="true"]) { color: var(--accent-ui); }
 
 /* ---------- Toolbox ---------- */
 .tab-panel {
@@ -1708,7 +1748,7 @@ html[lang="zh"] .wrap .tablink { padding-block: .4rem; font-size: 1rem; letter-s
   text-rendering: geometricPrecision;
 }
 .p3-hero-shadow  { fill: #060206; opacity: 0.55; }
-.p3-hero-dark    { fill: #8a1427; }
+.p3-hero-dark    { fill: var(--ink); }
 .p3-hero-bright  { fill: #ffffff; }
 .p3-hero-wedge-top    { fill: var(--wedge); }
 .p3-hero-wedge-bottom { fill: var(--wedge-back); }
@@ -1716,8 +1756,9 @@ html[lang="zh"] .wrap .tablink { padding-block: .4rem; font-size: 1rem; letter-s
 .p3-label {
   font-family: var(--font-display);
   display: block;
-  color: #5a8ad6;
+  color: var(--ink);
   letter-spacing: 2px;
+  white-space: nowrap;   /* Chinese would break anywhere on a phone */
   line-height: 0.85;
   position: relative;
   z-index: 1;
@@ -1936,9 +1977,8 @@ html[lang="zh"] .p3-object-meta { font-size: 1rem; letter-spacing: 0; }
   .p3-menu { transform: scale(0.52); }
 }
 
-html[data-theme="light"] .p3-label {
-  color: #5c1a23;
-}
+html[data-theme="light"] .p3-label { color: #5c1a23; }
+html[data-theme="light"] .p3-hero-dark { fill: #8a1427; }
 html[data-theme="light"] .p3-row:focus-visible .p3-label,
 html[data-theme="light"] .p3-row.active .p3-label {
   color: #14151a;
@@ -1978,14 +2018,19 @@ html[data-theme="light"] .p3-row.active .p3-label {
   cursor: pointer;
 }
 .gg-start > span {
-  padding: .7rem 1.25rem;
+  padding: .5rem 1.5rem .4rem;
   border: 1px solid var(--rule-firm);
   background: var(--paper);
-  font-size: var(--fs-body);
-  font-weight: 600;
+  font-family: var(--font-display);
+  font-size: var(--fs-h3);
+  font-weight: var(--fw-display);
+  font-synthesis: none;
+  line-height: 1.2;
+  letter-spacing: .03em;
 }
+/* Under the pointer it is the thing you'd pick, so it gets the wedge. */
 .gg-start:hover > span,
-.gg-start:focus-visible > span { border-color: var(--accent-ui); color: var(--accent-ui); }
+.gg-start:focus-visible > span { border-color: transparent; background: none; }
 .gg-start:focus-visible { outline: none; }
 .gg[data-state="idle"] .gg-paused,
 .gg[data-state="paused"] .gg-start { display: none; }
@@ -1996,11 +2041,31 @@ html[data-theme="light"] .p3-row.active .p3-label {
   background: var(--paper);
   text-align: center;
 }
-.wrap .game-card-title { margin: 0; font-size: var(--fs-h3); font-weight: 600; }
+.wrap .game-card-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--fs-h2);
+  font-weight: var(--fw-display);
+  font-synthesis: none;
+  line-height: var(--lh-display);
+  letter-spacing: .015em;
+}
 .wrap .game-card-text { margin: var(--s2) auto 0; color: var(--ink-2); }
 .wrap .game-card > .toggle,
 .wrap .game-card > .gg-actions { margin-top: var(--s4); }
 .wrap .gg-actions { display: flex; justify-content: center; gap: var(--s3); margin: 0; }
+/* The counts beside a game's buttons. */
+.wrap .game-status {
+  display: flex;
+  gap: var(--s4);
+  margin: 0 0 0 auto;
+  color: var(--ink-2);
+  font-size: var(--fs-meta);
+}
+.game-status b { margin-left: .15em; color: var(--ink); font: 400 1.375rem/1 var(--font-display); }
+@media (max-width: 639px) {
+  .wrap .game-status { width: 100%; margin-left: 0; }
+}
 
 /* ---------- Agent Bricks (pages/agents.html, below the list) ----------
    A brick-breaker drawn on a canvas by scripts/bricks/game.js; the wall is a
@@ -2016,25 +2081,14 @@ html[data-theme="light"] .p3-row.active .p3-label {
   max-width: 720px;
   margin-bottom: var(--s4);
 }
-.wrap .bk-status {
-  display: flex;
-  gap: var(--s4);
-  margin: 0 0 0 auto;
-  color: var(--ink-2);
-  font-size: var(--fs-meta);
-}
-.bk-status b { color: var(--ink); font-variant-numeric: tabular-nums; }
 .bk-stage { position: relative; max-width: 720px; }
 .bk-canvas { display: block; width: 100%; height: auto; cursor: none; touch-action: pan-y; }
 .bk-canvas:focus-visible { outline: 2px solid var(--accent-ui); outline-offset: 4px; }
 .wrap .bk-say { min-height: 3em; max-width: var(--measure); margin: var(--s4) 0 0; }
-.bk-say b { margin-right: .35em; color: var(--accent-ui); }
+.bk-say b { margin-right: .35em; color: var(--accent-ui); font-weight: 600; }
 .wrap .bk-help { margin: var(--s2) 0 0; max-width: var(--measure); }
 /* A row whose name the wall has spoken. */
 .agent-item.is-spoken .agent-name { color: var(--accent-ui); }
-@media (max-width: 639px) {
-  .wrap .bk-status { width: 100%; margin-left: 0; }
-}
 
 /* ---------- Skill Jam (pages/skills.html, below the skills) ----------
    The stage is a canvas drawn by scripts/skilljam/view.js; everything around
@@ -2067,14 +2121,6 @@ html[data-theme="light"] .p3-row.active .p3-label {
   color: var(--ink);
   font-size: var(--fs-small);
 }
-.wrap .sj-status {
-  display: flex;
-  gap: var(--s4);
-  margin: 0 0 0 auto;
-  color: var(--ink-2);
-  font-size: var(--fs-meta);
-}
-.sj-status b { color: var(--ink); font-variant-numeric: tabular-nums; }
 .sj-main {
   display: grid;
   grid-template-columns: minmax(0, 540px) minmax(0, 1fr);
@@ -2091,15 +2137,13 @@ html[data-theme="light"] .p3-row.active .p3-label {
   .sj-main { grid-template-columns: minmax(0, 1fr); }
   .sj-stage { width: 100%; max-width: 560px; margin: 0 auto; }
 }
-@media (max-width: 639px) {
-  .wrap .sj-status { width: 100%; margin-left: 0; }
-}
 /* Skill Jam editor: Play / Edit, tools, palette, the level form and checks. */
 .sj-modes, .sj-tools { display: flex; flex-wrap: wrap; gap: var(--s2); }
 /* Colour-blind mode: the whole game in grey; stone shapes tell the colours apart. */
 .sj.sj-cb { filter: grayscale(1); }
-/* Pressed stays pressed: Play / Edit, the tool, x2 and colour-blind. */
+/* Pressed stays pressed: the tool, x2 and colour-blind. Play / Edit are tabs (above). */
 .wrap .sj .toggle[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
+.wrap .sj .sj-modes .toggle[aria-pressed="true"] { background: none; }
 .sj-editing .sj-canvas { cursor: crosshair; }
 .sj-editor { display: grid; gap: var(--s6); }
 .sj-editor[hidden], .sj-how[hidden] { display: none; }
@@ -2121,10 +2165,9 @@ html[data-theme="light"] .p3-row.active .p3-label {
   height: 2.25rem;
   padding: 0;
   border: 0;
-  border-radius: 50%;
+  border-radius: 0;
   background: none;
-  font-size: var(--fs-small);
-  font-weight: 600;
+  font: 400 1.125rem/1 var(--font-display);
   cursor: pointer;
 }
 .sj-swatch svg { position: absolute; inset: 0; width: 100%; height: 100%; }

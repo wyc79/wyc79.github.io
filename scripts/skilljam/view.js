@@ -7,11 +7,16 @@
 (function (SJ) {
   'use strict';
 
-  var HEX = ['#5BAA3C', '#E2B42B', '#E07B22', '#C9302C', '#3570D4', '#8A4FC8'];
+  // Green, yellow, orange, red (near the site's own), blue, purple. The text on
+  // each (textOn) is at 5:1 or better.
+  var HEX = ['#5FA24A', '#E8B93A', '#E07A2A', '#CB1B30', '#2F6FC0', '#8F52AE'];
   var DARK_TEXT = [true, true, true, false, false, false];   // ink on green/yellow/orange, white on red/blue/purple
-  var FONT = 'Inter, "Helvetica Neue", Helvetica, Arial, "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif';
+  // The site's title face; Chinese falls to the system sans, in bold and a size
+  // smaller, since its glyphs fill the whole em.
+  var FACE = '"Bebas Neue", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif';
+  function font(text, px) { return '700 ' + Math.round(/[\u3400-\u9fff]/.test(text) ? px * 0.76 : px) + 'px ' + FACE; }
   var TEXT = {
-    en: { inn: 'IN', out: 'OUT', done: 'NO MORE CARS', pick: 'TAP A CAR TO SEND IT' },
+    en: { inn: 'In', out: 'Out', done: 'No more cars', pick: 'Tap a car to send it' },
     zh: { inn: '入口', out: '出口', done: '车已发完', pick: '点一辆车把它发出去' }
   };
 
@@ -201,7 +206,6 @@
 
   // Edit mode draws its own marks (cell outlines, hover, ghost car) on top.
   View.prototype.setOverlay = function (fn) { this.overlay = fn || null; };
-  View.prototype.roundRect = function (x, y, w, h, r) { roundRect(this.ctx, x, y, w, h, r); };
 
   View.prototype.advance = function (dt) {
     this.stones.forEach(function (s) {
@@ -254,7 +258,7 @@
     var c = this.ctx, L = this.L, pts = L.points;
     c.save();
     c.lineJoin = 'round';
-    c.lineCap = 'round';
+    c.lineCap = 'square';
     c.strokeStyle = this.roadColor();
     c.lineWidth = L.roadHalf * 2;
     c.beginPath();
@@ -262,27 +266,36 @@
     if (L.loop) c.closePath();
     c.stroke();
     // A dashed centre line in the paper colour.
+    c.lineCap = 'butt';
     c.setLineDash([6 * L.scale, 8 * L.scale]);
     c.lineWidth = 1.5;
     c.strokeStyle = this.palette.paper;
     c.stroke();
     c.setLineDash([]);
     var t = TEXT[this.lang];
-    this.roadLabel(pts[0], t.inn, this.palette.ink2);
-    if (!L.loop) this.roadLabel(pts[pts.length - 1], t.out, this.palette.accent);
+    this.roadLabel(pts[0], L.loop ? null : pts[1], t.inn, this.palette.ink);
+    if (!L.loop) this.roadLabel(pts[pts.length - 1], pts[pts.length - 2], t.out, this.palette.accent);
     c.restore();
   };
 
-  View.prototype.roadLabel = function (p, text, color) {
-    var c = this.ctx, r = Math.max(5, this.L.roadHalf * 0.4);
+  // Painted on the road past its end point `p`, clear of the centre line; `q`
+  // is the point before it. A loop has no end: a dot marks where cars join.
+  View.prototype.roadLabel = function (p, q, text, color) {
+    var c = this.ctx, h = this.L.roadHalf, x = p.x, y = p.y + h * 0.72;
     c.fillStyle = color;
-    c.beginPath();
-    c.arc(p.x, p.y, r, 0, Math.PI * 2);
-    c.fill();
-    c.font = '700 ' + Math.round(11 + 3 * this.L.scale) + 'px ' + FONT;
+    if (q) {
+      var d = Math.hypot(p.x - q.x, p.y - q.y) || 1;
+      x = p.x + (p.x - q.x) / d * h * 0.45;
+      y = p.y + (p.y - q.y) / d * h * 0.45;
+    } else {
+      c.beginPath();
+      c.arc(p.x, p.y, h * 0.3, 0, Math.PI * 2);
+      c.fill();
+    }
+    c.font = font(text, h * 0.85);
     c.textAlign = 'center';
-    c.textBaseline = 'top';
-    c.fillText(text, p.x, p.y + r + 4);
+    c.textBaseline = 'middle';
+    c.fillText(text, x, y + 1);
   };
 
   View.prototype.drawSpawners = function () {
@@ -355,17 +368,6 @@
     c.restore();
   };
 
-  function roundRect(c, x, y, w, h, r) {
-    r = Math.min(r, w / 2, h / 2);
-    c.beginPath();
-    c.moveTo(x + r, y);
-    c.arcTo(x + w, y, x + w, y + h, r);
-    c.arcTo(x + w, y + h, x, y + h, r);
-    c.arcTo(x, y + h, x, y, r);
-    c.arcTo(x, y, x + w, y, r);
-    c.closePath();
-  }
-
   View.prototype.label = function (spec) {
     var name = spec.skill || '';
     if (this.lang === 'zh') {
@@ -375,12 +377,12 @@
   };
 
   // Text that fits `maxW`, shrinking the font first and trimming last.
-  View.prototype.fitText = function (text, maxW, px, weight) {
+  View.prototype.fitText = function (text, maxW, px) {
     var c = this.ctx, size = px;
-    c.font = (weight || 700) + ' ' + size + 'px ' + FONT;
-    while (c.measureText(text).width > maxW && size > 8) {
+    c.font = font(text, size);
+    while (c.measureText(text).width > maxW && size > 10) {
       size -= 1;
-      c.font = (weight || 700) + ' ' + size + 'px ' + FONT;
+      c.font = font(text, size);
     }
     var t = text;
     while (t.length > 1 && c.measureText(t).width > maxW) t = t.slice(0, -2) + '…';
@@ -396,16 +398,14 @@
     c.globalAlpha = alpha;
     c.translate(x, y);
     c.rotate(a);
-    roundRect(c, -len / 2, -w / 2, len, w, 5 * s);
     c.fillStyle = HEX[spec.color];
-    c.fill();
+    c.fillRect(-len / 2, -w / 2, len, w);
     var empty = 1 - load / spec.capacity;
     if (empty > 0) {
       var ew = (len - 12 * s) * empty;
-      roundRect(c, -len / 2 + 4 * s, -w / 2 + 4 * s, ew, w - 8 * s, 2 * s);
       c.fillStyle = this.palette.paper;
       c.globalAlpha = alpha * 0.55;
-      c.fill();
+      c.fillRect(-len / 2 + 4 * s, -w / 2 + 4 * s, ew, w - 8 * s);
       c.globalAlpha = alpha;
     }
     this.drawBadge(-2 * s, 0, 6.5 * s, spec.color);
@@ -445,8 +445,7 @@
     c.save();
     c.strokeStyle = this.roadColor();
     c.lineWidth = 16;
-    roundRect(c, sl.x, sl.y, sl.w, sl.h, 18);
-    c.stroke();
+    c.strokeRect(sl.x, sl.y, sl.w, sl.h);
     c.fillStyle = this.groundColor();
     c.fillRect(lot.x, lot.y, lot.width * lot.cell, lot.height * lot.cell);
     c.strokeStyle = P.rule;
@@ -477,9 +476,8 @@
     c.save();
     c.globalAlpha = alpha;
     c.translate(r.x + dx, r.y + dy);
-    roundRect(c, 0, 0, r.w, r.h, cell * 0.14);
     c.fillStyle = HEX[car.color];
-    c.fill();
+    c.fillRect(0, 0, r.w, r.h);
     var vertical = car.dir === 'N' || car.dir === 'S', long = vertical ? r.h : r.w, short = vertical ? r.w : r.h;
     // Nose chevron at the front edge.
     c.fillStyle = textOn(car.color);
@@ -496,9 +494,10 @@
     c.textAlign = 'center';
     c.textBaseline = 'middle';
     if (car.size === 0) {
-      // A one-cell car: an upright label, shifted away from the nose.
+      // A one-cell car: an upright label, shifted away from the nose, and
+      // smaller when it shares the cell with a badge.
       var horiz = car.dir === 'E' || car.dir === 'W';
-      var label1 = this.fitText(this.label(car), horiz ? r.w - n * 2.6 : r.w - 8, Math.round(Math.min(r.h * 0.32, 18)));
+      var label1 = this.fitText(this.label(car), horiz ? r.w - n * 2.6 : r.w - 8, Math.round(Math.min(r.h * (this.cb ? 0.36 : 0.46), 26)));
       c.fillText(label1, cx + (car.dir === 'E' ? -n * 0.9 : car.dir === 'W' ? n * 0.9 : 0),
         cy + 1 + (car.dir === 'S' ? -n * 0.6 : car.dir === 'N' ? n * 0.6 : 0));
       var corner = car.dir === 'N' ? [n * 1.4, r.h - n * 1.4] : car.dir === 'W' ? [r.w - n * 1.4, n * 1.4] : [n * 1.4, n * 1.4];
@@ -512,8 +511,8 @@
     c.translate(cx, cy);
     if (vertical) c.rotate(-Math.PI / 2);
     // Shifted off the nose; centred between nose and badge in colour-blind mode.
-    var label = this.fitText(this.label(car), long - n * (this.cb ? 7 : 4.5), Math.round(Math.min(short * 0.36, 20)));
-    c.fillText(label, this.cb ? 0 : car.dir === 'W' || car.dir === 'S' ? n * 0.8 : -n * 0.8, 0);
+    var label = this.fitText(this.label(car), long - n * (this.cb ? 7 : 4.5), Math.round(Math.min(short * 0.5, 28)));
+    c.fillText(label, this.cb ? 0 : car.dir === 'W' || car.dir === 'S' ? n * 0.8 : -n * 0.8, 1);
     c.restore();
   };
 
@@ -525,8 +524,7 @@
       var col = L.queueColumn(i), cars = self.source.columns[i];
       c.strokeStyle = self.palette.rule;
       c.lineWidth = 1;
-      roundRect(c, col.x, col.y, col.w, col.h, 8);
-      c.stroke();
+      c.strokeRect(col.x, col.y, col.w, col.h);
       L.queueBoxes(i, sizesOf(cars)).forEach(function (b, k) {
         self.drawSpecBox(cars[k], b.x, b.y, b.w, b.h, k === 0 ? 1 : 0.62);
       });
@@ -539,15 +537,14 @@
     var c = this.ctx, badge = this.cb ? Math.min(h * 0.22, w * 0.22, 9) : 0;
     c.save();
     c.globalAlpha = alpha;
-    roundRect(c, x, y, w, h, 7);
     c.fillStyle = HEX[spec.color];
-    c.fill();
+    c.fillRect(x, y, w, h);
     if (badge) this.drawBadge(x + 6 + badge * 1.45, y + h / 2, badge, spec.color);
     c.fillStyle = textOn(spec.color);
     c.textAlign = 'center';
     c.textBaseline = 'middle';
     var room = w - 12 - (badge ? 3 * badge + 6 : 0);
-    var t = this.fitText(this.label(spec), room, Math.round(Math.min(h * 0.55, 20)));
+    var t = this.fitText(this.label(spec), room, Math.round(Math.min(h * 0.7, 28)));
     c.fillText(t, x + w / 2 + (badge ? 1.5 * badge + 3 : 0), y + h / 2 + 1);
     c.restore();
   };
@@ -566,14 +563,13 @@
     c.strokeStyle = P.rule;
     c.lineWidth = 1;
     c.setLineDash([5, 5]);
-    roundRect(c, r.x - 6, r.y - 6, r.w + 12, r.h + 12, 12);
-    c.stroke();
+    c.strokeRect(r.x - 6, r.y - 6, r.w + 12, r.h + 12);
     c.restore();
     L.rowBoxes(sizesOf(specs)).forEach(function (b, k) {
       self.drawSpecBox(specs[k], b.x, b.y, b.w, b.h, src.row || k === 0 ? 1 : 0.55);
     });
     c.fillStyle = P.ink2;
-    c.font = '700 13px ' + FONT;
+    c.font = font(t.pick, 19);
     c.textAlign = 'center';
     c.textBaseline = 'middle';
     if (!specs.length && src.exhausted()) c.fillText(t.done, r.x + r.w / 2, r.y + r.h / 2);
@@ -645,8 +641,7 @@
     c.save();
     c.strokeStyle = this.palette.accent;
     c.lineWidth = 3;
-    roundRect(c, r.x - 5, r.y - 5, r.w + 10, r.h + 10, 10);
-    c.stroke();
+    c.strokeRect(r.x - 5, r.y - 5, r.w + 10, r.h + 10);
     c.restore();
   };
 

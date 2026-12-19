@@ -45,13 +45,13 @@
     let gate = null;
 
     function updateMoves() {
-      if (movesEl) movesEl.textContent = 'Moves: ' + moves;
+      if (movesEl) movesEl.textContent = moves;
     }
 
     function updateTime() {
       if (!timeEl) return;
       const ms = elapsed + (runStart ? Date.now() - runStart : 0);
-      timeEl.textContent = 'Time: ' + (ms / 1000).toFixed(2) + 's';
+      timeEl.textContent = (ms / 1000).toFixed(2);
     }
 
     function runTimer() {

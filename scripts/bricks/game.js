@@ -22,7 +22,7 @@
       clearedIn: function (s, m) { return '用时 ' + s + ' 秒打碎了所有名字，漏球 ' + m + ' 次。'; }
     }
   };
-  var FONT = 'Inter, "Helvetica Neue", Helvetica, Arial, "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif';
+  var FONT = '"Bebas Neue", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif';
   var KEY_SPEED = 620;       // stage units a second when steering with the arrow keys
 
   function lang() { return window.YCI18N && window.YCI18N.current() === 'zh' ? 'zh' : 'en'; }
@@ -54,7 +54,8 @@
     function palette() {
       var cs = getComputedStyle(document.documentElement), v = function (n, d) { return cs.getPropertyValue(n).trim() || d; };
       P = { paper: v('--paper', '#F2F0E9'), ink: v('--ink', '#111111'), ink2: v('--ink-2', '#5C5A55'),
-        rule: v('--rule-soft', 'rgba(17,17,17,.18)'), accent: v('--accent-ui', '#A51C30') };
+        rule: v('--rule-soft', 'rgba(17,17,17,.18)'), accent: v('--accent-ui', '#A51C30'),
+        wedge: v('--wedge', '#C4001A'), wedgeBack: v('--wedge-back', '#F38493') };
       bg = null;
     }
 
@@ -174,14 +175,17 @@
       c.stroke();
     }
 
-    function roundRect(x, y, w, h, r) {
+    // The bar is the site's wedge: flat on top, where the ball lands, cut in at both ends.
+    function bar(x, y, color) {
+      var w = BK.PADDLE.w, h = BK.PADDLE.h;
+      ctx.fillStyle = color;
       ctx.beginPath();
-      ctx.moveTo(x + r, y);
-      ctx.arcTo(x + w, y, x + w, y + h, r);
-      ctx.arcTo(x + w, y + h, x, y + h, r);
-      ctx.arcTo(x, y + h, x, y, r);
-      ctx.arcTo(x, y, x + w, y, r);
+      ctx.moveTo(x, y);
+      ctx.lineTo(x + w, y);
+      ctx.lineTo(x + w - 9, y + h - 2);
+      ctx.lineTo(x + 5, y + h);
       ctx.closePath();
+      ctx.fill();
     }
 
     function draw() {
@@ -206,19 +210,18 @@
       });
       ctx.globalAlpha = 1;
       // The bar and the ball.
-      ctx.fillStyle = P.ink;
-      roundRect(g.paddle.x - BK.PADDLE.w / 2, g.paddle.y, BK.PADDLE.w, BK.PADDLE.h, BK.PADDLE.h / 2);
-      ctx.fill();
+      bar(g.paddle.x - BK.PADDLE.w / 2 - 3, g.paddle.y + 4, P.wedgeBack);
+      bar(g.paddle.x - BK.PADDLE.w / 2, g.paddle.y, P.wedge);
       ctx.fillStyle = P.accent;
       ctx.beginPath();
       ctx.arc(g.ball.x, g.ball.y, BK.BALL.r, 0, Math.PI * 2);
       ctx.fill();
       if (g.state === 'ready' && live) {
         ctx.fillStyle = P.ink2;
-        ctx.font = '700 15px ' + FONT;
+        ctx.font = '700 ' + (lang() === 'zh' ? 17 : 24) + 'px ' + FONT;
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
-        ctx.fillText(T().start.toUpperCase(), g.stage.w / 2, g.paddle.y - 56);
+        ctx.fillText(T().start, g.stage.w / 2, g.paddle.y - 56);
       }
     }
 

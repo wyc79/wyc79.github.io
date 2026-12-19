@@ -7,6 +7,7 @@
   <meta name="description" content="Games and technical projects by Yuanchen Wang, spanning gameplay systems, engine programming, real-time rendering, AI, and tools." data-zh="王元辰的游戏与技术项目，涵盖玩法系统、引擎编程、实时渲染、AI、自动微分与 CAD 建模。点击任一项目即可查看设计思路、实现过程和成果。" />
   <meta name="page-title" content="Projects" data-zh="项目" />
   <link rel="icon" type="image/png" href="../images/wyc.png" />
+  <link rel="preload" href="../fonts/bebas-neue-latin.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="stylesheet" href="../styles.css" />
   <script src="../scripts/analytics.js" data-ga-id="G-C9FHKV9CXJ"></script>
   <script src="../scripts/page-header.js"></script>
@@ -127,12 +128,12 @@
             <span data-lang="en">Match pairs of project images by turning over two cards at a time. If the cards do not load correctly, clear the site&rsquo;s cached data and refresh the page.</span>
             <span data-lang="zh">每次翻开两张卡片，找出成对的项目图片。如果卡片没有正常加载，请清除本站的缓存数据后刷新页面。</span>
           </p>
-          <div class="flip-ui" role="toolbar" aria-label="Flip game controls">
-            <div class="flip-stats">
-              <span id="flip-moves" aria-live="polite">Moves: 0</span>
-              <span id="flip-time" aria-live="polite">Time: 0s</span>
-            </div>
-            <button id="flip-reset" class="toggle" type="button" aria-label="Reset flip game"><span data-lang="en">Reset</span><span data-lang="zh">重置</span></button>
+          <div class="flip-ui" role="toolbar" aria-label="Game controls" data-al-en="Game controls" data-al-zh="游戏控制">
+            <button id="flip-reset" class="toggle" type="button"><span data-lang="en">Restart</span><span data-lang="zh">重来</span></button>
+            <p class="game-status">
+              <span><span data-lang="en">Moves</span><span data-lang="zh">步数</span> <b id="flip-moves">0</b></span>
+              <span><span data-lang="en">Time</span><span data-lang="zh">用时</span> <b id="flip-time">0.00</b></span>
+            </p>
           </div>
           <div class="flip-stage">
             <div class="flip-grid" id="flip-grid" aria-live="polite"></div>

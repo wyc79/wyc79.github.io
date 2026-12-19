@@ -305,7 +305,8 @@
     function carOutline(c, L, car, inset) {
       var cells = SJ.lotCells(car), a = L.lotCellRect(cells[0][0], cells[0][1]);
       var z = L.lotCellRect(cells[cells.length - 1][0], cells[cells.length - 1][1]);
-      view.roundRect(a.x + inset, a.y + inset, z.x + z.w - a.x - 2 * inset, z.y + z.h - a.y - 2 * inset, 10);
+      c.beginPath();
+      c.rect(a.x + inset, a.y + inset, z.x + z.w - a.x - 2 * inset, z.y + z.h - a.y - 2 * inset);
     }
 
     // ----- The settings form -----

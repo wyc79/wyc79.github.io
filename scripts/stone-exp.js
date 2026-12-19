@@ -240,7 +240,7 @@
         laser: ['在「', '技能停车场', '」编辑器里做一关（20 颗石头以上）并通关即可解锁。', 'skills.html#skill-jam']
       },
       levelUp: function (lv) { return ['升到 ' + lv + ' 级', '收益 +1/秒。']; },
-      unlocked: function (name) { return ['解锁' + name, '已赠送一个' + name + '，更多可在石坊购买。']; },
+      unlocked: function (name) { return ['解锁「' + name + '」', '已赠送一个' + name + '，更多可在石坊购买。']; },
       freeTool: function (name) { return ['+1 ' + name, '再赢一次的奖励。']; },
       chat: function (n) { return ['+' + n + ' 石头', '提问的奖励。']; },
       srLabel: '石头经验，打开石坊'
@@ -288,7 +288,7 @@
   var STONE_GLYPH = '<svg class="xp-glyph" viewBox="0 0 16 16" aria-hidden="true" focusable="false">' +
     '<path d="M1.5 12.5 3 6.5 7 3l5 .5 2.5 4.5-1 5.5Z"/></svg>';
   // A Skill Jam car block, nose first: what the cannons fire.
-  var CAR_SHOT = '<g class="xp-shot"><rect class="xp-car" x="19" y="31" width="8.5" height="4.4" rx="1.2"/>' +
+  var CAR_SHOT = '<g class="xp-shot"><rect class="xp-car" x="19" y="31" width="8.5" height="4.4"/>' +
     '<path class="xp-car-nose" d="M20.3 33.2l2-1.3v2.6Z"/></g>';
   // Line art in currentColor, each working the same small stone at the lower left.
   //   pickaxe - swings about the end of its handle (.xp-strike) and comes down
@@ -367,7 +367,7 @@
     panel.setAttribute('role', 'dialog');
     panel.setAttribute('aria-label', t.title);
     panel.innerHTML =
-      '<div class="xp-head"><p class="xp-kicker">' + t.title + '</p>' +
+      '<div class="xp-head"><p class="xp-title">' + t.title + '</p>' +
         '<button type="button" class="xp-close" aria-label="' + t.close + '">&times;</button></div>' +
       '<div class="xp-stats">' +
         '<p class="xp-big"><span class="xp-p-lv"></span><span class="xp-p-exp"></span></p>' +

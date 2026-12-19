@@ -29,14 +29,15 @@
   }
 
   // --- No-flash pre-style: runs while the <head> parses, before the body does.
-  // Hides the *other* language via CSS so a zh visitor never sees an English
+  // Hides the *other* language via CSS (!important: whatever display a page's own
+  // rules give the element) so a zh visitor never sees an English
   // flash (and vice versa). JS later sets inline display, which overrides this.
   (function preHide() {
     var lang = current();
     var other = lang === 'en' ? 'zh' : 'en';
     var style = document.createElement('style');
     style.id = 'yc-i18n-prehide';
-    style.textContent = '[data-lang="' + other + '"]{display:none}';
+    style.textContent = '[data-lang="' + other + '"]{display:none !important}';
     (document.head || document.documentElement).appendChild(style);
     document.documentElement.setAttribute('lang', lang);
   })();

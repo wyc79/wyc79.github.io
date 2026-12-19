@@ -57,6 +57,21 @@ class Navigation(unittest.TestCase):
                 self.assertNotIn("Minigame", html)
         self.assertNotIn("Minigame", writeup)
 
+    def test_the_other_language_stays_hidden_while_the_page_loads(self):
+        # Until i18n.js runs, only this rule hides the other language. A stylesheet rule that sets
+        # display on a [data-lang] span must not win, or both show: the wedge title drew both
+        # words side by side, a triangle twice as wide, for the first frames.
+        i18n = (ROOT / "scripts" / "i18n.js").read_text(encoding="utf-8")
+        self.assertRegex(i18n, r"'\[data-lang=\"' \+ other \+ '\"\]\{display:none !important\}'")
+
+    def test_the_title_rule_leaves_the_other_language_hidden(self):
+        # The same, for a visitor whose browser still has an older i18n.js cached.
+        css = (ROOT / "styles.css").read_text(encoding="utf-8")
+        rules = re.findall(r"\.wedge-title > span \{([^}]*)\}", css)
+        self.assertTrue(rules)
+        for rule in rules:
+            self.assertNotIn("display", rule)
+
     def test_tooltips_follow_the_language(self):
         i18n = (ROOT / "scripts" / "i18n.js").read_text(encoding="utf-8")
         self.assertIn("data-ti-en", i18n)
