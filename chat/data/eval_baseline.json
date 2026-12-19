@@ -1,7 +1,7 @@
 {
   "k": 4,
-  "generated_at": "2026-12-19T11:58:27+00:00",
-  "index_built_at": "2026-12-19T11:54:41+00:00",
+  "generated_at": "2026-12-19T12:09:09+00:00",
+  "index_built_at": "2026-12-19T12:07:26+00:00",
   "gate": {
     "en": {
       "stat": "top",
@@ -86,16 +86,16 @@
     "ai_agent_recruiter/en": {
       "role": "ai_agent_recruiter",
       "lang": "en",
-      "n_positive": 12,
+      "n_positive": 13,
       "n_negative": 0,
-      "gate_pass": 12,
-      "hit_at_4": 11,
-      "hit_at_4_page_only": 7,
-      "keywords_found": 16,
-      "keywords_total": 24,
+      "gate_pass": 13,
+      "hit_at_4": 12,
+      "hit_at_4_page_only": 8,
+      "keywords_found": 18,
+      "keywords_total": 26,
       "gate_available": true,
       "retrieved_langs": {
-        "en": 48
+        "en": 52
       },
       "n_followup": 1,
       "followup_rescued": 1
@@ -103,16 +103,16 @@
     "ai_agent_recruiter/zh": {
       "role": "ai_agent_recruiter",
       "lang": "zh",
-      "n_positive": 12,
+      "n_positive": 13,
       "n_negative": 0,
-      "gate_pass": 12,
-      "hit_at_4": 11,
-      "hit_at_4_page_only": 10,
-      "keywords_found": 18,
-      "keywords_total": 24,
+      "gate_pass": 13,
+      "hit_at_4": 12,
+      "hit_at_4_page_only": 11,
+      "keywords_found": 20,
+      "keywords_total": 26,
       "gate_available": true,
       "retrieved_langs": {
-        "zh": 48
+        "zh": 52
       },
       "n_followup": 0,
       "followup_rescued": 0
