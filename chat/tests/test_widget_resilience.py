@@ -478,7 +478,7 @@ def test_askworker_429_still_passes_through_with_an_unchanged_message() -> None:
 
     assert got["threw"] is True
     assert got["passThrough"] is True
-    assert got["message"] == "rate limited — please wait a minute and try again"
+    assert got["message"] == "rate limited, please wait a minute and try again"
 
 
 # ── send()'s chatErr handler: passThrough decides degraded mode vs. not ─────

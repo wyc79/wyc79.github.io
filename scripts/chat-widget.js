@@ -221,12 +221,12 @@
       loadingModel: 'Loading the on-device search model (~23 MB, cached after the first visit)…',
       loadingModelPct: function (pct) { return 'Loading the on-device search model… ' + pct + '%'; },
       assetsFail: function (msg) { return 'Could not load the chat assets (' + msg + ').'; },
-      fileProtocol: 'The chat can\'t run from a file:// page (browsers block the model and index from loading). Serve the site locally instead:\n\npython -m http.server 8000\n\nthen open http://localhost:8000 — or just use the live site.',
-      greeting: 'Hi! I answer questions about YC, grounded in the pages of this site. Who\'s visiting?',
-      viewingAs: function (label) { return 'Viewing as: ' + label + '. Ask me anything about YC — answers link back to the relevant pages.'; },
-      refused: 'That doesn\'t look like a question about YC, and that\'s all I can help with here — his projects, skills, education, and publications. Try one of these:',
+      fileProtocol: 'The chat can\'t run from a file:// page (browsers block the model and index from loading). Serve the site locally instead:\n\npython -m http.server 8000\n\nthen open http://localhost:8000, or just use the live site.',
+      greeting: 'Hi! I answer questions about YC from the pages of this site. Who\'s visiting?',
+      viewingAs: function (label) { return 'Viewing as: ' + label + '. Ask me anything about YC. Answers link back to the relevant pages.'; },
+      refused: 'That doesn\'t look like a question about YC. I can only help with his projects, skills, education, and publications. Try one of these:',
       degradedCJK: 'The AI answer service is unreachable right now, and offline search only covers English. Here are some pages you can browse in the meantime:',
-      degradedLoading: function (pct) { return 'Backend unreachable — loading offline search (' + pct + '%)…'; },
+      degradedLoading: function (pct) { return 'Backend unreachable. Loading offline search (' + pct + '%)…'; },
       degradedSources: 'The AI answer service is unreachable right now, but these pages look most relevant to your question:',
       // Task 24 broke this claim by pointing the (then single, dual-purpose)
       // fallback file's retrieval half at a curated corpus that no longer
@@ -238,21 +238,21 @@
       // back into one, because that case -- gate passed, but nothing
       // individually cleared MIN_SCORE -- is still real and still deserves
       // its own honest wording.
-      degradedNoSources: 'The AI answer service is unreachable right now. Offline search confirms this is something I can help with, but can\'t reliably point to a specific page yet — here are some pages you can browse:',
-      backendDown: 'The chat backend is unreachable right now — please try again in a minute.',
-      retrievalOnly: 'Demo is in retrieval-only mode (no LLM connected yet), but here\'s what the semantic index surfaces for that — sources below:',
+      degradedNoSources: 'The AI answer service is unreachable right now. Offline search confirms this is something I can help with, but can\'t reliably point to a specific page yet. Here are some pages you can browse:',
+      backendDown: 'The chat backend is unreachable right now. Please try again in a minute.',
+      retrievalOnly: 'The demo is in retrieval-only mode (no LLM connected yet), but here\'s what the semantic index found for that:',
       somethingWrong: function (msg) { return 'Something went wrong (' + msg + '). Please try again.'; },
-      offlineConsent: 'The AI answer service is unreachable. I can download a small on-device search model (~23 MB, cached after this) to still find relevant pages — or you can just browse the site.',
+      offlineConsent: 'The AI answer service is unreachable. I can download a small on-device search model (~23 MB, cached after this) to still find relevant pages, or you can just browse the site.',
       offlineUse: 'Use offline search (~23 MB)',
       offlineBrowse: 'Just browse the site',
-      offlineDeclined: 'No problem — here are some pages to explore. Ask again anytime to turn on offline search.',
+      offlineDeclined: 'No problem. Here are some pages to explore. Ask again anytime to turn on offline search.',
       clearLabel: 'Clear',
       clearTitle: 'Clear this conversation',
-      interrupted: 'That answer didn\'t finish — the page changed while it was loading. Ask again?',
+      interrupted: 'That answer didn\'t finish because the page changed while it was loading. Ask again?',
       // No trailing ellipsis: the ycchat-dots class this bubble already has
       // animates one via CSS ::after, so a string that also ends in one
       // would render two.
-      warming: 'Waking the server up — the first question can take a moment',
+      warming: 'Waking the server up. The first question can take a moment',
     },
     zh: {
       askBtn: '问 AI',
@@ -273,25 +273,25 @@
       loadingModel: '正在加载本地检索模型（约 23 MB，首次访问后会缓存）…',
       loadingModelPct: function (pct) { return '正在加载本地检索模型… ' + pct + '%'; },
       assetsFail: function (msg) { return '无法加载聊天所需资源（' + msg + '）。'; },
-      fileProtocol: '聊天无法在 file:// 页面运行（浏览器会阻止模型和索引加载）。请在本地起一个服务器：\n\npython -m http.server 8000\n\n然后打开 http://localhost:8000 —— 或直接访问线上站点。',
+      fileProtocol: '聊天无法在 file:// 页面运行（浏览器会阻止模型和索引加载）。请在本地起一个服务器：\n\npython -m http.server 8000\n\n然后打开 http://localhost:8000，或者直接访问线上站点。',
       greeting: '你好！我可以回答关于王元辰的问题，内容都来自本站页面。请问你是？',
-      viewingAs: function (label) { return '当前身份：' + label + '。有关王元辰的问题都可以问我 —— 回答下方会附上相关页面链接。'; },
-      refused: '这看起来不像是关于王元辰的问题，而我只能回答这方面的内容 —— 他的项目、技能、教育和论文。可以试试这些：',
+      viewingAs: function (label) { return '当前身份：' + label + '。关于王元辰的问题都可以问我，回答下方会附上相关页面链接。'; },
+      refused: '这看起来不像是关于王元辰的问题。我只能回答他的项目、技能、教育和论文，可以试试这些：',
       degradedCJK: 'AI 回答服务暂时无法连接，而离线检索目前只支持英文。你可以先浏览这些页面：',
-      degradedLoading: function (pct) { return '后端暂时无法连接 —— 正在加载离线检索（' + pct + '%）…'; },
+      degradedLoading: function (pct) { return '后端暂时无法连接，正在加载离线检索（' + pct + '%）…'; },
       degradedSources: 'AI 回答服务暂时无法连接，不过这些页面看起来和你的问题最相关：',
-      degradedNoSources: 'AI 回答服务暂时无法连接。离线检索确认这是我能回答的话题，但目前还不能可靠地指向具体某个页面 —— 你可以先看看这些页面：',
-      backendDown: '聊天后端暂时无法连接 —— 请过一会儿再试。',
-      retrievalOnly: '演示目前处于「仅检索」模式（还没接入 LLM），不过这是语义索引为该问题找到的内容 —— 来源见下方：',
+      degradedNoSources: 'AI 回答服务暂时无法连接。离线检索确认这是我能回答的话题，但目前还说不准是哪个页面，你可以先看看这些：',
+      backendDown: '聊天后端暂时无法连接，请过一会儿再试。',
+      retrievalOnly: '演示目前处于「仅检索」模式（还没接入 LLM），不过语义索引为这个问题找到了这些内容：',
       somethingWrong: function (msg) { return '出错了（' + msg + '）。请再试一次。'; },
-      offlineConsent: 'AI 回答服务暂时无法连接。我可以下载一个很小的本地检索模型（约 23 MB，之后会缓存）来帮你找到相关页面 —— 你也可以直接浏览站点。',
+      offlineConsent: 'AI 回答服务暂时无法连接。我可以下载一个很小的本地检索模型（约 23 MB，之后会缓存）来帮你找相关页面，你也可以直接浏览站点。',
       offlineUse: '使用离线检索（约 23 MB）',
       offlineBrowse: '直接浏览站点',
-      offlineDeclined: '没问题 —— 这里有一些页面可以看看。你随时可以再问一次来启用离线检索。',
+      offlineDeclined: '没问题，这里有一些页面可以看看。你随时可以再问一次来启用离线检索。',
       clearLabel: '清空',
       clearTitle: '清空当前对话',
-      interrupted: '上一个回答没能完成 —— 加载过程中页面发生了跳转。要再问一次吗？',
-      warming: '正在唤醒服务器 —— 第一个问题可能需要等一会儿',
+      interrupted: '上一个回答没能完成，因为加载时页面跳转了。要再问一次吗？',
+      warming: '正在唤醒服务器，第一个问题可能要等一会儿',
     },
   };
   function t(key) {
@@ -558,7 +558,7 @@
               var data = await res.json();
               return { vector: null, gate: data.gate || null, rid: data.rid || null };
             }
-            if (res.status === 429) throw new Error('rate limited — please wait a minute and try again');
+            if (res.status === 429) throw new Error('rate limited, please wait a minute and try again');
           } finally { r.done(); }
         } catch (e) {
           if (String(e && e.message).indexOf('rate limited') === 0) throw e;
@@ -885,7 +885,7 @@
       // Same rate-limit message /embed's remote branch throws (see embedQuery)
       // -- that path answers to a different handler (embErr) and is untouched.
       if (res.status === 429) {
-        var rateLimited = new Error('rate limited — please wait a minute and try again');
+        var rateLimited = new Error('rate limited, please wait a minute and try again');
         rateLimited.passThrough = true;
         throw rateLimited;
       }

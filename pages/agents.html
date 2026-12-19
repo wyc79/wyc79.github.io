@@ -30,7 +30,7 @@
         <h2 class="wedge-title"><span data-lang="en" data-t="Agents">Agents</span><span data-lang="zh" data-t="智能体">智能体</span></h2>
         <p class="meta">
           <span data-lang="en">Agent skills for Claude and Cursor. Install one from GitHub, then ask your agent to use it. Click a skill name to open its repository, or expand the row for installation instructions and details.</span>
-          <span data-lang="zh">适用于 Claude 和 Cursor 的 Agent 技能。从 GitHub 安装后，即可在对话中让 Agent 调用。点击技能名称可打开仓库，展开条目可查看安装命令和详细说明。</span>
+          <span data-lang="zh">适用于 Claude 和 Cursor 的 Agent 技能。从 GitHub 装好之后，在对话里让 Agent 用它就行。点技能名称可以打开仓库，展开条目可以看安装命令和详细说明。</span>
         </p>
 
         <section class="agent-group" aria-labelledby="ag-meta">
@@ -53,8 +53,8 @@
                   <span class="pill"><span data-lang="en">Recorded runs</span><span data-lang="zh">运行记录</span></span>
                 </p>
                 <p>
-                  <span data-lang="en">Ask your agent to make, change or review a skill and it works through a fixed lifecycle: whether you need a skill at all, a specification, eval cases written before any implementation, a run without the skill as the baseline, the smallest skill that fixes what the baseline got wrong, then a comparison under identical conditions recorded with the commit it came from. It picks an evaluation depth (Quick, Standard or Research) and says why. Release criteria are fixed in advance and never loosened to pass. It drives tools that already exist, such as Waza, <code>claude plugin eval</code>, Promptfoo, skill-creator, skills-ref and MLflow, rather than shipping a framework.</span>
-                  <span data-lang="zh">让 Agent 新建、修改或评审一个技能时，它会按固定流程推进：先判断是否真的需要技能，再写规格；在任何实现之前先写评测用例；先跑一遍不用技能的基线；然后写出能修好基线问题的最小技能；最后在相同条件下对比，并把结果连同对应的提交一起记录下来。它会选择评测深度（Quick、Standard 或 Research）并说明理由。发布标准事先定好，不会为了通过而放宽。它调用已有的工具，例如 Waza、<code>claude plugin eval</code>、Promptfoo、skill-creator、skills-ref 和 MLflow，而不是另造一个框架。</span>
+                  <span data-lang="en">Ask your agent to make, change or review a skill and it works through a fixed lifecycle. It asks whether you need a skill at all, writes a specification, writes eval cases before any implementation, and runs without the skill to get a baseline. Then it writes the smallest skill that fixes what the baseline got wrong, compares the two under identical conditions, and records the result with the commit it came from. It picks an evaluation depth (Quick, Standard or Research) and says why. Release criteria are fixed in advance and never loosened to pass. It drives tools that already exist, such as Waza, <code>claude plugin eval</code>, Promptfoo, skill-creator, skills-ref and MLflow.</span>
+                  <span data-lang="zh">让 Agent 新建、修改或评审技能时，它会走一套固定流程：先判断到底需不需要这个技能，再写规格，动手实现之前先写好评测用例，然后不用技能跑一遍作为基线。接着写出刚好能修好基线问题的最小技能，在相同条件下对比，把结果连同对应的提交一起记下来。评测深度（Quick、Standard 或 Research）由它来选，并说明理由。发布标准事先定好，不会为了通过而放宽。它调用的都是已有的工具，例如 Waza、<code>claude plugin eval</code>、Promptfoo、skill-creator、skills-ref 和 MLflow。</span>
                 </p>
                 <div class="agent-install">
                   <code data-install>npx skills add wyc79/skill-skill</code>
@@ -69,7 +69,7 @@
                 <a class="agent-name" href="https://github.com/wyc79/build-essential-skill" target="_blank" rel="noopener">build-essential</a>
                 <span class="agent-pitch">
                   <span data-lang="en">Set up a repository so coding agents reuse what already exists, notice when they break something, and work test-first.</span>
-                  <span data-lang="zh">把代码仓库整理成适合 Agent 开发的样子：让编程 Agent 复用已有的代码、及时发现自己弄坏了什么，并以测试先行的方式工作。</span>
+                  <span data-lang="zh">把代码仓库整理好，让编程 Agent 会复用已有的代码，弄坏东西时自己能发现，并且先写测试再动手。</span>
                 </span>
               </summary>
               <div class="agent-body">
@@ -83,7 +83,7 @@
                 </p>
                 <p>
                   <span data-lang="en">Agents rebuild what they cannot find, and one big root <code>AGENTS.md</code> goes stale because an agent editing one folder treats it as outside its task. For a new or existing package, library, CLI, app or game, the skill writes a short root <code>AGENTS.md</code> (plus the one-line <code>CLAUDE.md</code> Claude Code needs before it reads it), a small catalogue in every code folder saying what lives there and how to test it, and a check that fails when a catalogue falls behind its files. It sets up one command for the fast checks and one that runs what ships the way a user would, and points each stage of the loop (plan, build test-first, review, verify) at skills you already have, such as superpowers, the Karpathy guidelines or code-winnow. In an existing repository it records the test baseline first and looks for duplicated helpers; it merges them only when you ask, after tests pin what every caller does today. On five eval cases its set-ups passed 45 of 46 deterministic checks; without the skill, 23.</span>
-                  <span data-lang="zh">Agent 找不到的东西就会重新造一遍；而把所有说明写进根目录一个大大的 <code>AGENTS.md</code>，很快就会过时，因为只改某个文件夹的 Agent 会觉得根目录的文件与当前任务无关。无论是新建还是已有的包、库、命令行工具、应用或游戏，这个技能都会写一份简短的根目录 <code>AGENTS.md</code>（再加一行 Claude Code 读取它所需的 <code>CLAUDE.md</code>），在每个代码文件夹里放一份小清单，说明这里有什么、怎么测试，并加上一项检查：清单跟不上文件时就报错。它会配好两条命令，一条跑快速检查，一条像真实用户那样运行要交付的产物；还会把开发流程的每个阶段（计划、测试先行地实现、评审、验证）指向你已经安装的技能，例如 superpowers、Karpathy 准则或 code-winnow。对已有的仓库，它会先记录测试基线，再查找重复的辅助代码；只有在你要求时才会合并，并且先用测试固定每个调用方现在的行为。在五个评测用例上，它生成的配置通过了 46 项确定性检查中的 45 项；不用这个技能时只通过 23 项。</span>
+                  <span data-lang="zh">Agent 找不到的东西，就会重新造一遍。把说明全写进根目录一个大大的 <code>AGENTS.md</code>，也很快会过时，因为只改某个文件夹的 Agent 会觉得它不在自己的任务范围里。不管是新建还是已有的包、库、命令行工具、应用或游戏，这个技能都会写一份简短的根目录 <code>AGENTS.md</code>（再加一行 Claude Code 读取它所需的 <code>CLAUDE.md</code>），在每个代码文件夹里放一份小清单，说明这里有什么、怎么测试，再加一项检查，清单跟不上文件就报错。它会配好两条命令：一条跑快速检查，一条像真实用户那样运行要交付的产物。开发流程的每个阶段（计划、先写测试再实现、评审、验证）也会指向你已经装好的技能，例如 superpowers、Karpathy 准则或 code-winnow。对已有的仓库，它先记录测试基线，再找重复的辅助代码；只有你要求时才合并，而且会先用测试固定每个调用方现在的行为。在五个评测用例上，它生成的配置通过了 46 项确定性检查中的 45 项；不用这个技能时只通过 23 项。</span>
                 </p>
                 <div class="agent-install">
                   <code data-install>npx skills add wyc79/build-essential-skill</code>
@@ -98,7 +98,7 @@
                 <a class="agent-name" href="https://github.com/wyc79/agent-delegation-skill" target="_blank" rel="noopener">agent-delegation</a>
                 <span class="agent-pitch">
                   <span data-lang="en">Run jobs you already decomposed across multiple provider seats, each in its own worktree.</span>
-                  <span data-lang="zh">把已经拆分好的任务分发给多个模型服务席位并行执行，每项任务使用独立的 worktree。</span>
+                  <span data-lang="zh">把已经拆好的任务分给多个模型服务席位并行跑，每项任务用自己的 worktree。</span>
                 </span>
               </summary>
               <div class="agent-body">
@@ -107,15 +107,15 @@
                   <span class="pill"><span data-lang="en">Quota-aware failover</span><span data-lang="zh">配额感知故障转移</span></span>
                   <span class="pill"><span data-lang="en">Isolated worktrees</span><span data-lang="zh">隔离 worktree</span></span>
                   <span class="pill"><span data-lang="en">Scope + cost per job</span><span data-lang="zh">按任务记录范围与开销</span></span>
-                  <span class="pill"><span data-lang="en">Wrapper, not workflow</span><span data-lang="zh">只负责调度</span></span>
+                  <span class="pill"><span data-lang="en">Dispatch only</span><span data-lang="zh">只负责调度</span></span>
                 </p>
                 <p>
-                  <span data-lang="en">A CLI wrapper with no planner and no reviewer: your agent writes the jobs, <code>delegate</code> sends each to a seat that still has quota, runs it in an isolated git worktree, and moves work when one provider hits a wall. Only worth it with more than one provider enrolled — <code>delegate init</code> prints the tier-to-seat table and says so outright. Nothing reviews the result; you get the files each job touched, what the checks said, and what each seat cost.</span>
-                  <span data-lang="zh">这是一个不含规划器或评审器的命令行封装。任务由你的 Agent 预先拆分，<code>delegate</code> 再把每项任务分给仍有可用配额的席位，并在隔离的 Git worktree 中执行；某个服务商额度耗尽时，任务会自动转移。它只有在接入多个服务商时才有价值，<code>delegate init</code> 会列出层级与席位的对应关系并明确提示是否值得启用。工具不会评审结果，只会报告每项任务修改了哪些文件、检查结果如何，以及各席位的开销。</span>
+                  <span data-lang="en">A CLI wrapper with no planner and no reviewer. Your agent writes the jobs; <code>delegate</code> sends each to a seat that still has quota, runs it in an isolated git worktree, and moves work when one provider hits a wall. It is only worth it with more than one provider enrolled, and <code>delegate init</code> prints the tier-to-seat table and says so outright. Nothing reviews the result; you get the files each job touched, what the checks said, and what each seat cost.</span>
+                  <span data-lang="zh">这是一个命令行封装，不做规划，也不做评审。任务由你的 Agent 拆好，<code>delegate</code> 把每项任务交给还有配额的席位，在隔离的 Git worktree 里运行；某个服务商额度用完了，任务会自动转移。只有接入了多个服务商才值得用，<code>delegate init</code> 会列出层级和席位的对应表，也会直接告诉你值不值得。它不评审结果，只报告每项任务改了哪些文件、检查结果如何，以及每个席位花了多少。</span>
                 </p>
                 <p class="meta">
-                  <span data-lang="en">Two halves: clone the repo for the <code>delegate</code> CLI (Python 3.9+, stdlib only), then copy <code>agent-delegation/</code> into your agent's skills directory — the skill alone does nothing.</span>
-                  <span data-lang="zh">安装分为两部分：先克隆仓库获取 <code>delegate</code> CLI（Python 3.9+，仅使用标准库），再把 <code>agent-delegation/</code> 复制到 Agent 的 skills 目录；只安装技能本身无法运行。</span>
+                  <span data-lang="en">There are two halves: clone the repo for the <code>delegate</code> CLI (Python 3.9+, stdlib only), then copy <code>agent-delegation/</code> into your agent&rsquo;s skills directory. The skill alone does nothing.</span>
+                  <span data-lang="zh">安装分两步：先克隆仓库，得到 <code>delegate</code> 命令行工具（Python 3.9+，只用标准库），再把 <code>agent-delegation/</code> 复制到 Agent 的 skills 目录。光装技能没有用。</span>
                 </p>
                 <div class="agent-install">
                   <code data-install>git clone https://github.com/wyc79/agent-delegation-skill.git</code>
@@ -146,8 +146,8 @@
                   <span class="pill"><span data-lang="en">Score-gated practice</span><span data-lang="zh">按分练习</span></span>
                 </p>
                 <p>
-                  <span data-lang="en">Paste a problem statement; the skill scaffolds a workspace with samples wired to a runner and a hidden judge over generated tests. It leaves <code>solve()</code> as a TODO unless you ask otherwise. Use when you want OA practice with a real score, not a solved algorithm handed to you.</span>
-                  <span data-lang="zh">粘贴题面后，技能会搭好包含样例运行器和隐藏评测的工作区，默认把 <code>solve()</code> 留作 TODO，不直接替你写算法。适合想自己练习 OA、获得真实评分的场景。</span>
+                  <span data-lang="en">Paste a problem statement and the skill scaffolds a workspace, with the samples wired to a runner and a hidden judge over generated tests. It leaves <code>solve()</code> as a TODO unless you ask otherwise. Use it when you want OA practice with a real score and want to write the algorithm yourself.</span>
+                  <span data-lang="zh">粘贴题面，技能就会搭好工作区：样例接上运行器，还有一个用生成的测试来评分的隐藏评测。<code>solve()</code> 默认留作 TODO，不会直接替你写算法。适合想自己练 OA、又想看到真实评分的时候。</span>
                 </p>
                 <div class="agent-install">
                   <code data-install>npx skills add wyc79/oa-practice-skill</code>
@@ -174,8 +174,8 @@
                   <span class="pill"><span data-lang="en">Apply-on-approval</span><span data-lang="zh">批准后应用</span></span>
                 </p>
                 <p>
-                  <span data-lang="en">Reviews only lines the current change added or modified — restated comments, unused bindings, mock-only tests, speculative abstraction, docs the change made false. Not a general code review or security audit. Say “winnow this” before opening a PR on agent-written code.</span>
-                  <span data-lang="zh">只检查当前改动触及的行，找出重复注释、无用绑定、只验证 mock 的测试、过度抽象，以及已被改动内容推翻的文档。它不是通用代码审查或安全审计；在 Agent 生成的代码准备开 PR 前说一句 “winnow this” 即可。</span>
+                  <span data-lang="en">Reviews only the lines the current change added or modified, looking for restated comments, unused bindings, mock-only tests, speculative abstraction, and docs the change made false. It is not a general code review or security audit. Say “winnow this” before opening a PR on agent-written code.</span>
+                  <span data-lang="zh">只看当前改动涉及的行，找重复注释、没用到的绑定、只验证 mock 的测试、过度抽象，以及因为这次改动而写错了的文档。它不是通用代码审查，也不是安全审计。Agent 写的代码准备开 PR 之前，说一句 “winnow this” 就行。</span>
                 </p>
                 <div class="agent-install">
                   <code data-install>npx skills add wyc79/code-winnow-skill</code>
@@ -203,8 +203,8 @@
                   <span class="pill"><span data-lang="en">Multi-format ingest</span><span data-lang="zh">多格式摄入</span></span>
                 </p>
                 <p>
-                  <span data-lang="en">Uploads course materials (PDF / PPTX / DOCX / notes) and produces a concise cheatsheet plus an expanded version with source refs. Tuned for math/science and CS; self-checks that mined exam problems are solvable from the sheet. Use before a final when you want formulas, caveats, and worked examples in one place.</span>
-                  <span data-lang="zh">上传课件、作业或笔记（PDF／PPTX／DOCX 等），即可生成精简版小抄和带出处的详细版。它针对数理与计算机课程优化，还会检查往年题能否仅凭小抄解出，适合在期末前把公式、易错点和例题整理到一起。</span>
+                  <span data-lang="en">Upload your course materials (PDF / PPTX / DOCX / notes) and it produces a concise cheatsheet plus an expanded version with source refs. It is tuned for math/science and CS, and it checks that the exam problems it mined are solvable from the sheet. Use it before a final when you want formulas, caveats, and worked examples in one place.</span>
+                  <span data-lang="zh">上传课件、作业或笔记（PDF／PPTX／DOCX 等），它会生成一份精简小抄，和一份带出处的详细版。它针对数理和计算机课程调过，还会检查往年题能不能只靠小抄解出来。适合期末前把公式、易错点和例题放到一起。</span>
                 </p>
                 <div class="agent-install">
                   <code data-install>npx skills add wyc79/cheatsheet-creator-skill</code>
@@ -230,8 +230,8 @@
                   <span class="pill"><span data-lang="en">Domain visualizations</span><span data-lang="zh">领域可视化</span></span>
                 </p>
                 <p>
-                  <span data-lang="en">Point an agent at a <code>data/</code> folder; it builds cleaning, plotting, and optional Streamlit dashboard scripts you can rerun without the agent. Use when you need figures and stats that stay reproducible six months later.</span>
-                  <span data-lang="zh">让 Agent 读取 <code>data/</code> 文件夹，它会生成数据清洗、绘图和可选的 Streamlit 仪表盘脚本；之后无需 Agent 也能重复运行。适合制作半年后仍可复现的图表和统计结果。</span>
+                  <span data-lang="en">Point an agent at a <code>data/</code> folder and it builds cleaning, plotting, and optional Streamlit dashboard scripts that you can rerun without the agent. Use it when you need figures and stats that are still reproducible six months later.</span>
+                  <span data-lang="zh">让 Agent 读取 <code>data/</code> 文件夹，它会写好数据清洗、绘图和可选的 Streamlit 仪表盘脚本，之后不用 Agent 也能重跑。适合半年后还要能复现的图表和统计结果。</span>
                 </p>
                 <div class="agent-install">
                   <code data-install>npx skills add wyc79/research-viz-skill</code>
@@ -259,12 +259,12 @@
                   <span class="pill"><span data-lang="en">Source never touched</span><span data-lang="zh">不改动原稿</span></span>
                 </p>
                 <p>
-                  <span data-lang="en">A VS Code extension, a <code>palimtex</code> CLI and the <code>palimtex-review</code> skill, sharing one TypeScript core. The Document View shows a <code>.tex</code> file as readable prose with equations, tables and figures rendered; select text to comment on it, or type in Suggesting mode for Word-style redlines. Render PDF builds a timestamped PDF with your pending changes applied, without touching the source. Through the CLI, an agent reads the open comments, checks earlier rounds for decisions and rejected suggestions, flags comments that contradict each other, leaves its questions as comments anchored beside the passage, and proposes edits that appear as marked suggestions in the PDF. Your <code>.tex</code>, <code>.bib</code> and image files change only when you accept, and an edit that slips a TODO into the source is refused. Use it for a revision round with co-authors or reviewers&rsquo; comments.</span>
-                  <span data-lang="zh">它由一个 VS Code 扩展、一个 <code>palimtex</code> 命令行工具和 <code>palimtex-review</code> 技能组成，三者共用同一个 TypeScript 核心。文档视图把 <code>.tex</code> 文件显示成易读的正文，公式、表格和插图都会渲染出来；选中文字即可批注，也可以在“建议”模式下直接输入，生成类似 Word 的修订标记。“渲染 PDF”会生成一份带时间戳、已套用待定修改的 PDF，原稿不受影响。Agent 通过命令行读取未解决的批注，查看之前几轮的决定和被拒绝的建议，指出相互矛盾的批注，把问题作为批注锚定在相关段落旁边，并提出修改建议，这些建议会在 PDF 中逐处标出。只有你接受之后，<code>.tex</code>、<code>.bib</code> 和图片文件才会改变；试图把 TODO 之类的备注写进原稿的修改会被直接拒绝。适合和合作者一起改稿，或逐条处理审稿意见。</span>
+                  <span data-lang="en">It is a VS Code extension, a <code>palimtex</code> CLI and the <code>palimtex-review</code> skill, all sharing one TypeScript core. The Document View shows a <code>.tex</code> file as readable prose with equations, tables and figures rendered; select text to comment on it, or type in Suggesting mode for Word-style redlines. Render PDF builds a timestamped PDF with your pending changes applied, without touching the source. Through the CLI, an agent reads the open comments, checks earlier rounds for decisions and rejected suggestions, flags comments that contradict each other, leaves its questions as comments anchored beside the passage, and proposes edits that appear as marked suggestions in the PDF. Your <code>.tex</code>, <code>.bib</code> and image files change only when you accept, and an edit that slips a TODO into the source is refused. Use it for a revision round with co-authors or reviewers&rsquo; comments.</span>
+                  <span data-lang="zh">它由一个 VS Code 扩展、一个 <code>palimtex</code> 命令行工具和 <code>palimtex-review</code> 技能组成，共用同一个 TypeScript 核心。文档视图把 <code>.tex</code> 文件显示成好读的正文，公式、表格和插图都渲染出来；选中文字就能批注，也可以切到“建议”模式直接打字，留下类似 Word 的修订标记。“渲染 PDF”会生成一份带时间戳、已经套用待定修改的 PDF，不动原稿。Agent 通过命令行读取还没解决的批注，查看前几轮的决定和被拒绝的建议，指出互相矛盾的批注，把自己的问题批注在相关段落旁边，再提出修改建议，这些建议在 PDF 里都有标记。只有你接受之后，<code>.tex</code>、<code>.bib</code> 和图片文件才会变；想把 TODO 之类的备注塞进原稿的修改会被拒绝。适合和合作者一起改稿，或者逐条处理审稿意见。</span>
                 </p>
                 <p class="meta">
-                  <span data-lang="en">Not on the VS Code Marketplace yet. Two halves: clone and build the repository for the extension and the <code>palimtex</code> CLI (Node.js 20+; <code>latexmk</code> for PDFs), then add the skill, which needs the CLI to do anything.</span>
-                  <span data-lang="zh">目前尚未上架 VS Code 扩展市场。安装分为两部分：先克隆并构建仓库，得到扩展和 <code>palimtex</code> 命令行工具（需要 Node.js 20+，生成 PDF 需要 <code>latexmk</code>）；再安装技能。技能本身离不开命令行工具。</span>
+                  <span data-lang="en">It is not on the VS Code Marketplace yet. There are two halves: clone and build the repository for the extension and the <code>palimtex</code> CLI (Node.js 20+; <code>latexmk</code> for PDFs), then add the skill, which needs the CLI to do anything.</span>
+                  <span data-lang="zh">目前还没上架 VS Code 扩展市场。安装分两步：先克隆并构建仓库，得到扩展和 <code>palimtex</code> 命令行工具（需要 Node.js 20+，生成 PDF 还需要 <code>latexmk</code>）；再装技能。没有命令行工具，技能什么也做不了。</span>
                 </p>
                 <div class="agent-install">
                   <code data-install>npx skills add wyc79/palimtex --skill palimtex-review</code>
@@ -290,8 +290,8 @@
                   <span class="pill"><span data-lang="en">Multimodal extract</span><span data-lang="zh">多模态抽取</span></span>
                 </p>
                 <p>
-                  <span data-lang="en">Feed syllabus PDFs, portal screenshots, and academic-calendar pages; get an <code>.ics</code> plus editable JSON. Recurring classes, holiday exclusions, and reminders are handled for you. Come back later with the JSON to tweak rooms or reminders without re-uploading syllabi.</span>
-                  <span data-lang="zh">提供课程大纲 PDF、选课截图和校历页面，即可生成 <code>.ics</code> 日历与可编辑的 JSON。重复课程、节假日停课和提醒都会自动处理；以后只需修改 JSON 就能更新教室或提醒，无需重新上传大纲。</span>
+                  <span data-lang="en">Feed it syllabus PDFs, portal screenshots, and academic-calendar pages, and you get an <code>.ics</code> plus editable JSON. It handles recurring classes, holiday exclusions, and reminders. Come back later with the JSON to tweak rooms or reminders without re-uploading syllabi.</span>
+                  <span data-lang="zh">给它课程大纲 PDF、选课截图和校历页面，就能得到 <code>.ics</code> 日历和可编辑的 JSON。重复课程、节假日停课和提醒都会自动处理。以后想改教室或提醒，改 JSON 就行，不用重新上传大纲。</span>
                 </p>
                 <div class="agent-install">
                   <code data-install>npx skills add wyc79/calendar-creator-skill</code>
@@ -323,8 +323,8 @@
                   <span class="pill"><span data-lang="en">Standalone interviewer</span><span data-lang="zh">可单独使用的访谈技能</span></span>
                 </p>
                 <p>
-                  <span data-lang="en">Two skills in one repository. ThenMe interviews you about who you were at a chosen age, one question at a time and never suggesting memories you didn&rsquo;t mention, then writes a Persona Capsule holding only what that younger you could have known. You paste it into a fresh chat with memory off and meet them, ideally by voice; they ask their own questions and don&rsquo;t know how your life turned out. The same method rebuilds a historical figure as of a cutoff year from documents, or lets two versions of one person meet. Interview, the adaptive interviewer it uses, also works on its own for life stories, interviewing a parent, user research or requirements. Tested against a no-skill control, with planted future facts that must never reach the past self.</span>
-                  <span data-lang="zh">一个仓库里有两个技能。ThenMe 会就你某个年龄时的样子对你进行访谈：每次只问一个问题，从不替你补充没提过的回忆；之后写出一份“人物胶囊”，只保留那时的你可能知道的内容。把胶囊粘贴到关闭记忆的新对话里，就能和过去的自己见面，最好用语音；那时的你会主动提问，也不知道你后来的人生如何。同样的方法也能根据文献重建某个截止年份时的历史人物，或者让同一个人的两个版本见面。它所用的自适应访谈技能 Interview 也可以单独使用，用于整理人生经历、采访父母、用户研究或梳理需求。技能经过与无技能对照组的对比测试，并埋入“未来事实”检查它们是否会泄露给过去的自己。</span>
+                  <span data-lang="en">Two skills in one repository. ThenMe interviews you about who you were at a chosen age, one question at a time and never suggesting memories you didn&rsquo;t mention, then writes a Persona Capsule holding only what that younger you could have known. You paste it into a fresh chat with memory off and meet them, ideally by voice; they ask their own questions and don&rsquo;t know how your life turned out. The same method rebuilds a historical figure as of a cutoff year from documents, or lets two versions of one person meet. Interview, the adaptive interviewer it uses, also works on its own for life stories, interviewing a parent, user research or requirements. I tested them against a no-skill control, with planted future facts that must never reach the past self.</span>
+                  <span data-lang="zh">一个仓库，两个技能。ThenMe 会就你某个年龄时的样子采访你：一次只问一个问题，你没提过的回忆，它不会替你补；然后写出一份“人物胶囊”，里面只有那时的你可能知道的事。把胶囊粘贴到关掉记忆的新对话里，就能和过去的自己见面，最好用语音。那时的你会主动提问，也不知道你后来过得怎样。同样的方法还能根据文献，重建某个截止年份时的历史人物，或者让同一个人的两个版本见面。它用的自适应访谈技能 Interview 也能单独使用，比如整理人生经历、采访父母、做用户研究或梳理需求。我拿无技能的对照组做过对比测试，还埋了一些“未来事实”，检查它们会不会泄露给过去的自己。</span>
                 </p>
                 <p class="meta">
                   <span data-lang="en">The command installs both skills; use <code>--skill interview</code> for Interview on its own. Chat apps without skill support can attach <code>thenme-portable.md</code> instead.</span>

@@ -50,14 +50,14 @@
           <div class="two-col">
             <div>
               <h3><span data-lang="en">Why</span><span data-lang="zh">为什么做</span></h3>
-              <p class="meta"><span data-lang="en">Derivatives appear throughout optimization, machine learning, and scientific computing, but the usual alternatives have practical drawbacks: numerical differentiation depends on a delicate step-size choice, while symbolic differentiation can produce unwieldy expressions.</span><span data-lang="zh">优化、机器学习和科学计算都离不开导数，但常见方法各有局限：数值微分依赖难以权衡的步长选择，符号微分则可能生成过于庞大的表达式。</span></p>
-              <p class="meta"><span data-lang="en">We wanted a small, readable tool that computes exact derivatives at runtime, allowing users to differentiate ordinary Python code without applying the chain rule by hand.</span><span data-lang="zh">我们希望做出一个小巧易读、能在运行时计算精确导数的工具，让用户直接对普通 Python 代码求导，无需手动展开链式法则。</span></p>
+              <p class="meta"><span data-lang="en">Derivatives turn up all over optimization, machine learning, and scientific computing, but the usual ways to compute them have drawbacks. Numerical differentiation depends on a delicate step-size choice, and symbolic differentiation can produce unwieldy expressions.</span><span data-lang="zh">优化、机器学习和科学计算都要用到导数，但常见的求法各有毛病：数值微分的步长很难选，符号微分容易生成一大串表达式。</span></p>
+              <p class="meta"><span data-lang="en">We wanted a small, readable tool that computes exact derivatives at runtime, so you can differentiate ordinary Python code without working through the chain rule by hand.</span><span data-lang="zh">我们想做一个小巧、好读的工具，在运行时算出精确导数，普通 Python 代码直接就能求导，不用手推链式法则。</span></p>
             </div>
 
             <div>
               <h3><span data-lang="en">What</span><span data-lang="zh">做了什么</span></h3>
-              <p class="meta"><span data-lang="en">A forward-mode automatic differentiation (AD) Python package built by a 5-person team. It evaluates user-defined functions and returns derivatives by propagating dual numbers through operator overloads and elementary functions.</span><span data-lang="zh">一个由 5 人团队开发的前向模式自动微分（AD）Python 包。它对用户自定义的函数求值，并通过在运算符重载和基本函数中传播对偶数来返回导数。</span></p>
-          <p class="meta"><span data-lang="en">We focused on a clean API, reliable numerical behavior, and maintainability through a test-first workflow.</span><span data-lang="zh">开发重点是简洁的 API、可靠的数值结果，以及由测试先行流程保障的可维护性。</span></p>
+              <p class="meta"><span data-lang="en">A forward-mode automatic differentiation (AD) package for Python, built by a 5-person team. It evaluates functions you define and returns their derivatives by passing dual numbers through overloaded operators and elementary functions.</span><span data-lang="zh">一个前向模式自动微分（AD）Python 包，由 5 人团队开发。它对用户自定义的函数求值，让对偶数经过重载的运算符和基本函数，从而得到导数。</span></p>
+          <p class="meta"><span data-lang="en">We focused on a clean API, reliable numerical behavior, and a test-first workflow that kept the code maintainable.</span><span data-lang="zh">开发时我们看重 API 简洁、数值可靠，并且先写测试，让代码好维护。</span></p>
               <p class="pill-list"><span class="pill">Python</span><span class="pill">Forward-mode AD</span><span class="pill">Dual Numbers</span><span class="pill">Operator Overloading</span><span class="pill">Unit Testing</span><span class="pill">PyPI</span></p>
             </div>
           </div>
@@ -66,26 +66,26 @@
         <section class="project-block">
           <h3><span data-lang="en">How</span><span data-lang="zh">如何实现</span></h3>
           <h4><span data-lang="en">My contributions (Core AD + QA)</span><span data-lang="zh">我的贡献（核心自动微分与质量保证）</span></h4>
-          <p class="meta"><span data-lang="en">I implemented key pieces of the forward-mode engine and led QA to keep the package correct as features expanded.</span><span data-lang="zh">我实现了前向模式引擎的关键部分，并主导 QA 工作，在功能不断扩展的同时确保包的正确性。</span></p>
+          <p class="meta"><span data-lang="en">I implemented key pieces of the forward-mode engine and led QA, so the package stayed correct as we added features.</span><span data-lang="zh">我实现了前向模式引擎的关键部分，也负责 QA，保证功能越加越多时结果依然正确。</span></p>
           <div class="two-col">
             <div>
               <ul>
-                <li data-lang="en">Forward-mode engine: Implemented dual number arithmetic and operator overloading to propagate derivatives through composed expressions.</li>
-                <li data-lang="zh">前向模式引擎：实现了对偶数运算和运算符重载，以在复合表达式中传播导数。</li>
-                <li data-lang="en">Function composition: Ensured derivatives flow correctly through chained operations (add/mul/div/pow, etc.) by applying the chain rule consistently across overloaded operators.</li>
-                <li data-lang="zh">函数复合：通过在各重载运算符中一致地应用链式法则，确保导数在链式运算（加/乘/除/幂等）中正确传递。</li>
-                <li data-lang="en">Refactoring for clarity: Reduced redundancy and improved readability so teammates could extend the system without breaking core invariants.</li>
-                <li data-lang="zh">重构以提升清晰度：减少冗余、改善可读性，让队友能在不破坏核心不变量的前提下扩展系统。</li>
+                <li data-lang="en">Forward-mode engine: Implemented dual-number arithmetic and operator overloading, which carry derivatives through composed expressions.</li>
+                <li data-lang="zh">前向模式引擎：实现对偶数运算和运算符重载，让导数能在复合表达式里一路传下去。</li>
+                <li data-lang="en">Function composition: Applied the chain rule the same way in every overloaded operator, so derivatives come out right through chained operations (add/mul/div/pow, etc.).</li>
+                <li data-lang="zh">函数复合：每个重载运算符都按同样的方式应用链式法则，加/乘/除/幂等运算连在一起时，导数也不会算错。</li>
+                <li data-lang="en">Refactoring for clarity: Removed redundancy and made the code easier to read, so teammates could extend it without breaking core invariants.</li>
+                <li data-lang="zh">重构：去掉冗余，让代码更好读，队友扩展时不会破坏核心不变量。</li>
               </ul>
             </div>
             <div>
               <ul>
-                <li data-lang="en">QA leadership: Designed and executed comprehensive unit tests (core ops + edge cases) to verify numerical correctness and prevent regressions.</li>
-              <li data-lang="zh">质量保证：主导设计并执行覆盖核心运算与边界情况的单元测试，以验证数值正确性并防止回归。</li>
-                <li data-lang="en">Debugging &amp; integration: Coordinated module integration, triaged bugs, and documented design decisions to streamline collaboration.</li>
-                <li data-lang="zh">调试与集成：协调模块集成、分类处理缺陷，并记录设计决策，以让协作更顺畅。</li>
-                <li data-lang="en">Release readiness: Helped ensure stable packaging/behavior for publishing on TestPyPI.</li>
-                <li data-lang="zh">发布准备：协助确保打包与行为的稳定，以便在 TestPyPI 上发布。</li>
+                <li data-lang="en">QA leadership: Designed and ran unit tests for the core operations and edge cases, to check numerical correctness and catch regressions.</li>
+              <li data-lang="zh">质量保证：设计并执行单元测试，覆盖核心运算和边界情况，检查数值对不对、有没有回归。</li>
+                <li data-lang="en">Debugging &amp; integration: Coordinated module integration, triaged bugs, and wrote down design decisions so the team could work together more easily.</li>
+                <li data-lang="zh">调试与集成：协调模块集成，给 bug 分类处理，把设计决策记下来，方便大家协作。</li>
+                <li data-lang="en">Release readiness: Helped get the packaging and behavior stable enough to publish on TestPyPI.</li>
+                <li data-lang="zh">发布准备：协助把打包和运行表现稳定下来，以便发布到 TestPyPI。</li>
               </ul>
             </div>
           </div>
