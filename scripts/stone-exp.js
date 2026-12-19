@@ -144,27 +144,27 @@
 
   // ----- Facts: short things about me, shown in the workshop one at a time -----
   var FACTS = [
-    { en: 'Before games, I studied brain and cognitive science and psychology.', zh: '做游戏之前，我学的是脑与认知科学和心理学。' },
-    { en: 'I have a biomedical informatics master\'s from Harvard Medical School.', zh: '我在哈佛医学院读完了生物医学信息学硕士。' },
-    { en: 'I\'m doing a CS master\'s in game development at USC, through May 2027.', zh: '我在南加州大学读游戏开发方向的计算机硕士，到 2027 年 5 月。' },
-    { en: 'I minored in computer science at the University of Rochester.', zh: '我在罗切斯特大学读本科时辅修了计算机科学。' },
-    { en: 'I speak Chinese and English, and a little Japanese and German.', zh: '我说中文和英语，也会一点日语和德语。' },
-    { en: 'I\'ve made games in Unreal Engine 5, Unity and Godot.', zh: '我用 Unreal Engine 5、Unity 和 Godot 都做过游戏。' },
-    { en: 'Gyrotris was all mine: the design, the Godot code and the pixel art.', zh: 'Gyrotris 从设计、Godot 代码到像素美术，都是我一个人做的。' },
-    { en: 'In Cemented Dreams I designed the grapple traversal and the Hive level.', zh: 'Cemented Dreams 里的钩爪位移和 Hive 关卡是我设计的。' },
-    { en: 'For Prime Engine I wrote frustum culling and a BVH for big scenes.', zh: '我在 Prime Engine 里写了视锥剔除和面向大场景的 BVH。' },
-    { en: 'Hold the Gate\'s barricades run on a physics solver I wrote in plain C#.', zh: 'Hold the Gate 的路障跑在我用纯 C# 写的物理求解器上。' },
-    { en: 'Hold the Gate\'s soundtrack? I generated it with ElevenLabs Music.', zh: 'Hold the Gate 的配乐是我用 ElevenLabs Music 生成的。' },
+    { en: 'Studied brain and cognitive science and psychology before games.', zh: '做游戏之前，学的是脑与认知科学和心理学。' },
+    { en: 'Finished a biomedical informatics master\'s at Harvard Medical School.', zh: '在哈佛医学院读完了生物医学信息学硕士。' },
+    { en: 'Doing a CS master\'s in game development at USC, through May 2027.', zh: '正在南加州大学读游戏开发方向的计算机硕士，到 2027 年 5 月。' },
+    { en: 'Minored in computer science at the University of Rochester.', zh: '在罗切斯特大学读本科时辅修了计算机科学。' },
+    { en: 'Languages: Chinese and English, plus a little Japanese and German.', zh: '会说中文和英语，也会一点日语和德语。' },
+    { en: 'Made games in Unreal Engine 5, Unity and Godot.', zh: '用 Unreal Engine 5、Unity 和 Godot 都做过游戏。' },
+    { en: 'Gyrotris was a solo job: the design, the Godot code and the pixel art.', zh: 'Gyrotris 从设计、Godot 代码到像素美术，都是一个人做的。' },
+    { en: 'Cemented Dreams: designed the grapple traversal and the Hive level.', zh: '设计了 Cemented Dreams 里的钩爪位移和 Hive 关卡。' },
+    { en: 'Prime Engine: wrote frustum culling and a BVH for big scenes.', zh: '给 Prime Engine 写了视锥剔除和面向大场景的 BVH。' },
+    { en: 'Hold the Gate\'s barricades run on a hand-written physics solver in plain C#.', zh: 'Hold the Gate 的路障跑在用纯 C# 手写的物理求解器上。' },
+    { en: 'Hold the Gate\'s soundtrack? Generated with ElevenLabs Music.', zh: 'Hold the Gate 的配乐是用 ElevenLabs Music 生成的。' },
     { en: 'Steam Launch Window records all ~60,000 upcoming Steam games every day.', zh: 'Steam Launch Window 每天记录约 6 万款待发售的 Steam 游戏。' },
-    { en: 'I publish a public Steam launch dataset of about 1.9 million rows.', zh: '我公开发布了一个约 190 万行的 Steam 发售数据集。' },
+    { en: 'Published a public Steam launch dataset of about 1.9 million rows.', zh: '公开发布了一个约 190 万行的 Steam 发售数据集。' },
     { en: 'AI Tarot Projection hands your own words back; it isn\'t fortune-telling.', zh: 'AI Tarot Projection 把你自己的话还给你，它不是算命。' },
-    { en: 'The AI stone you can ask questions? I built it end to end.', zh: '可以提问的 AI 石头，也是我从头到尾做的。' },
-    { en: 'My class team balanced a tabletop game with 200,000 simulated plays.', zh: '我们小组给一款桌游做平衡时，跑了 20 万次模拟对局。' },
-    { en: 'I modeled the Aegis Sword from Xenoblade Chronicles 2 in CAD.', zh: '我用 CAD 复刻过 Xenoblade 2 里的 Aegis Sword。' },
-    { en: 'I\'m credited on six publications, including NeuroImage and PLOS ONE.', zh: '我署名的学术发表有六项，包括 NeuroImage 和 PLOS ONE。' },
-    { en: 'One of my papers is an fMRI study of oxytocin and telling self from other.', zh: '我参与的一篇论文用 fMRI 研究催产素如何影响区分自我与他人。' },
-    { en: 'Every car in Skill Jam is one of my skills; longer names, longer cars.', zh: '技能停车场里的每辆车都是我的一项技能，名字越长车越长。' },
-    { en: 'The names in the Agent Bricks wall are agent skills I wrote.', zh: '智能体打砖块墙上的名字，都是我写的 Agent 技能。' }
+    { en: 'The AI stone you can ask questions? Home-built, end to end.', zh: '可以提问的 AI 石头，也是从头到尾自己做的。' },
+    { en: 'A class project balanced a tabletop game with 200,000 simulated plays.', zh: '课程小组给一款桌游做平衡时，跑了 20 万次模拟对局。' },
+    { en: 'Modeled the Aegis Sword from Xenoblade Chronicles 2 in CAD.', zh: '用 CAD 复刻过 Xenoblade 2 里的 Aegis Sword。' },
+    { en: 'Credited on six publications, including NeuroImage and PLOS ONE.', zh: '署名的学术发表有六项，包括 NeuroImage 和 PLOS ONE。' },
+    { en: 'Co-wrote an fMRI study of oxytocin and telling self from other.', zh: '参与写过一篇 fMRI 论文，研究催产素如何影响区分自我与他人。' },
+    { en: 'Every car in Skill Jam is a real skill; longer names, longer cars.', zh: '技能停车场里的每辆车都是一项真实的技能，名字越长车越长。' },
+    { en: 'The names in the Agent Bricks wall are all home-made agent skills.', zh: '智能体打砖块墙上的名字，都是自己写的 Agent 技能。' }
   ];
 
   // How long a fact stays up: a moment to notice it, then its reading time

@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title data-en="Automatic Differentiation Toolbox - Yuanchen Wang" data-zh="自动微分工具箱 - 王元辰">Automatic Differentiation Toolbox - Yuanchen Wang</title>
-  <meta name="description" content="A forward-mode automatic differentiation package built by a five-person Python team. I implemented core dual-number operations and led quality assurance." data-zh="自动微分工具箱：由五人团队开发的前向模式自动微分 Python 包，通过运算符重载和对偶数传播，在运行时为普通 Python 代码计算精确导数。我负责核心自动微分功能与质量保证。" />
+  <meta name="description" content="A forward-mode automatic differentiation package built by a five-person Python team. Individual contributions: core dual-number operations and leading quality assurance." data-zh="自动微分工具箱：由五人团队开发的前向模式自动微分 Python 包，通过运算符重载和对偶数传播，在运行时为普通 Python 代码计算精确导数。个人负责核心自动微分功能与质量保证。" />
   <meta name="page-title" content="Automatic Differentiation Toolbox" data-zh="自动微分工具箱" />
   <link rel="icon" type="image/png" href="../images/wyc.png" />
   <link rel="preload" href="../fonts/bebas-neue-latin.woff2" as="font" type="font/woff2" crossorigin />
@@ -51,13 +51,13 @@
             <div>
               <h3><span data-lang="en">Why</span><span data-lang="zh">为什么做</span></h3>
               <p class="meta"><span data-lang="en">Derivatives turn up all over optimization, machine learning, and scientific computing, but the usual ways to compute them have drawbacks. Numerical differentiation depends on a delicate step-size choice, and symbolic differentiation can produce unwieldy expressions.</span><span data-lang="zh">优化、机器学习和科学计算都要用到导数，但常见的求法各有毛病：数值微分的步长很难选，符号微分容易生成一大串表达式。</span></p>
-              <p class="meta"><span data-lang="en">We wanted a small, readable tool that computes exact derivatives at runtime, so you can differentiate ordinary Python code without working through the chain rule by hand.</span><span data-lang="zh">我们想做一个小巧、好读的工具，在运行时算出精确导数，普通 Python 代码直接就能求导，不用手推链式法则。</span></p>
+              <p class="meta"><span data-lang="en">The goal was a small, readable tool that computes exact derivatives at runtime, so you can differentiate ordinary Python code without working through the chain rule by hand.</span><span data-lang="zh">目标是做一个小巧、好读的工具，在运行时算出精确导数，普通 Python 代码直接就能求导，不用手推链式法则。</span></p>
             </div>
 
             <div>
               <h3><span data-lang="en">What</span><span data-lang="zh">做了什么</span></h3>
               <p class="meta"><span data-lang="en">A forward-mode automatic differentiation (AD) package for Python, built by a 5-person team. It evaluates functions you define and returns their derivatives by passing dual numbers through overloaded operators and elementary functions.</span><span data-lang="zh">一个前向模式自动微分（AD）Python 包，由 5 人团队开发。它对用户自定义的函数求值，让对偶数经过重载的运算符和基本函数，从而得到导数。</span></p>
-          <p class="meta"><span data-lang="en">We focused on a clean API, reliable numerical behavior, and a test-first workflow that kept the code maintainable.</span><span data-lang="zh">开发时我们看重 API 简洁、数值可靠，并且先写测试，让代码好维护。</span></p>
+          <p class="meta"><span data-lang="en">The team focused on a clean API, reliable numerical behavior, and a test-first workflow that kept the code maintainable.</span><span data-lang="zh">开发时看重 API 简洁、数值可靠，并且先写测试，让代码好维护。</span></p>
               <p class="pill-list"><span class="pill">Python</span><span class="pill">Forward-mode AD</span><span class="pill">Dual Numbers</span><span class="pill">Operator Overloading</span><span class="pill">Unit Testing</span><span class="pill">PyPI</span></p>
             </div>
           </div>
@@ -65,8 +65,8 @@
 
         <section class="project-block">
           <h3><span data-lang="en">How</span><span data-lang="zh">如何实现</span></h3>
-          <h4><span data-lang="en">My contributions (Core AD + QA)</span><span data-lang="zh">我的贡献（核心自动微分与质量保证）</span></h4>
-          <p class="meta"><span data-lang="en">I implemented key pieces of the forward-mode engine and led QA, so the package stayed correct as we added features.</span><span data-lang="zh">我实现了前向模式引擎的关键部分，也负责 QA，保证功能越加越多时结果依然正确。</span></p>
+          <h4><span data-lang="en">Contributions (Core AD + QA)</span><span data-lang="zh">个人贡献（核心自动微分与质量保证）</span></h4>
+          <p class="meta"><span data-lang="en">Implemented key pieces of the forward-mode engine and led QA, so the package stayed correct as features were added.</span><span data-lang="zh">实现了前向模式引擎的关键部分，也负责 QA，保证功能越加越多时结果依然正确。</span></p>
           <div class="two-col">
             <div>
               <ul>

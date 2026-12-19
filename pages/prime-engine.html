@@ -40,8 +40,8 @@
           <div class="two-col">
             <div>
               <h3><span data-lang="en">What</span><span data-lang="zh">做了什么</span></h3>
-              <p class="meta"><span data-lang="en">I modified and extended Prime Engine, a compact C++ game engine made for gameplay and rendering experiments.</span><span data-lang="zh">Prime Engine 是一款用来做玩法和渲染实验的精简 C++ 游戏引擎，我在它上面修改和扩展了好几个底层系统。</span></p>
-              <p class="meta"><span data-lang="en">I implemented several engine-level systems:</span><span data-lang="zh">我实现了这些引擎级系统：</span></p>
+              <p class="meta"><span data-lang="en">This project modifies and extends Prime Engine, a compact C++ game engine made for gameplay and rendering experiments.</span><span data-lang="zh">Prime Engine 是一款用来做玩法和渲染实验的精简 C++ 游戏引擎，这个项目在它上面修改和扩展了好几个底层系统。</span></p>
+              <p class="meta"><span data-lang="en">These engine-level systems were added:</span><span data-lang="zh">实现了这些引擎级系统：</span></p>
               <ul>
                 <li data-lang="en">View frustum culling for rendering optimization</li>
                 <li data-lang="zh">用于渲染优化的视锥剔除</li>
@@ -54,13 +54,13 @@
                 <li data-lang="en">Debug visualization tools for bounding volumes and animation state</li>
                 <li data-lang="zh">包围体与动画状态的调试可视化工具</li>
               </ul>
-              <p class="meta"><span data-lang="en">To add these without disrupting the existing architecture, I first needed a working understanding of the engine&rsquo;s component system, event system, and scene graph.</span><span data-lang="zh">要在引擎内部动手，得先摸清它的组件系统、事件系统和场景图，才能加新功能又不破坏原有架构。</span></p>
+              <p class="meta"><span data-lang="en">Adding these without disrupting the existing architecture first took a working understanding of the engine&rsquo;s component system, event system, and scene graph.</span><span data-lang="zh">要在引擎内部动手，得先摸清它的组件系统、事件系统和场景图，才能加新功能又不破坏原有架构。</span></p>
             </div>
 
             <div>
               <h3><span data-lang="en">Main Achievements</span><span data-lang="zh">主要成果</span></h3>
               <ul>
-                <li data-lang="en">Learned my way around a substantial C++ codebase, a custom game engine, and extended it.</li>
+                <li data-lang="en">Learned and extended a substantial C++ codebase, a custom game engine.</li>
                 <li data-lang="zh">读懂并扩展了一套规模不小的 C++ 自研引擎代码。</li>
                 <li data-lang="en">Implemented view frustum culling for rendering optimization.</li>
                 <li data-lang="zh">实现了视锥剔除，减少渲染开销。</li>
@@ -92,7 +92,7 @@
           <h3><span data-lang="en">How</span><span data-lang="zh">如何实现</span></h3>
 
           <h4><span data-lang="en">Frustum Culling</span><span data-lang="zh">视锥剔除</span></h4>
-          <p class="meta"><span data-lang="en">To cut unnecessary rendering work, I implemented view frustum culling with bounding boxes.</span><span data-lang="zh">为了少渲染看不见的东西，我用包围盒做了视锥剔除。</span></p>
+          <p class="meta"><span data-lang="en">To cut unnecessary rendering work, the engine now culls meshes outside the view frustum, using their bounding boxes.</span><span data-lang="zh">为了少渲染看不见的东西，用包围盒做了视锥剔除。</span></p>
           <p class="meta"><span data-lang="en">Pipeline:</span><span data-lang="zh">步骤：</span></p>
           <ul>
             <li data-lang="en">Compute the world-space bounding box of each mesh instance.</li>
@@ -104,7 +104,7 @@
             <li data-lang="en">If all corners lie outside any plane, the object is marked as culled and skipped during rendering.</li>
             <li data-lang="zh">如果所有顶点都在某一个平面之外，就把物体标记为剔除，渲染时跳过。</li>
           </ul>
-          <p class="meta"><span data-lang="en">I also drew the bounding boxes in a debug view, to check the culling by eye. When many objects were outside the camera view, culling substantially reduced the number submitted to the renderer.</span><span data-lang="zh">我还加了包围盒的调试绘制，用眼睛就能检查剔除对不对。视野外的物体很多时，送进渲染器的数量明显减少。</span></p>
+          <p class="meta"><span data-lang="en">A debug view draws the bounding boxes, so the culling can be checked by eye. When many objects were outside the camera view, culling substantially reduced the number submitted to the renderer.</span><span data-lang="zh">另外加了包围盒的调试绘制，用眼睛就能检查剔除对不对。视野外的物体很多时，送进渲染器的数量明显减少。</span></p>
 
           <div class="diagram-card">
             <h3><span data-lang="en">Frustum Culling Pipeline</span><span data-lang="zh">视锥剔除流程</span></h3>
@@ -180,7 +180,7 @@
           </article>
 
           <h4><span data-lang="en">Physics and Collision System</span><span data-lang="zh">物理与碰撞系统</span></h4>
-          <p class="meta"><span data-lang="en">I implemented a simple collider system with sphere and box colliders attached to game objects.</span><span data-lang="zh">我实现了一个简单的碰撞体系统，游戏对象上可以挂球体或盒体碰撞器。</span></p>
+          <p class="meta"><span data-lang="en">A simple collider system supports sphere and box colliders attached to game objects.</span><span data-lang="zh">实现了一个简单的碰撞体系统，游戏对象上可以挂球体或盒体碰撞器。</span></p>
           <p class="meta"><span data-lang="en">Each frame:</span><span data-lang="zh">每一帧：</span></p>
           <ul>
             <li data-lang="en">Colliders update their world-space position from the owning object's transform.</li>
@@ -288,7 +288,7 @@
           </article>
 
           <h4><span data-lang="en">Animation Blending</span><span data-lang="zh">动画混合</span></h4>
-          <p class="meta"><span data-lang="en">I extended the soldier's animation state machine with several blending modes, chosen at spawn via an <code>npcType</code> value from Lua. The skeleton is split into an upper body (joints 2-37) and a lower body (joints 38-47), so clips can drive different parts at once.</span><span data-lang="zh">我给士兵的动画状态机加了几种混合模式，生成时由 Lua 传入的 <code>npcType</code> 决定用哪种。骨架分成上半身（关节 2-37）和下半身（关节 38-47），不同片段可以同时驱动不同部位。</span></p>
+          <p class="meta"><span data-lang="en">The soldier&rsquo;s animation state machine gained several blending modes, chosen at spawn via an <code>npcType</code> value from Lua. The skeleton is split into an upper body (joints 2-37) and a lower body (joints 38-47), so clips can drive different parts at once.</span><span data-lang="zh">给士兵的动画状态机加了几种混合模式，生成时由 Lua 传入的 <code>npcType</code> 决定用哪种。骨架分成上半身（关节 2-37）和下半身（关节 38-47），不同片段可以同时驱动不同部位。</span></p>
           <ul>
             <li data-lang="en">Full-body blend: two clips mixed by a weighting factor (for example, idle and run at 0.5 each).</li>
             <li data-lang="zh">全身混合：按权重混合两个片段（例如待机和奔跑各占 0.5）。</li>
@@ -297,7 +297,7 @@
             <li data-lang="en">Additive blend: a clip is layered <em>over</em> the existing pose and doesn&rsquo;t replace it.</li>
             <li data-lang="zh">叠加混合：把片段<em>叠加</em>在现有姿势之上，不替换原来的姿势。</li>
           </ul>
-          <p class="meta"><span data-lang="en">For additive motion, I added an <code>ADDITIVE</code> slot flag. The additive pass computes each joint&rsquo;s rotational delta from the clip&rsquo;s reference pose (frame 0), then premultiplies that quaternion into the joint&rsquo;s local transform. The base motion stays intact with the extra movement layered on top, for example a lower-body run combined with upper-body shooting.</span><span data-lang="zh">为了做叠加动作，我加了一个 <code>ADDITIVE</code> 槽位标志。叠加阶段先算出每个关节相对片段参考姿势（第 0 帧）的旋转增量（只含旋转的四元数），再左乘到关节的局部变换上。基础动作保持不变，额外动作叠在上面，比如下半身奔跑、上半身射击，就能边跑边瞄准。</span></p>
+          <p class="meta"><span data-lang="en">Additive motion uses a new <code>ADDITIVE</code> slot flag. The additive pass computes each joint&rsquo;s rotational delta from the clip&rsquo;s reference pose (frame 0), then premultiplies that quaternion into the joint&rsquo;s local transform. The base motion stays intact with the extra movement layered on top, for example a lower-body run combined with upper-body shooting.</span><span data-lang="zh">为了做叠加动作，新加了一个 <code>ADDITIVE</code> 槽位标志。叠加阶段先算出每个关节相对片段参考姿势（第 0 帧）的旋转增量（只含旋转的四元数），再左乘到关节的局部变换上。基础动作保持不变，额外动作叠在上面，比如下半身奔跑、上半身射击，就能边跑边瞄准。</span></p>
 
           <div class="diagram-card">
             <h3><span data-lang="en">Animation Blending Modes</span><span data-lang="zh">动画混合模式</span></h3>
@@ -365,12 +365,12 @@
           </article>
 
           <h4><span data-lang="en">Hierarchical Culling: Static and Dynamic BVHs</span><span data-lang="zh">层级式剔除：静态与动态 BVH</span></h4>
-          <p class="meta"><span data-lang="en">I extended frustum culling with a bounding volume hierarchy managed by a central <code>CullingManager</code>. A few AABB-frustum tests are now enough to reject large groups of objects, so the engine no longer tests every mesh individually. Each instance is classified as static or dynamic.</span><span data-lang="zh">我在视锥剔除上加了一套包围体层级（BVH），由统一的 <code>CullingManager</code> 管理。现在只要做几次 AABB 与视锥的测试，就能排除一大批物体，不用逐个网格去测。每个实例会归为静态或动态。</span></p>
+          <p class="meta"><span data-lang="en">On top of frustum culling there is now a bounding volume hierarchy managed by a central <code>CullingManager</code>. A few AABB-frustum tests are enough to reject large groups of objects, so the engine no longer tests every mesh individually. Each instance is classified as static or dynamic.</span><span data-lang="zh">在视锥剔除上又加了一套包围体层级（BVH），由统一的 <code>CullingManager</code> 管理。现在只要做几次 AABB 与视锥的测试，就能排除一大批物体，不用逐个网格去测。每个实例会归为静态或动态。</span></p>
           <ul>
             <li data-lang="en">Static BVH: built once through recursive median splits along the widest centroid axis, with each leaf holding no more than eight instances. Traversal prunes entire subtrees whose bounds miss the frustum.</li>
             <li data-lang="zh">静态 BVH：只构建一次，沿质心分布最广的轴递归做中位数划分，每个叶节点最多 8 个实例。遍历时，包围盒不在视锥内的子树会整棵跳过。</li>
-            <li data-lang="en">Dynamic BVH: rebuilt every frame for moving objects. To stress-test it, I spawned many small meshes with simple random movement. Their centroids are normalized, encoded as 30-bit Morton codes (Z-order), sorted, and split at the midpoint, which makes for a linear, cache-friendly construction.</li>
-            <li data-lang="zh">动态 BVH：针对会动的物体，每帧重建。为了给它加压测试，我生成了大量随机移动的小网格。质心归一化后编码成 30 位 Morton 码（Z 序），排序后从中点划分，是一种线性、对缓存友好的构建方式。</li>
+            <li data-lang="en">Dynamic BVH: rebuilt every frame for moving objects, and stress-tested with many small meshes moving at random. Their centroids are normalized, encoded as 30-bit Morton codes (Z-order), sorted, and split at the midpoint, which makes for a linear, cache-friendly construction.</li>
+            <li data-lang="zh">动态 BVH：针对会动的物体，每帧重建，并用大量随机移动的小网格做过压力测试。质心归一化后编码成 30 位 Morton 码（Z 序），排序后从中点划分，是一种线性、对缓存友好的构建方式。</li>
           </ul>
           <p class="meta"><span data-lang="en">The static tree gives tighter partitions for buildings and terrain, while the Morton-code rebuild is cheap enough to run every frame for many moving units. Z-order keeps objects that are close in space adjacent in memory, so construction and traversal access nodes almost linearly and stay cache-friendly. Both approaches are roughly <em>O(n log n)</em>, dominated by sorting.</span><span data-lang="zh">静态树给建筑和地形的划分更紧；Morton 码重建足够便宜，哪怕很多物体在动，也能每帧跑一次。Z 序让空间上挨得近的物体在内存里也挨着，构建和遍历几乎是按顺序访问节点，对缓存很友好。两种方法大约都是 <em>O(n log n)</em>，主要花在排序上。</span></p>
 

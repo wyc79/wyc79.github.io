@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title data-en="3D Rendering Project - Yuanchen Wang" data-zh="3D 渲染项目 - 王元辰">3D Rendering Project - Yuanchen Wang</title>
-  <meta name="description" content="3D Rendering Project: a Unity URP terrain transformation system in HLSL, with Worley and Perlin-style noise lava-crack shaders, world-space spherical reveal masks, and MaterialPropertyBlock-driven effects." data-zh="3D 渲染项目：在 Unity URP 中用 HLSL 实现的实时小行星撞击。我负责其中的地形变换系统，包括基于 3D Worley 与 Perlin 风格噪声的熔岩裂缝着色器、世界空间球形显现遮罩，以及由 MaterialPropertyBlock 驱动的特效。南加州大学 CSCI 580 三维图形与渲染课程期末项目。" />
+  <meta name="description" content="3D Rendering Project: a Unity URP terrain transformation system in HLSL, with Worley and Perlin-style noise lava-crack shaders, world-space spherical reveal masks, and MaterialPropertyBlock-driven effects." data-zh="3D 渲染项目：在 Unity URP 中用 HLSL 实现的实时小行星撞击。个人负责其中的地形变换系统，包括基于 3D Worley 与 Perlin 风格噪声的熔岩裂缝着色器、世界空间球形显现遮罩，以及由 MaterialPropertyBlock 驱动的特效。南加州大学 CSCI 580 三维图形与渲染课程期末项目。" />
   <meta name="page-title" content="3D Rendering Project" data-zh="3D 渲染项目" />
   <link rel="icon" type="image/png" href="../images/wyc.png" />
   <link rel="preload" href="../fonts/bebas-neue-latin.woff2" as="font" type="font/woff2" crossorigin />
@@ -46,8 +46,8 @@
           <div class="two-col">
             <div>
               <h3><span data-lang="en">Why</span><span data-lang="zh">为什么做</span></h3>
-              <p class="meta"><span data-lang="en">I wanted hands-on experience with real-time rendering, beyond "using shaders": how to combine procedural textures, custom shading, and world-space masks into a VFX sequence that reads clearly.</span><span data-lang="zh">我想真正动手做一次实时渲染，不停留在“会用着色器”：怎样把程序化纹理、自定义着色和世界空间遮罩组合成一段看得明白的特效。</span></p>
-              <p class="meta"><span data-lang="en">This was my final project for CSCI 580: 3D Graphics and Rendering (USC, Fall 2025). The course covered offline and real-time rendering, including rasterization, shading, procedural noise, and graphics-pipeline concepts.</span><span data-lang="zh">这是南加州大学 CSCI 580“三维图形与渲染”课程（2025 年秋季）的期末项目。课程涵盖离线与实时渲染技术，包括光栅化、着色、程序化噪声和图形管线。</span></p>
+              <p class="meta"><span data-lang="en">This project was hands-on practice with real-time rendering, beyond "using shaders": how to combine procedural textures, custom shading, and world-space masks into a VFX sequence that reads clearly.</span><span data-lang="zh">做这个项目，是为了真正动手做一次实时渲染，不停留在“会用着色器”：怎样把程序化纹理、自定义着色和世界空间遮罩组合成一段看得明白的特效。</span></p>
+              <p class="meta"><span data-lang="en">This was the final project for CSCI 580: 3D Graphics and Rendering (USC, Fall 2025). The course covered offline and real-time rendering, including rasterization, shading, procedural noise, and graphics-pipeline concepts.</span><span data-lang="zh">这是南加州大学 CSCI 580“三维图形与渲染”课程（2025 年秋季）的期末项目。课程涵盖离线与实时渲染技术，包括光栅化、着色、程序化噪声和图形管线。</span></p>
             </div>
 
             <div>
@@ -60,15 +60,15 @@
 
         <section class="project-block">
           <h3><span data-lang="en">How</span><span data-lang="zh">如何实现</span></h3>
-          <h4><span data-lang="en">My contributions (Terrain Transformation)</span><span data-lang="zh">我的贡献（地形变换）</span></h4>
-          <p class="meta"><span data-lang="en">I owned the terrain transformation system: the look of the lava and cracks, and the reveal/fade logic that lets the shockwave "paint" the ground as it expands.</span><span data-lang="zh">整个地形变换系统由我负责：熔岩和裂缝的外观，以及冲击波扩张时把地面“画”出来的显现/淡出逻辑。</span></p>
+          <h4><span data-lang="en">Contribution (Terrain Transformation)</span><span data-lang="zh">个人贡献（地形变换）</span></h4>
+          <p class="meta"><span data-lang="en">The whole terrain transformation system: the look of the lava and cracks, and the reveal/fade logic that lets the shockwave "paint" the ground as it expands.</span><span data-lang="zh">负责整个地形变换系统：熔岩和裂缝的外观，以及冲击波扩张时把地面“画”出来的显现/淡出逻辑。</span></p>
           <div class="two-col">
             <div>
               <ul>
                 <li data-lang="en">Procedural lava &amp; cracks shader (HLSL): Built a terrain material that blends from normal ground to molten lava using 3D Worley noise for organic crack boundaries.</li>
                 <li data-lang="zh">程序化熔岩与裂缝着色器（HLSL）：做了一个地形材质，从普通地面过渡到熔岩，用 3D Worley 噪声生成自然的裂缝边界。</li>
-                <li data-lang="en">Corner rounding for Worley junctions: Standard Worley borders can create sharp, unnatural corners at cell junctions. I used the third-nearest distance (F3) to compute a corner metric and widen cracks near junctions, which gives rounded lava "veins."</li>
-                <li data-lang="zh">Worley 交界处的圆角：标准 Worley 边界在单元交界处会出现尖锐、不自然的拐角。我用第三近距离（F3）算出一个拐角度量，把交界附近的裂缝加宽，得到圆润的熔岩“脉络”。</li>
+                <li data-lang="en">Corner rounding for Worley junctions: Standard Worley borders can create sharp, unnatural corners at cell junctions. Here the third-nearest distance (F3) gives a corner metric that widens cracks near junctions, which makes rounded lava "veins."</li>
+                <li data-lang="zh">Worley 交界处的圆角：标准 Worley 边界在单元交界处会出现尖锐、不自然的拐角。这里用第三近距离（F3）算出一个拐角度量，把交界附近的裂缝加宽，得到圆润的熔岩“脉络”。</li>
                 <li data-lang="en">Surface micro-detail: Added controllable normal perturbation (Worley + Perlin-style noise), so the surface responds better to light and doesn't look flat or plastic.</li>
                 <li data-lang="zh">表面微观细节：加入可控的法线扰动（Worley 与 Perlin 风格噪声），表面不再发平、像塑料，受光也更自然。</li>
               </ul>
@@ -106,7 +106,7 @@
 
           <div class="panel">
             <h4><span data-lang="en">Team system context</span><span data-lang="zh">团队系统背景</span></h4>
-            <p class="meta"><span data-lang="en">This was a 4-person project. I worked on the terrain transformation; the full sequence also includes:</span><span data-lang="zh">这是一个 4 人项目。我负责地形变换，整段序列里还有：</span></p>
+            <p class="meta"><span data-lang="en">This was a 4-person project. Besides the terrain transformation, the full sequence includes:</span><span data-lang="zh">这是一个 4 人项目。除了地形变换，整段序列里还有：</span></p>
             <ul>
               <li data-lang="en">Procedural asteroid generation (vertex displacement + heightfield-driven normals)</li>
               <li data-lang="zh">程序化小行星生成（顶点位移与高度场驱动的法线）</li>
@@ -150,10 +150,10 @@
             <div class="panel">
               <h4><span data-lang="en">Limitations &amp; next steps</span><span data-lang="zh">局限与后续计划</span></h4>
               <ul>
-                <li data-lang="en">The micro-normal detail was hard to balance; in the final render we reduced the detail scale to avoid noisy lighting. Next, I’d tune a sharper normal pattern that still reads cleanly in motion.</li>
-                <li data-lang="zh">微观法线细节很难调：最终渲染里我们降低了细节强度，免得光照太杂。下一步我想试试更锐利、动起来也看得清的法线图案。</li>
-                <li data-lang="en">I’d also like to add a small “art direction” panel (crack width, junction rounding strength, lava pulse speed) so it’s faster to iterate.</li>
-                <li data-lang="zh">我还想加一个小的“美术调控”面板（裂缝宽度、交界圆角强度、熔岩脉动速度），调起来更快。</li>
+                <li data-lang="en">The micro-normal detail was hard to balance; the final render uses a smaller detail scale to avoid noisy lighting. The next step is a sharper normal pattern that still reads cleanly in motion.</li>
+                <li data-lang="zh">微观法线细节很难调：最终渲染降低了细节强度，免得光照太杂。下一步想试试更锐利、动起来也看得清的法线图案。</li>
+                <li data-lang="en">A small “art direction” panel (crack width, junction rounding strength, lava pulse speed) would also make it faster to iterate.</li>
+                <li data-lang="zh">还想加一个小的“美术调控”面板（裂缝宽度、交界圆角强度、熔岩脉动速度），调起来更快。</li>
               </ul>
             </div>
           </div>

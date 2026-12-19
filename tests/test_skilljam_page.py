@@ -205,7 +205,7 @@ class Published(unittest.TestCase):
 
     def test_write_up_sections(self):
         html = WRITEUP.read_text(encoding="utf-8")
-        for heading in ("What", "How it&rsquo;s built", "My contributions", "Highlights",
+        for heading in ("What", "How it&rsquo;s built", "Contributions", "Highlights",
                         "Flip Card Mini Game", "Stone EXP"):
             self.assertIn('<span data-lang="en">' + heading + "</span>", html)
 
