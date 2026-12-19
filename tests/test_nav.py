@@ -1,6 +1,6 @@
-"""Section order: the masthead index (page-header.js), the landing menu
-(p3-menu.js) and each page's section number agree, and pages with a mini
-game are marked with a "*"."""
+"""Section order: the masthead's list (page-header.js) and the landing menu
+(p3-menu.js) agree, pages with a mini game are marked with a "*", and each
+page's title can draw its wedge."""
 
 import re
 import unittest
@@ -29,11 +29,16 @@ class Navigation(unittest.TestCase):
             name = re.search(r"id: '(\w+)'", row).group(1)
             self.assertEqual("game: true" in row, name in GAMES, name)
 
-    def test_section_numbers_match_the_order(self):
-        for i, name in enumerate(ORDER, 1):
+    def test_wedge_titles_carry_their_own_text(self):
+        # The white letters on the wedge are drawn from data-t (styles.css), so it must match.
+        for name in ORDER:
             with self.subTest(page=name):
                 html = (ROOT / "pages" / (name + ".html")).read_text(encoding="utf-8")
-                self.assertRegex(html, r'class="page-section" data-index="%02d"' % i)
+                title = re.search(r'<h2 class="wedge-title">(.*?)</h2>', html).group(1)
+                spans = re.findall(r'<span data-lang="(\w+)" data-t="([^"]+)">([^<]+)</span>', title)
+                self.assertEqual([s[0] for s in spans], ["en", "zh"])
+                for _, copy, text in spans:
+                    self.assertEqual(copy, text)
 
     def test_each_game_is_titled_as_a_mini_game(self):
         # Where it is played, and on the Mini Games write-up; one spelling throughout.

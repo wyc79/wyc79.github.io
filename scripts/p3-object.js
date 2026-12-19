@@ -18,7 +18,6 @@
   if (!figure) return;
   var launcher = figure.querySelector('.p3-stone');
   var canvas = figure.querySelector('canvas');
-  var indexEl = figure.querySelector('.p3-object-index');
   var nameEl  = figure.querySelector('.p3-object-name');
 
   // ---------------------------------------------------------------- states
@@ -63,8 +62,6 @@
   var FLICK_MIN     = 1.5;   // rows/s; slower releases keep the highlighted row
   var SETTLE_S      = 0.22;  // release to rest, no overshoot
 
-  function pad(n) { return (n < 10 ? '0' : '') + n; }
-
   // ---------------------------------------------------------------- stone
   var stone = null;
   function fallback() {
@@ -100,7 +97,6 @@
   window.addEventListener('p3-select', function (e) {
     var d = e.detail || {};
     var first = !ids;
-    if (indexEl) indexEl.textContent = d.ordinal ? pad(d.ordinal) + ' / ' + pad(d.sections) : '↗';
     if (nameEl)  nameEl.textContent  = d.label || '';
     if (!stone) return;
 

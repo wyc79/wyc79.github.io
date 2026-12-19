@@ -29,7 +29,7 @@
   }
 
   // Moves nodes rather than restyling them, so reading and tab order follow
-  // what is on screen; the card numbers (a CSS counter) follow too.
+  // what is on screen.
   function apply(role) {
     var order = ORDERS[role] || DEFAULT;
     for (var j = 0; j < order.length; j++) {

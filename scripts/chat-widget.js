@@ -203,8 +203,8 @@
   }
   var STR = {
     en: {
-      askBtn: '✦ ASK AI',
-      askLabel: 'ASK AI',
+      askBtn: 'Ask AI',
+      askLabel: 'Ask AI',
       openAria: 'Ask AI about YC',
       panelAria: 'Chat with an AI about YC',
       header: 'Ask about YC',
@@ -255,7 +255,7 @@
       warming: 'Waking the server up — the first question can take a moment',
     },
     zh: {
-      askBtn: '✦ 问 AI',
+      askBtn: '问 AI',
       askLabel: '问 AI',
       openAria: '问 AI：关于王元辰',
       panelAria: '与 AI 聊王元辰的作品集',
@@ -971,13 +971,13 @@
   }
 
   function injectStyles() {
-    // Presentation follows the site's Swiss tokens (styles.css); the
+    // Presentation follows the site's tokens (styles.css); the
     // fallbacks keep it legible on a page that does not load styles.css.
     var INK = 'var(--ink,#111)', PAPER = 'var(--paper,#F2F0E9)', INK2 = 'var(--ink-2,#5C5A55)';
-    var RULE = 'var(--rule-soft,rgba(17,17,17,.18))', ACCENT = 'var(--accent-ui,#A51C30)';
+    var RULE = 'var(--rule-soft,rgba(17,17,17,.16))', FIRM = 'var(--rule-firm,rgba(17,17,17,.45))', ACCENT = 'var(--accent-ui,#A51C30)';
     var FONT = 'var(--font,"Inter","Helvetica Neue",Helvetica,Arial,"Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif)';
-    var LABEL = 'font-weight:700;font-size:11px;line-height:1;letter-spacing:.08em;text-transform:uppercase;';
-    var CHIP = 'font:inherit;font-size:.72rem;color:' + INK + ';border:1px solid ' + RULE + ';border-radius:0;' +
+    var LABEL = 'font-weight:600;font-size:13px;line-height:1.2;';
+    var CHIP = 'font:inherit;font-size:.8125rem;color:' + INK + ';border:1px solid ' + RULE + ';border-radius:0;' +
       'padding:.2rem .55rem;cursor:pointer;background:transparent;';
     var css = [
       '.ycchat-btn{position:fixed;left:1.1rem;bottom:1.1rem;z-index:1200;border:1px solid ' + INK + ';',
@@ -1000,12 +1000,23 @@
       '.ycchat-btn.is-stone:hover .ycchat-btn-label{text-decoration:underline;text-decoration-color:' + ACCENT + ';text-underline-offset:.35em;}',
       '.ycchat-btn.is-stone:focus-visible{outline:none;}',
       '.ycchat-btn.is-stone:focus-visible .ycchat-btn-label{outline:2px solid ' + ACCENT + ';outline-offset:2px;}',
-      '@media (max-width:640px){.ycchat-btn.is-stone canvas{width:68px;height:68px;margin-top:-7px;clip-path:inset(14% 0);}}',
+      // Narrow or portrait screens have no margin to hold the stone: it sits on
+      // a paper disc in the lower right (the label stays as the button's
+      // aria-label) and steps aside while the page is read downwards (.is-away).
+      '@media (max-width:1023px),(orientation:portrait){',
+      '.ycchat-btn.is-stone{left:auto;right:calc(1rem + env(safe-area-inset-right,0px));bottom:calc(1rem + env(safe-area-inset-bottom,0px));',
+      ' width:60px;height:60px;justify-content:center;border:1px solid ' + RULE + ';border-radius:50%;background:' + PAPER + ';pointer-events:auto;',
+      ' transition:transform .2s cubic-bezier(.22,1,.36,1),opacity .2s;}',
+      '.ycchat-btn.is-stone:hover{background:' + PAPER + ';}',
+      '.ycchat-btn.is-stone canvas{width:56px;height:56px;margin:0;clip-path:none;}',
+      '.ycchat-btn.is-stone .ycchat-btn-label{display:none;}',
+      '.ycchat-btn.is-stone:focus-visible{outline:2px solid ' + ACCENT + ';outline-offset:2px;}',
+      '.ycchat-btn.is-stone.is-away:not(:focus-visible){transform:translateY(5rem);opacity:0;pointer-events:none;}}',
       '.ycchat-panel{position:fixed;left:1.1rem;bottom:4.4rem;z-index:1200;width:min(400px,calc(100vw - 2rem));',
       ' height:min(560px,calc(100vh - 7rem));display:flex;flex-direction:column;background:' + PAPER + ';',
-      ' color:' + INK + ';border:1px solid ' + INK + ';border-radius:0;',
+      ' color:' + INK + ';border:1px solid ' + FIRM + ';border-radius:0;',
       ' box-shadow:none;overflow:hidden;font:14px/1.5 ' + FONT + ';}',
-      '.ycchat-head{display:flex;align-items:center;gap:.5rem;padding:.7rem .9rem;border-bottom:1px solid ' + INK + ';}',
+      '.ycchat-head{display:flex;align-items:center;gap:.5rem;padding:.7rem .9rem;border-bottom:1px solid ' + RULE + ';}',
       '.ycchat-head b{' + LABEL + '}',
       '.ycchat-rolechip{margin-left:auto;' + CHIP + '}',
       '.ycchat-rolechip:hover{border-color:' + INK + ';}',
@@ -1020,7 +1031,7 @@
       '.ycchat-body{flex:1;overflow-y:auto;padding:.9rem;display:flex;flex-direction:column;gap:.75rem;}',
       '.ycchat-msg{max-width:88%;padding:.55rem .75rem;border-radius:0;white-space:pre-wrap;word-wrap:break-word;}',
       '.ycchat-msg.user{align-self:flex-end;background:' + INK + ';color:' + PAPER + ';}',
-      '.ycchat-msg.bot{align-self:flex-start;background:transparent;border-left:1px solid ' + INK + ';padding-left:.75rem;}',
+      '.ycchat-msg.bot{align-self:flex-start;background:transparent;border-left:1px solid ' + FIRM + ';padding-left:.75rem;}',
       '.ycchat-msg.note{align-self:stretch;background:none;color:' + INK2 + ';font-size:.78rem;padding:0;}',
       '.ycchat-srcs{align-self:flex-start;display:flex;flex-direction:column;max-width:88%;border-top:1px solid ' + RULE + ';}',
       '.ycchat-src{display:block;text-decoration:none;border:0;border-bottom:1px solid ' + RULE + ';border-radius:0;padding:.45rem 0;',
@@ -1029,16 +1040,16 @@
       '.ycchat-src b{color:' + INK + ';display:block;font-size:.8rem;}',
       '.ycchat-src span{color:' + INK2 + ';display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}',
       '.ycchat-roles{display:flex;flex-direction:column;padding:.4rem 0;}',
-      '.ycchat-role{border:0;border-top:1px solid ' + INK + ';border-radius:0;background:transparent;color:' + INK + ';',
+      '.ycchat-role{border:0;border-top:1px solid ' + RULE + ';border-radius:0;background:transparent;color:' + INK + ';',
       ' padding:.6rem 0;cursor:pointer;text-align:left;font:inherit;}',
-      '.ycchat-role:last-child{border-bottom:1px solid ' + INK + ';}',
+      '.ycchat-role:last-child{border-bottom:1px solid ' + RULE + ';}',
       '.ycchat-role:hover b{color:' + ACCENT + ';}',
       '.ycchat-role b{display:block;} .ycchat-role span{color:' + INK2 + ';font-size:.78rem;}',
       '.ycchat-starters{display:flex;flex-wrap:wrap;gap:.35rem;}',
       '.ycchat-starter{' + CHIP + 'font-size:.75rem;padding:.3rem .6rem;text-align:left;}',
       '.ycchat-starter:hover{border-color:' + INK + ';}',
-      '.ycchat-foot{display:flex;padding:.7rem;border-top:1px solid ' + INK + ';}',
-      '.ycchat-in{flex:1;min-width:0;border:1px solid ' + INK + ';border-right:0;border-radius:0;padding:.5rem .7rem;font:inherit;',
+      '.ycchat-foot{display:flex;padding:.7rem;border-top:1px solid ' + RULE + ';}',
+      '.ycchat-in{flex:1;min-width:0;border:1px solid ' + FIRM + ';border-right:0;border-radius:0;padding:.5rem .7rem;font:inherit;',
       ' background:transparent;color:' + INK + ';}',
       '.ycchat-in:focus-visible{outline:2px solid ' + ACCENT + ';outline-offset:-2px;}',
       '.ycchat-send{border:1px solid ' + INK + ';background:' + INK + ';color:' + PAPER + ';border-radius:0;',
@@ -1657,6 +1668,19 @@
     }
   }
 
+  // Narrow screens only (the CSS ignores .is-away elsewhere): the floating
+  // stone leaves while the page scrolls down and returns on the way up, at the
+  // end of the page, or with the chat open.
+  function stepAside() {
+    var last = window.scrollY;
+    window.addEventListener('scroll', function () {
+      var y = window.scrollY, end = y + window.innerHeight >= document.documentElement.scrollHeight - 80;
+      if (Math.abs(y - last) < 8 && !end) return;
+      els.btn.classList.toggle('is-away', y > last && !end && !state.open);
+      last = y;
+    }, { passive: true });
+  }
+
   function init() {
     loadSession(); // TODO#3: restore per-role transcripts + session id for this tab
     injectStyles();
@@ -1668,6 +1692,7 @@
       els.side = own.getAttribute('data-ycchat-side') || 'left';
     } else {
       buildLauncher();
+      stepAside();
     }
     els.btn.setAttribute('aria-expanded', 'false');
     els.btn.setAttribute('aria-haspopup', 'dialog');

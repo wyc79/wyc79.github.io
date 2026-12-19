@@ -240,7 +240,8 @@
     function updateStyles() {
       rows.forEach(function (entry, i) {
         var dist = Math.abs(i - active);
-        var opacity = (i === active) ? 1 : Math.max(0.18, 1 - dist * 0.38);
+        // Rows fade with distance, but never past readable (3:1 on both grounds).
+        var opacity = (i === active) ? 1 : Math.max(0.7, 1 - dist * 0.1);
         entry.row.style.setProperty('--p3-idle-opacity', opacity);
         if (i === active) entry.row.classList.add('active');
         else              entry.row.classList.remove('active');
@@ -256,14 +257,11 @@
     //             pointer); equal to index for every other source. The stone
     //             aims straight for it while the titles step there.
     //   ids     - the row order, so the object never keeps its own copy.
-    // Site sections are numbered 01..06; the external GITHUB row is not.
-    var sections = ITEMS.filter(function (item) { return !item.external; }).length;
     var ids = ITEMS.map(function (item) { return item.id; });
     function announce(source, settled) {
       var item = rows[active].item;
       window.dispatchEvent(new CustomEvent('p3-select', { detail: {
         id: item.id, index: active, goal: goal, total: rows.length, ids: ids,
-        ordinal: item.external ? 0 : active + 1, sections: sections,
         label: labelFor(item), source: source, settled: settled
       } }));
     }
@@ -397,13 +395,6 @@
   }
 
   function init() {
-    if (!document.getElementById('p3-bebas-font')) {
-      var link = document.createElement('link');
-      link.id = 'p3-bebas-font';
-      link.rel = 'stylesheet';
-      link.href = 'https://fonts.googleapis.com/css2?family=Bebas+Neue&display=swap';
-      document.head.appendChild(link);
-    }
     var root = document.querySelector('.p3-root');
     if (root) buildMenu(root);
   }

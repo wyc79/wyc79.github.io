@@ -51,11 +51,6 @@ class AgentsPage(unittest.TestCase):
         ])
         self.assertEqual(sum(len(g[2]) for g in got), len(items(self.HTML)))   # every skill is in a group
 
-    def test_numbering_runs_on_across_the_groups(self):
-        css = (PAGE.parents[1] / "styles.css").read_text(encoding="utf-8")
-        self.assertIn("#agents { counter-reset: agent; }", css)
-        self.assertNotRegex(css, r"\.agent-(list|group)[^{]*\{[^}]*counter-reset")
-
     def test_description_mentions_the_new_skills(self):
         meta = re.search(r'<meta name="description" content="([^"]+)" data-zh="([^"]+)"', self.HTML)
         self.assertIn("past self", meta.group(1))

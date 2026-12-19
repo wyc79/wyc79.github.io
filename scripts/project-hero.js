@@ -1,6 +1,6 @@
 // Project detail banner enhancements, shared by every page that has a
 // <section class="project-hero">:
-//   1. Injects a "← 01 Projects" back link above the title.
+//   1. Injects a "← Projects" back link above the title.
 //   2. Builds a compact sticky bar that freezes to the top of the viewport once
 //      the big banner scrolls out of view - a back arrow, then
 //      "GameName - role · role · role". Bilingual: it clones the
@@ -43,7 +43,7 @@
     var titleEl = hero.querySelector('.project-hero__title');
     var roleEl = hero.querySelector('.project-hero__meta-item'); // first = Role/职责
 
-    // 1. Back link above the title, numbered like the masthead's section index.
+    // 1. Back link above the title.
     if (!hero.querySelector('.project-hero__back')) {
       var back = document.createElement('a');
       back.className = 'project-hero__back';
@@ -54,8 +54,7 @@
       back.setAttribute('title', 'Back to Projects');
       back.innerHTML =
         '<span aria-hidden="true">' + ARROW + '</span>' +
-        '<span class="project-hero__back-num">01</span>' +
-        '<span class="project-hero__back-label"><span data-lang="en">Projects</span><span data-lang="zh">项目</span></span>';
+        '<span><span data-lang="en">Projects</span><span data-lang="zh">项目</span></span>';
       hero.appendChild(back);
     }
 

@@ -190,7 +190,7 @@
 
   var TEXT = {
     en: {
-      title: 'Stone workshop', close: 'Close', lv: 'LV', perSec: '/S', stones: 'stones',
+      title: 'Stone workshop', close: 'Close', lv: 'Lv', perSec: '/s', stones: 'stones',
       expOf: 'EXP', breakdown: function (lv, tools) { return 'Level ' + lv + ' + tools ' + tools; },
       howTitle: 'How to earn',
       how: [
@@ -218,7 +218,7 @@
       srLabel: 'Stone EXP, open the workshop'
     },
     zh: {
-      title: '石坊', close: '关闭', lv: 'LV', perSec: '/秒', stones: '石头',
+      title: '石坊', close: '关闭', lv: 'Lv', perSec: '/秒', stones: '石头',
       expOf: '经验', breakdown: function (lv, tools) { return '等级 ' + lv + ' + 工具 ' + tools; },
       howTitle: '怎么获得',
       how: [
