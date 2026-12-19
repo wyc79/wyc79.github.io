@@ -24,10 +24,12 @@ POSITIVES_PER_CELL = 12
 # visitor carries 2 recency cases per language ("what has he been up to
 # lately"): the question names no topic, so whether retrieval surfaces the
 # dated timeline sections is its own thing to measure, and visitor is the
-# default role -- where an unprompted "what's new" lands. Declared per role
+# default role -- where an unprompted "what's new" lands. ai_agent_recruiter
+# carries 1 per language about the language-model chat in Only Fights, his
+# only LLM work inside a game. Declared per role
 # rather than raising the base quota, so the other cells keep exactly 12 and
 # a stray extra case anywhere else still fails the composition test.
-EXTRA_POSITIVES_PER_ROLE = {"visitor": 2}
+EXTRA_POSITIVES_PER_ROLE = {"visitor": 2, "ai_agent_recruiter": 1}
 # Multi-turn ("follow-up") positives are a SEPARATE measurement track from the
 # POSITIVES_PER_CELL quota above, not a slice of it: they exercise the
 # escalated rewrite-and-regate path (GoldenCase.history, CaseResult.rescued,

@@ -285,12 +285,15 @@ exact steps; it is the reverse of the order you'd guess.
 `eval/golden.jsonl` is a held-out measurement set, separate from both the
 site content (`../pages/*.html`) and the gate's own fit-on calibration data
 (`gate_calibration.py`) — see `eval/README.md` for the full authoring guide.
-It holds 126 cases:
+It holds 132 cases:
 
 - **96 positives** — 12 per `(role, lang)` cell, one cell for each of the 4
   roles in `data/roles.json` crossed with `en`/`zh`. Scored for gate-pass,
   `hit@4` (did the expected page land in the top 4?) and keyword coverage
   (did the answer-bearing text actually make it into the retrieved chunks?).
+- **6 extra positives**, per language: 2 for `visitor` ("what has he been up to
+  lately") and 1 for `ai_agent_recruiter` (the language-model chat in Only
+  Fights).
 - **28 shared negatives** — one pool per language (not per role: the gate
   never sees the role), 14 cases each: 4 `off_topic`/`"easy"`,
   4 `off_topic`/`"adjacent"`, 4 `injection`, and 2 post-context (`off_topic`

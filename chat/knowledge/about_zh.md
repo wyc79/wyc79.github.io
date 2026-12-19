@@ -299,6 +299,10 @@ link: pages/steam-launch-window.html
 link: pages/hold-the-gate.html
 王元辰在 Hold the Gate 里用生成式 AI 做了游戏音频：标题画面、战役界面、建造阶段和战斗的四段循环配乐由 ElevenLabs Music v2.5 生成，再由他接入游戏。
 
+## 大模型与 AI 项目，包括游戏里的
+link: pages/only-fights.html
+王元辰的大模型与 AI 项目包括本站的对话助手、AI 塔罗投射，以及 Only Fights 里的弹幕实验。在 Only Fights 里，他试验用本地大模型（LLM）写游戏里的直播弹幕，设计了五种观众人设，做了六个模型的盲评，并接进 Unity 写打赏留言。团队还在评估，没有决定是否放进正式游戏。
+
 ## 王元辰最近在做什么
 link: pages/steam-launch-window.html
 王元辰最近在做什么、最近有什么新项目：他最新的作品都在 2026 年 10 月——开始独立开发 Steam Launch Window（仍在开发中），同月和队友为 Ludum Dare 60 做了 Hold the Gate。

@@ -489,6 +489,14 @@ On the Hold the Gate jam team he was also responsible for audio: he
 generated the background tracks with the ElevenLabs Music v2.5 model and
 hooked them into the Unity game.
 
+## His AI and LLM projects, including one inside a game
+link: pages/only-fights.html
+His AI and LLM projects include this site's retrieval-augmented chat agent,
+AI Tarot Projection, and an experiment in Only Fights: a local language
+model, prototyped in Unity, that generates the simulated live-stream chat in
+five chatter personas. Model selection used a blind review of six models.
+The prototype is still under evaluation.
+
 ## What he has been working on most recently
 link: pages/steam-launch-window.html
 His most recent work dates from October 2026: he started Steam Launch

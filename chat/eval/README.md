@@ -40,7 +40,9 @@ One JSON object per line. Adding a case is a one-line diff.
 plus any per-role extras declared in `EXTRA_POSITIVES_PER_ROLE`. Today that is
 `visitor`'s 2 recency cases per language (`visitor-{en,zh}-13/14`, "what has he
 been up to lately"), which measure whether a topic-less question retrieves the
-dated timeline sections; visitor cells therefore hold 14.
+dated timeline sections; visitor cells therefore hold 14. It is also
+`ai_agent_recruiter`'s 1 case per language (`aiagent-{en,zh}-13`) about the
+language-model chat in Only Fights; those cells hold 13.
 Multi-turn positives (see below) are **not** part of this count — they are
 excluded from it deliberately, both in the dataset invariant
 (`test_positive_cells_have_the_right_composition`) and in

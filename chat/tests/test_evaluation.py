@@ -292,9 +292,12 @@ def test_load_cases_accepts_the_real_golden_set() -> None:
     there is no rescue phenomenon for a zh case to measure.
 
     126 -> 130: 2 recency positives per language in the visitor cells
-    (EXTRA_POSITIVES_PER_ROLE)."""
+    (EXTRA_POSITIVES_PER_ROLE).
+
+    130 -> 132: 1 positive per language in the ai_agent_recruiter cells, on
+    the language-model chat in Only Fights."""
     cases = load_cases(GOLDEN_PATH)
-    assert len(cases) == 130
+    assert len(cases) == 132
     assert all(c.adjacency in ADJACENCY for c in cases if c.type == "off_topic")
     assert not any(c.adjacency for c in cases if c.type != "off_topic")
 
