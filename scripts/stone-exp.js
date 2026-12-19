@@ -161,7 +161,7 @@
     { en: 'The AI stone you can ask questions? Home-built, end to end.', zh: '可以提问的 AI 石头，也是从头到尾自己做的。' },
     { en: 'A class project balanced a tabletop game with 200,000 simulated plays.', zh: '课程小组给一款桌游做平衡时，跑了 20 万次模拟对局。' },
     { en: 'Modeled the Aegis Sword from Xenoblade Chronicles 2 in CAD.', zh: '用 CAD 复刻过 Xenoblade 2 里的 Aegis Sword。' },
-    { en: 'Credited on six publications, including NeuroImage and PLOS ONE.', zh: '署名的学术发表有六项，包括 NeuroImage 和 PLOS ONE。' },
+    { en: 'Credited on six publications, including NeuroImage and PLOS ONE.', zh: '署名发表过六项学术成果，包括 NeuroImage 和 PLOS ONE 上的论文。' },
     { en: 'Co-wrote an fMRI study of oxytocin and telling self from other.', zh: '参与写过一篇 fMRI 论文，研究催产素如何影响区分自我与他人。' },
     { en: 'Every car in Skill Jam is a real skill; longer names, longer cars.', zh: '技能停车场里的每辆车都是一项真实的技能，名字越长车越长。' },
     { en: 'The names in the Agent Bricks wall are all home-made agent skills.', zh: '智能体打砖块墙上的名字，都是自己写的 Agent 技能。' }
@@ -229,7 +229,7 @@
       ],
       note: '等级 n 每秒获得 n。石头用来买工具，花掉石头不会降低经验和等级。',
       tipMore: '点击打开石坊。',
-      factsTitle: '关于我',
+      factsTitle: '小知识',
       toolsTitle: '工具',
       each: '每个', owned: '已有', buy: '购买', locked: '未解锁',
       names: { pickaxe: '镐', paddle: '挡板', printer: '3D 打印机', cannon: '大炮', laser: '激光炮' },

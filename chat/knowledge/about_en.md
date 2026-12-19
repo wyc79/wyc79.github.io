@@ -48,14 +48,14 @@ build log's `zh gate:` line, or `eval/README.md`'s Known Limits, which is kept
 current. When no zh gate ships, Chinese questions bypass the local gate via
 `cjk_bypass` and are guarded by the LLM system prompt instead.
 
-## Who this portfolio site is about
+## About Yuanchen Wang
 link: index.html
 The site belongs to Yuanchen Wang, credited in the page header as a game
 developer and a computer science master's student at USC. His work spans
 combat design, gameplay programming, and engine-level systems, and this chat
 widget is one of his own projects.
 
-## A short summary of his background
+## Background in brief
 link: index.html
 The page's own description calls him an aspiring game developer with a
 background in psychology, neuroscience, and biomedical informatics, now
@@ -68,7 +68,7 @@ psychology, went on to a biomedical informatics master's at Harvard Medical
 School, and only afterward started a computer science master's focused on
 games at USC.
 
-## A starting point for browsing his portfolio
+## Where to start
 link: pages/projects.html
 The projects page separates his shipped games from other related
 engineering work; among the shipped titles, Cemented Dreams carries the
@@ -80,26 +80,26 @@ link: index.html
 The landing page header carries direct contact links next to his name and
 logo: an email address, a LinkedIn profile, and a GitHub account.
 
-## His first fully solo-built game
+## First solo game
 link: pages/gyrotris.html
 Gyrotris was made entirely by him for Untitled Game Jam #100: he alone
 handled the design, the GDScript programming in Godot 4.3, and the pixel
 art assets, made in Piskel. It was his first complete shipped title.
 
-## Small interactive tools built into the site
+## Interactive tools on this site
 link: pages/toolbox.html
 The toolbox page hosts two utilities built directly into the site rather
 than linking out: a word cloud generator with adjustable word count and
 scaling, and a QR code generator with adjustable output size.
 
-## Degrees completed versus degrees in progress
+## Degrees completed and in progress
 link: pages/education.html
 He holds two completed bachelor's degrees from the University of
 Rochester — a B.S. in Brain & Cognitive Science and a B.A. in Psychology —
 plus a completed master's degree from Harvard Medical School, and is
 currently partway through a second, ongoing master's degree at USC.
 
-## Languages he speaks
+## Spoken languages
 link: pages/skills.html
 His skills page lists Chinese as a native language, English at a proficient
 level, and elementary Japanese and German.
@@ -116,14 +116,14 @@ He is enrolled in USC's Master of Science in Computer Science, Game
 Development track, running from August 2025 through May 2027, with
 coursework in 3-D graphics and rendering and in game engine development.
 
-## Project roles beyond designer and programmer
+## Other project roles
 link: pages/projects.html
-His project credits also include CAD Modeler on the Aegis Sword replica,
-Python Developer and QA Lead on the automatic differentiation toolbox, and
+His project credits also include Engineering Lead on Only Fights, CAD
+Modeler on the Aegis Sword replica, Python Developer and QA Lead on the automatic differentiation toolbox, and
 Producer on a studio game prototype, alongside his design and engineering
 roles.
 
-## The project where he holds the broadest design role
+## Broadest design role
 link: pages/cemented-dreams.html
 Cemented Dreams is where he holds the most design responsibility at once:
 he is credited as Combat Designer, Gameplay Engineer, and Level Designer on
@@ -144,13 +144,13 @@ rendering project, and the automatic differentiation toolbox are
 engineering-only pieces built as coursework or standalone systems rather
 than complete playable titles.
 
-## What the chat widget itself demonstrates about him
+## What this chat shows about his work
 link: index.html
 The chat assistant embedded on this site was designed and built by him end
 to end, so it doubles as a working sample of his applied AI and full-stack
 engineering rather than only a feature for visitors.
 
-## Combined design and engineering responsibilities on one project
+## Design and engineering on one project
 link: pages/cemented-dreams.html
 On Cemented Dreams he simultaneously held the Combat Designer, Gameplay
 Engineer, and Level Designer roles, building the core systems for the
@@ -180,7 +180,7 @@ He designed the Hive level in Cemented Dreams, where a mechanical growth
 spreading through the building tears open new entrances and forms
 traversal paths and combat arenas as it expands.
 
-## Iterating on prototypes through repeated playtests
+## Iterating through playtests
 link: pages/game-design-workshop.html
 In CTIN 488, USC's Game Design Workshop, he iterated on tabletop prototypes
 across weekly playtests, rewriting rules and pacing based on what confused
@@ -192,13 +192,13 @@ For the CTIN 488 final project, a social-hierarchy survival game, the team
 ran a balance pass supported by 200,000-trial simulations before adjusting
 the deck composition and win conditions.
 
-## Two studio prototypes chosen for a class showcase
+## Two prototypes chosen for class presentation
 link: pages/game-design-workshop.html
 Two of his three CTIN 488 studio projects, the Up the River variation and
 the bird-courtship bidding game Too Bird To Handle, were selected for
 in-class presentation.
 
-## Serving as producer on a studio team
+## Producer on a studio team
 link: pages/game-design-workshop.html
 His listed role on the CTIN 488 final project was Producer; the team
 credits him with helping lock the core loop, driving rulebook cleanup,
@@ -211,26 +211,26 @@ On Code Breaker he was the primary gameplay engineer, implementing the core
 combat systems and gameplay architecture for a Unity title centered on
 structured player decision-making.
 
-## Coding his own gameplay prototypes
+## Coding his own prototypes
 link: pages/skills.html
 He is not limited to paper design: his toolset includes C++, C#, and
 Blueprint, and Cemented Dreams shows him writing the underlying gameplay
 code himself rather than handing it to another engineer.
 
-## Removing off-screen geometry before rendering
+## View-frustum culling
 link: pages/prime-engine.html
 On Prime Engine he implemented view frustum culling: each mesh's
 world-space bounding box is tested against the camera's six frustum planes
 so objects outside the view are skipped before rendering.
 
-## A bounding volume hierarchy for large scenes
+## Bounding volume hierarchy for large scenes
 link: pages/prime-engine.html
 He extended frustum culling into a bounding volume hierarchy on Prime
 Engine, with a static tree built once via median splits for stationary
 geometry, and a dynamic tree rebuilt every frame from Morton-coded object
 positions for moving objects.
 
-## Collision response that keeps momentum along a surface
+## Collision and sliding response
 link: pages/prime-engine.html
 The physics he built for Prime Engine removes only the blocked component
 of a movement vector on contact, so the remaining motion keeps the object
@@ -266,25 +266,25 @@ link: pages/cemented-dreams.html
 Cemented Dreams was built in Unreal Engine 5, using a combination of C++
 gameplay code and Blueprint for its combat mechanics and player movement.
 
-## A tally of the engines he has used
+## Game engines he has used
 link: pages/skills.html
 His game-engine experience spans three engines: Unreal Engine 5, Unity, and
 Godot, with C# and C++ as his main gameplay-programming languages across
 them.
 
-## Languages he codes in outside of engines
+## Programming languages
 link: pages/skills.html
 His listed programming languages, outside what he uses inside engines,
 include Python, R, C, MATLAB, Java, and SQL, in addition to C++ and C#.
 
-## Formal algorithms coursework at Rochester
+## Algorithms coursework at Rochester
 link: pages/education.html
 His University of Rochester degrees (Aug 2017 – May 2021) carried a minor
 in computer science, with coursework spanning Discrete Mathematics, Data
 Structures & Algorithms, and Computation & Formal Systems — a theory
 foundation underneath his later hands-on engine work.
 
-## Courses touching AI and statistics
+## AI and statistics courses
 link: pages/education.html
 He took an Artificial Intelligence course as an undergraduate at Rochester
 and a Machine Learning course during his Harvard biomedical informatics
@@ -372,24 +372,24 @@ One of his earlier papers reports a pharmacological fMRI study on how
 oxytocin affects self/other distinction in the brain, methodology built on
 running actual imaging experiments rather than only reviewing literature.
 
-## A short jam-timeline programming project
+## Game jam programming
 link: pages/nothing-can-go-wrong.html
 On Nothing Can Go Wrong he was the primary programmer, implementing core
 gameplay systems and player control logic in Godot within a short
 game-jam development window.
 
-## A CAD replica of a game weapon
+## CAD replica of a game weapon
 link: pages/aegis-sword.html
 He modeled a detailed CAD replica of the Aegis Sword from Xenoblade
 Chronicles 2 in Onshape, as his final project for a solid-modeling course
 at the University of Rochester.
 
-## Where his solo puzzle game is playable
+## Where to play Gyrotris
 link: pages/gyrotris.html
 Gyrotris, the puzzle game he built solo, is published and playable on
 itch.io.
 
-## An LLM-guided reflection app he built solo
+## AI Tarot Projection in brief
 link: pages/ai-tarot-projection.html
 AI Tarot Projection is a browser app he designed and built alone in
 Aug-Sep 2026: three tarot cards go face down, the visitor says what they see
@@ -397,7 +397,7 @@ in each one, and an LLM reader hands their own words back in a new order.
 It is a reflection tool, not fortune-telling, and it is live at
 wyc79.github.io/ai-tarot-projection with the source on GitHub.
 
-## Bring-your-own-key privacy as an architectural property
+## Bring-your-own-key privacy
 link: pages/ai-tarot-projection.html
 The tarot app runs entirely in the browser on an API key the user
 supplies: no account, no server-side state, and the key travels in one
@@ -425,7 +425,7 @@ are static files with a schema validator, so changing how the reader
 sounds is a file save rather than a redeploy, and a fork can drop in its
 own deck.
 
-## What Steam Launch Window is
+## About Steam Launch Window
 link: pages/steam-launch-window.html
 Steam Launch Window is a tool he built alone, starting in October 2026, that
 helps indie developers pick a Steam launch week: given a game's Steam tags,
@@ -450,7 +450,7 @@ pattern only becomes advice when its interval excludes no effect and a
 permutation test agrees, and a placebo check showed most of the apparent
 busy-week penalty is general store crowding rather than the launch week.
 
-## What Hold the Gate is
+## About Hold the Gate
 link: pages/hold-the-gate.html
 Hold the Gate is a team game made for Ludum Dare 60, theme Old Tech, in
 Unity: the player is a defensive engineer who builds timber beam and panel
@@ -471,7 +471,7 @@ beams fail by tension, buckling, or side hits, shield panels wear out or
 tear off at overloaded joints, and the build is restored exactly after each
 test so a collapse can be studied and retried.
 
-## Where to find his videos
+## Videos
 link: index.html
 Besides email, LinkedIn and GitHub, the site header links to his Bilibili
 channel, where videos of his projects are posted.
@@ -489,7 +489,7 @@ On the Hold the Gate jam team he was also responsible for audio: he
 generated the background tracks with the ElevenLabs Music v2.5 model and
 hooked them into the Unity game.
 
-## His AI and LLM projects, including one inside a game
+## AI and LLM projects
 link: pages/only-fights.html
 His AI and LLM projects include this site's retrieval-augmented chat agent,
 AI Tarot Projection, and an experiment in Only Fights: a local language
@@ -497,28 +497,30 @@ model, prototyped in Unity, that generates the simulated live-stream chat in
 five chatter personas. Model selection used a blind review of six models.
 The prototype is still under evaluation.
 
-## What he has been working on most recently
-link: pages/steam-launch-window.html
-His most recent work dates from October 2026: he started Steam Launch
-Window that month and is still building it, and the same month he made
-Hold the Gate with a team for Ludum Dare 60.
+## Recent work
+link: pages/only-fights.html
+Most recently he has been engineering lead on Only Fights, a USC MFA team
+game in development since June 2026. In October 2026 he also started Steam
+Launch Window, which he is still building, and made Hold the Gate with a
+team for Ludum Dare 60.
 
 ## His projects in 2026
 link: pages/projects.html
 In 2026, while studying at USC, he finished Cemented Dreams and Prime
-Engine in May, built this site's chat agent, made AI Tarot Projection alone
-in August and September, then in October made Hold the Gate for Ludum Dare
+Engine in May, built this site's chat agent, has been engineering lead on
+Only Fights since June, made AI Tarot Projection alone in August and September, then in October made Hold the Gate for Ludum Dare
 60 and started Steam Launch Window.
 
 ## A timeline of his work so far
 link: pages/projects.html
 pinned: true
-In date order: Rochester bachelor's degrees 2017 to 2021, with the Aegis
-Sword CAD replica in spring 2021; Harvard biomedical informatics master's
-2021 to 2022, with the automatic differentiation toolbox in fall 2022;
-Gyrotris in October 2024; Nothing Can Go Wrong for Brackeys Game Jam 2025.1;
-USC computer science master's from August 2025; fall 2025: the 3D rendering
-project, the CTIN 488 game design workshop, and Codebreaker (September to
-December); Cemented Dreams, December 2025 to May 2026; Prime Engine, January
-to May 2026; this site's chat agent in 2026; AI Tarot Projection, August to
-September 2026; Hold the Gate and Steam Launch Window, October 2026.
+His education and projects in date order: Rochester bachelor's degrees 2017
+to 2021, with the Aegis Sword CAD replica in spring 2021; Harvard biomedical
+informatics master's 2021 to 2022, with the automatic differentiation
+toolbox in fall 2022; Gyrotris in October 2024; Nothing Can Go Wrong for
+Brackeys Game Jam 2025.1; USC computer science master's from August 2025;
+fall 2025: the 3D rendering project, the CTIN 488 game design workshop, and
+Codebreaker (September to December); Cemented Dreams, December 2025 to May
+2026; Prime Engine, January to May 2026; this site's chat agent in 2026; AI
+Tarot Projection, August to September 2026; Only Fights as engineering lead,
+June 2026 onward; Hold the Gate and Steam Launch Window, October 2026.
