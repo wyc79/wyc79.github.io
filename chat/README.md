@@ -45,6 +45,15 @@ change — read them straight from `data/meta.json` (`chunk_count`, `built_at`,
 quoted here; `eval/KNOWN_ISSUES.md` records the counts as of its most recent
 measurement.
 
+**A visitor can cut the connection on purpose.** The server button beside the panel's
+title shows what is known about the backend (connecting, online, not answering) and
+toggles a manual offline mode, so anyone can check that degraded mode really works. While
+it is on, the widget sends the backend nothing at all (`/`, `/embed`, `/chat` and `/log`
+are all skipped), analytics events drop the question text, and the choice lasts for the
+tab. It runs the same degraded path as an outage, with its own wording: in `STR`, a
+`<key>Cut` string replaces `<key>`. The ~23 MB model is offered for download only when
+it is not already in the browser's cache. Pressing the button again reconnects.
+
 **The chat knows which page you are on.** The widget sends the current page's
 site-relative url (`pages/skills.html`) with every `/chat` request, and the
 function appends up to `PAGE_CONTEXT_MAX` of that page's own chunks to the

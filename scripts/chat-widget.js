@@ -207,7 +207,7 @@
       askLabel: 'Ask AI',
       openAria: 'Ask AI about YC',
       panelAria: 'Chat with an AI about YC',
-      header: 'Ask about YC',
+      header: 'Ask AI',
       chooseRole: 'choose role',
       roleChipTitle: 'Change visitor role',
       closeAria: 'Close chat',
@@ -248,18 +248,41 @@
       offlineDeclined: 'No problem. Here are some pages to explore. Ask again anytime to turn on offline search.',
       clearLabel: 'Clear',
       clearTitle: 'Clear this conversation',
-      interrupted: 'That answer didn\'t finish because the page changed while it was loading. Ask again?',
+      interrupted: 'That last question didn\'t get an answer. Ask it again?',
       // No trailing ellipsis: the ycchat-dots class this bubble already has
       // animates one via CSS ::after, so a string that also ends in one
       // would render two.
       warming: 'Waking the server up. The first question can take a moment',
+      // The server button (serverStatus). The word shows only while cut off.
+      srvOn: 'Server online. Click to disconnect and try offline mode',
+      srvWait: 'Connecting to the server…',
+      srvDown: 'The server isn\'t answering. Click for offline mode',
+      srvOff: 'Disconnected. Click to reconnect',
+      srvOffWord: 'Offline',
+      backWait: 'Reconnecting to the server…',
+      backOn: 'Connected again. Answers come from the AI service.',
+      backDown: 'The server isn\'t answering yet. You can still ask, and the chat will try it again.',
+      cutIntro: 'You disconnected the chat server. Questions now stay in your browser.',
+      cutReady: 'Offline search is ready, and works even with no network at all. It finds the most relevant pages instead of writing an answer, and only understands English. Try one of these:',
+      cutFail: 'The offline search model didn\'t download. Check the network and try again.',
+      // <key>Cut replaces <key> after a deliberate disconnect (see t()): nothing
+      // is wrong with the service then, so nothing may say that it is.
+      degradedCJKCut: 'Offline search only understands English. Ask in English, or browse these pages:',
+      degradedLoadingCut: function (pct) { return 'Loading offline search (' + pct + '%)…'; },
+      degradedSourcesCut: 'From offline search, the pages closest to your question:',
+      degradedNoSourcesCut: 'Offline search can tell this is something the site covers, but no page matches closely enough. Here are some to browse:',
+      backendDownCut: 'Offline search couldn\'t load. Check the network and ask again, or reconnect with the server button above.',
+      offlineConsentCut: 'Offline mode needs a small search model (~23 MB) that isn\'t on this device yet. Download it now? It stays in the browser\'s cache.',
+      offlineUseCut: 'Download (~23 MB)',
+      offlineBrowseCut: 'Not now',
+      offlineDeclinedCut: 'No problem. Without it, offline mode can only point to these pages. Ask anything to get the download offer again, or reconnect with the server button above.',
     },
     zh: {
       askBtn: '问 AI',
       askLabel: '问 AI',
       openAria: '问 AI：关于王元辰',
       panelAria: '与 AI 聊王元辰的作品集',
-      header: '问问王元辰',
+      header: '问 AI',
       chooseRole: '选择身份',
       roleChipTitle: '切换访客身份',
       closeAria: '关闭聊天',
@@ -290,12 +313,33 @@
       offlineDeclined: '没问题，这里有一些页面可以看看。你随时可以再问一次来启用离线检索。',
       clearLabel: '清空',
       clearTitle: '清空当前对话',
-      interrupted: '上一个回答没能完成，因为加载时页面跳转了。要再问一次吗？',
+      interrupted: '上一个问题还没得到回答，要再问一次吗？',
       warming: '正在唤醒服务器，第一个问题可能要等一会儿',
+      srvOn: '服务器在线，点击断开，试试离线模式',
+      srvWait: '正在连接服务器…',
+      srvDown: '服务器没有回应，点击进入离线模式',
+      srvOff: '已断开，点击重新连接',
+      srvOffWord: '离线',
+      backWait: '正在重新连接服务器…',
+      backOn: '已重新连接，回答恢复由 AI 服务生成。',
+      backDown: '服务器还没有回应。可以照常提问，到时会再试一次。',
+      cutIntro: '已断开聊天服务器，现在起提问只留在你的浏览器里。',
+      cutReady: '离线检索准备好了，完全断网也能用。它只找出最相关的页面，不会写回答，而且只认英文问题。可以试试这些：',
+      cutFail: '离线检索模型没有下载成功，请检查网络后再试。',
+      degradedCJKCut: '离线检索只认英文问题。可以换成英文再问，或者先看看这些页面：',
+      degradedLoadingCut: function (pct) { return '正在加载离线检索（' + pct + '%）…'; },
+      degradedSourcesCut: '离线检索找到的、和你的问题最接近的页面：',
+      degradedNoSourcesCut: '离线检索判断本站有相关内容，但没有哪一页足够接近，可以先看看这些：',
+      backendDownCut: '离线检索没能加载出来。请检查网络后再问一次，或者点上面的服务器按钮重新连接。',
+      offlineConsentCut: '离线模式需要一个约 23 MB 的检索模型，这台设备上还没有。现在下载吗？下载后会留在浏览器缓存里。',
+      offlineUseCut: '下载（约 23 MB）',
+      offlineBrowseCut: '先不用',
+      offlineDeclinedCut: '没问题。不下载的话，离线模式只能给出这些页面。之后随便问个问题，就会再问你要不要下载；也可以点上面的服务器按钮重新连接。',
     },
   };
   function t(key) {
-    var v = (STR[lang()] || STR.en)[key];
+    var table = STR[lang()] || STR.en;
+    var v = (state.offline && table[key + 'Cut']) || table[key];
     if (v === undefined) v = STR.en[key];
     if (typeof v === 'function') return v.apply(null, Array.prototype.slice.call(arguments, 1));
     return v;
@@ -322,7 +366,9 @@
     loading: null, // Promise while core assets load
     extractorLoading: null, // Promise while the local model loads
     remoteEmbedDownAt: null, // ms timestamp of the last /embed give-up, or null
-    prewarmed: false, // prewarm() has fired this page load (at most once)
+    prewarmed: false, // prewarm() has fired this page load (at most once, or once per reconnect)
+    connecting: false, // a prewarm request is out: the server button shows its pending ring
+    offline: false, // the visitor cut the connection with the server button; kept for the tab
     backendWarm: false, // a /embed (or prewarm) has already succeeded this session -- gates the warming notice in send() (see WARMING_NOTICE_MS)
     busy: false,
     session: (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : String(Date.now()),
@@ -346,6 +392,7 @@
         v: 1,
         session: state.session,
         role: state.role,
+        offline: state.offline,
         transcripts: state.transcripts,
       }));
     } catch (e) { /* private mode / quota: memory just won't persist */ }
@@ -358,6 +405,7 @@
       if (data.session) state.session = data.session;
       state.transcripts = data.transcripts || {};
       state.role = data.role || null;
+      state.offline = !!data.offline;
       if (state.role && state.transcripts[state.role]) {
         state.history = state.transcripts[state.role].history || [];
       }
@@ -411,11 +459,13 @@
       if (e.type === 'user' || e.type === 'bot' || e.type === 'note') addMsg(e.type, e.text);
       else if (e.type === 'sources') addSources(e.results);
       else if (e.type === 'pagelinks') addPageLinks();
-      else if (e.type === 'starters' && state.roles && state.roles.roles[state.role]) addStarters(state.roles.roles[state.role]);
+      // Offline, offlineIntro() ends with starters of its own.
+      else if (e.type === 'starters' && !state.offline && state.roles && state.roles.roles[state.role]) addStarters(state.roles.roles[state.role]);
     });
     // Derived on replay, never pushed to the log: if the turn is later
     // completed in another tab or re-asked, the stored transcript stays clean.
     if (lastTurnInterrupted(tr.log)) addMsg('note', t('interrupted'));
+    if (state.offline) offlineIntro();
     els.body.scrollTop = els.body.scrollHeight;
   }
 
@@ -437,13 +487,15 @@
     if (typeof window.gtag === 'function') {
       window.gtag('event', 'chat_turn', {
         chat_role: record.role || '',
-        chat_mode: record.mode || '',
-        chat_question: (record.question || '').slice(0, 100),
+        // Disconnected on purpose: not an outage, and the visitor was told
+        // the question stays in the browser.
+        chat_mode: (state.offline ? 'manual-' : '') + (record.mode || ''),
+        chat_question: state.offline ? '' : (record.question || '').slice(0, 100),
       });
     }
     // Server-side logging: /chat turns are logged by the worker itself; send
     // the rest (retrieval-only turns, errors) to /log when a worker exists.
-    if (WORKER_URL && record.mode !== 'llm') {
+    if (WORKER_URL && !state.offline && record.mode !== 'llm') {
       try {
         fetch(WORKER_URL + '/log', {
           method: 'POST',
@@ -516,7 +568,18 @@
         },
       });
     })();
+    // A failed download must not be remembered as the answer to every retry.
+    state.extractorLoading.catch(function () { state.extractorLoading = null; });
     return state.extractorLoading;
+  }
+
+  // Whether the model is already on this device. transformers.js keeps what it
+  // loads in the Cache API under the file's own URL.
+  function modelDownloaded() {
+    if (state.extractor) return Promise.resolve(true);
+    if (!window.caches) return Promise.resolve(false);
+    var url = new URL(PREFIX + 'chat/models/' + MODEL_ID + '/onnx/model_quantized.onnx', window.location.href).href;
+    return window.caches.match(url).then(Boolean, function () { return false; });
   }
 
   // Embed `text` with the vendored in-browser model. Used only on the local
@@ -702,8 +765,15 @@
     if (state.offlineConsent === false) return offlineDeclined(thinking, record);
     if (state.offlineConsent === true) return runOfflineSearch(question, stripped, thinking, record);
 
-    thinking.classList.remove('ycchat-dots');
-    thinking.textContent = t('offlineConsent');
+    offerDownload(thinking, function () {
+      runOfflineSearch(question, stripped, thinking, record);
+    }, function () { offlineDeclined(thinking, record); });
+  }
+
+  // Ask before downloading the offline model, in the bubble `el`.
+  function offerDownload(el, accepted, declined) {
+    el.classList.remove('ycchat-dots');
+    el.textContent = t('offlineConsent');
     var choices = h('div', 'ycchat-starters');
     var yes = h('button', 'ycchat-starter', t('offlineUse'));
     var no = h('button', 'ycchat-starter', t('offlineBrowse'));
@@ -713,13 +783,15 @@
       state.offlineConsent = true;
       choices.remove();
       logTurn({ event: 'offline_consent', consent: true });
-      runOfflineSearch(question, stripped, thinking, record);
+      accepted();
     });
     no.addEventListener('click', function () {
-      state.offlineConsent = false;
+      // Someone who disconnected on purpose is asked again at the next
+      // question; in an outage the answer holds for the session.
+      state.offlineConsent = state.offline ? null : false;
       choices.remove();
       logTurn({ event: 'offline_consent', consent: false });
-      offlineDeclined(thinking, record);
+      declined();
     });
     choices.appendChild(yes);
     choices.appendChild(no);
@@ -814,6 +886,84 @@
       thinking.textContent = t('backendDown');
       pushLog({ type: 'bot', text: thinking.textContent });
       logTurn({ event: 'error', role: state.role, question: question, error: String(err2) });
+    }
+  }
+
+  // ── The server button ─────────────────────────────────────────────────
+  // In the header, beside the title: whether the backend is there, and a way
+  // to cut the connection and see that the chat still works without it.
+  //   on    it has answered, and not failed since
+  //   wait  a prewarm is out (a cold start takes seconds)
+  //   down  it did not answer
+  //   off   the visitor disconnected: no request goes to the backend at all
+  function serverStatus() {
+    if (state.offline) return 'off';
+    if (state.connecting) return 'wait';
+    return state.backendWarm && !remoteEmbedDown() ? 'on' : 'down';
+  }
+
+  function showServer() {
+    if (!els.server) return;
+    var s = serverStatus();
+    var tip = t({ on: 'srvOn', wait: 'srvWait', down: 'srvDown', off: 'srvOff' }[s]);
+    els.server.setAttribute('data-state', s);
+    els.server.setAttribute('data-tip', tip);
+    els.server.setAttribute('aria-label', tip);
+    els.server.disabled = state.busy; // not in the middle of an answer
+    els.serverWord.textContent = t('srvOffWord');
+    // The page chip is answered by the backend; offline there is nothing behind it.
+    els.pageActionBtn.style.display = s === 'off' ? 'none' : '';
+    if (els.backNote) els.backNote.textContent = t({ on: 'backOn', wait: 'backWait', down: 'backDown' }[s]);
+  }
+
+  function setOffline(off) {
+    state.offline = off;
+    state.offlineConsent = null;
+    state.remoteEmbedDownAt = null;
+    state.backendWarm = false;
+    state.prewarmed = false;
+    els.backNote = null;
+    saveSession();
+    if (state.roles) { if (state.role) renderLog(); else showRolePicker(); }
+    if (!off) {
+      els.backNote = addMsg('note', t('backWait'));
+      prewarm();
+    }
+    showServer();
+    logTurn({ event: off ? 'server_cut' : 'server_reconnect' });
+  }
+
+  // What the visitor sees on disconnecting, and again whenever the body is
+  // redrawn offline: where things stand, then the model - loaded if this
+  // device has it, offered as a download if not.
+  function offlineIntro() {
+    var el = els.offlineNote = addMsg('note', t('cutIntro'));
+    function current() { return state.offline && els.offlineNote === el; }
+    modelDownloaded().then(function (have) {
+      if (!current()) return;
+      var msg = addMsg('bot', '');
+      if (have || state.extractorLoading) return load(msg);
+      offerDownload(msg, function () { load(msg); }, function () {
+        msg.textContent = t('offlineDeclined');
+        addPageLinks();
+      });
+    });
+
+    function load(msg) {
+      msg.textContent = t('degradedLoading', 0);
+      Promise.all([loadDegradedGate(), loadDegradedChunks(), ensureExtractor(function (pct) {
+        if (current()) msg.textContent = t('degradedLoading', pct);
+      })]).then(function () {
+        if (!current()) return;
+        state.offlineConsent = true;
+        msg.textContent = t('cutReady');
+        if (state.role) addStarters(state.roles.roles[state.role]);
+      }, function () {
+        if (!current()) return;
+        state.offlineConsent = null;
+        offerDownload(msg, function () { load(msg); }, function () { addPageLinks(); });
+        msg.textContent = t('cutFail');
+      });
     }
   }
 
@@ -1000,6 +1150,10 @@
       '.ycchat-btn.is-stone:hover .ycchat-btn-label{text-decoration:underline;text-decoration-color:' + ACCENT + ';text-underline-offset:.35em;}',
       '.ycchat-btn.is-stone:focus-visible{outline:none;}',
       '.ycchat-btn.is-stone:focus-visible .ycchat-btn-label{outline:2px solid ' + ACCENT + ';outline-offset:2px;}',
+      // Chat open: the words are the panel's title now (labelToTitle).
+      '.ycchat-btn.is-stone[aria-expanded="true"] .ycchat-btn-label{visibility:hidden;}',
+      '.ycchat-btn.is-stone[aria-expanded="true"]:focus-visible{outline:2px solid ' + ACCENT + ';outline-offset:2px;}',
+      '.ycchat-fly{position:fixed;z-index:1201;margin:0;white-space:nowrap;pointer-events:none;color:' + INK + ';font-family:' + FONT + ';' + LABEL + '}',
       // Narrow or portrait screens have no margin to hold the stone: it sits on
       // a paper disc in the lower right (the label stays as the button's
       // aria-label) and steps aside while the page is read downwards (.is-away).
@@ -1017,8 +1171,28 @@
       ' color:' + INK + ';border:1px solid ' + FIRM + ';border-radius:0;',
       ' box-shadow:none;overflow:hidden;font:14px/1.5 ' + FONT + ';}',
       '.ycchat-head{display:flex;align-items:center;gap:.5rem;padding:.7rem .9rem;border-bottom:1px solid ' + RULE + ';}',
-      '.ycchat-head b{' + LABEL + '}',
-      '.ycchat-rolechip{margin-left:auto;' + CHIP + '}',
+      '.ycchat-head b{flex:none;' + LABEL + '}',
+      // The server button: outlined with a status mark while connected, lit
+      // and spelled out while the visitor has it disconnected.
+      '.ycchat-server{' + CHIP + 'position:relative;flex:none;display:flex;align-items:center;gap:.4rem;height:26px;padding:0 .4rem;}',
+      '.ycchat-server:hover{border-color:' + INK + ';}',
+      '.ycchat-server:disabled{cursor:default;border-color:' + RULE + ';}',
+      '.ycchat-server svg{display:block;}',
+      '.ycchat-server i{box-sizing:border-box;width:9px;height:9px;border-radius:50%;border:1.5px solid ' + INK2 + ';}',
+      '.ycchat-server[data-state="on"] i{background:#2F7D4A;background:light-dark(#2F7D4A,#6FC08A);border-color:transparent;}',
+      '.ycchat-server[data-state="wait"] i{width:13px;height:13px;margin:0 -2px;border-width:2px;border-color:' + RULE + ';border-top-color:' + ACCENT + ';animation:ycchat-spin .8s linear infinite;}',
+      '.ycchat-server span{display:none;}',
+      '.ycchat-server[data-state="off"]{background:' + ACCENT + ';border-color:' + ACCENT + ';color:' + PAPER + ';}',
+      '.ycchat-server[data-state="off"] i{display:none;}',
+      '.ycchat-server[data-state="off"] span{display:inline;font-weight:600;}',
+      '@keyframes ycchat-spin{to{transform:rotate(1turn)}}',
+      '@media (prefers-reduced-motion:reduce){.ycchat-server[data-state="wait"] i{animation-duration:2.4s;}}',
+      '.ycchat-server::after{content:attr(data-tip);position:absolute;left:-1px;top:calc(100% + 6px);z-index:2;width:max-content;max-width:15rem;',
+      ' padding:.35rem .55rem;background:' + INK + ';color:' + PAPER + ';font-size:.75rem;font-weight:400;line-height:1.4;text-align:left;',
+      ' visibility:hidden;opacity:0;transition:opacity .12s;pointer-events:none;}',
+      '.ycchat-server:focus-visible::after{visibility:visible;opacity:1;}',
+      '@media (hover:hover){.ycchat-server:hover::after{visibility:visible;opacity:1;}}',
+      '.ycchat-rolechip{margin-left:auto;' + CHIP + 'min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}',
       '.ycchat-rolechip:hover{border-color:' + INK + ';}',
       '.ycchat-actions{display:flex;align-items:center;gap:.5rem;padding:.45rem .9rem;',
       ' border-bottom:1px solid ' + RULE + ';}',
@@ -1123,6 +1297,7 @@
       wrap.appendChild(btn);
     });
     els.body.appendChild(wrap);
+    if (state.offline) offlineIntro();
     updateClearVisibility();
   }
 
@@ -1220,7 +1395,8 @@
     // clicking the chip and typing its label are no longer the same turn:
     // typing "What should I look at?" goes through the gate like any other
     // input, and the English gate refuses it.
-    (L(role, 'starters') || []).forEach(function (q) {
+    // Offline search only understands English, so offline they are too.
+    ((state.offline ? role.starters : L(role, 'starters')) || []).forEach(function (q) {
       var chip = h('button', 'ycchat-starter', q);
       chip.type = 'button';
       chip.addEventListener('click', function () { send(q); });
@@ -1236,6 +1412,7 @@
     els.input.value = '';
     state.busy = true;
     els.send.disabled = true;
+    showServer();
     addMsg('user', question);
     pushLog({ type: 'user', text: question }); // TODO#3: persist as it happens
     window.dispatchEvent(new CustomEvent('ycchat-send')); // the stone EXP bar pays for questions
@@ -1248,6 +1425,10 @@
       var stripped = stripName(question);
 
       var record = { event: 'turn', role: state.role, question: question };
+      if (state.offline) {
+        await degradedTurn(question, stripped, thinking, record);
+        return;
+      }
       var gateText = gateForm(question, stripped);
       var emb;
       // A slow first call is otherwise indistinguishable from a hung one --
@@ -1437,6 +1618,8 @@
     } finally {
       state.busy = false;
       els.send.disabled = false;
+      els.backNote = null; // the reconnect is old news once a question has run
+      showServer();
       els.input.focus();
     }
   }
@@ -1450,6 +1633,16 @@
     var head = h('div', 'ycchat-head');
     els.header = h('b', null, t('header'));
     head.appendChild(els.header);
+    if (WORKER_URL) {
+      els.server = h('button', 'ycchat-server');
+      els.server.type = 'button';
+      els.server.innerHTML = '<svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true">' +
+        '<path d="M1.7 2.2h12.6v4.6H1.7zM1.7 9.2h12.6v4.6H1.7zM4 4.5h1.6M4 11.5h1.6M8.6 4.5H12M8.6 11.5H12"/></svg><i aria-hidden="true"></i>';
+      els.serverWord = h('span', null, '');
+      els.server.appendChild(els.serverWord);
+      els.server.addEventListener('click', function () { setOffline(!state.offline); });
+      head.appendChild(els.server);
+    }
     els.roleChip = h('button', 'ycchat-rolechip', t('chooseRole'));
     els.roleChip.type = 'button';
     els.roleChip.title = t('roleChipTitle');
@@ -1510,6 +1703,7 @@
       e.stopPropagation();
     });
 
+    showServer();
     document.body.appendChild(els.panel);
     els.btn.setAttribute('aria-controls', els.panel.id);
 
@@ -1526,12 +1720,15 @@
   // this and failures are ignored -- a hint to the platform, not a request
   // we need answered.
   function prewarm() {
-    if (state.prewarmed || !WORKER_URL) return;
+    if (state.prewarmed || state.offline || !WORKER_URL) return;
     state.prewarmed = true;
+    state.connecting = true;
+    showServer();
     try {
       fetchWithTimeout(WORKER_URL + '/', { method: 'GET' }, EMBED_TIMEOUT_MS)
         .then(function (r) { if (r.res.ok) state.backendWarm = true; r.done(); })
-        .catch(function () {});
+        .catch(function () {})
+        .then(function () { state.connecting = false; showServer(); });
     } catch (e) { /* prewarming must never break the chat */ }
   }
 
@@ -1635,6 +1832,7 @@
       els.pageActionBtn.setAttribute('aria-label', t(pageAction().key + 'Aria'));
     }
     updateClearVisibility();
+    showServer();
     if (els.closeBtn) els.closeBtn.setAttribute('aria-label', t('closeAria'));
     els.input.placeholder = t('placeholder');
     els.send.textContent = t('send');
@@ -1668,6 +1866,28 @@
     }
   }
 
+  // Opening the chat takes "Ask AI" off the stone (CSS, by aria-expanded) and
+  // makes it the panel's title; a copy of the words travels between the two.
+  function labelToTitle() {
+    var label = els.btnLabel || els.btn.querySelector('.p3-stone-label');
+    if (!label || getComputedStyle(label).visibility !== 'hidden' || !els.header.animate) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    var from = label.getBoundingClientRect(), to = els.header.getBoundingClientRect();
+    if (!from.width) return; // narrow screens: the stone has no label
+    var copy = h('b', 'ycchat-fly', els.header.textContent);
+    copy.setAttribute('aria-hidden', 'true');
+    copy.style.left = to.left + 'px';
+    copy.style.top = to.top + 'px';
+    document.body.appendChild(copy);
+    els.header.style.visibility = 'hidden';
+    var dx = from.left + from.width / 2 - to.left - to.width / 2, dy = from.top + from.height / 2 - to.top - to.height / 2;
+    var done = function () { copy.remove(); els.header.style.visibility = ''; };
+    var flight = copy.animate([{ transform: 'translate(' + dx + 'px,' + dy + 'px)' }, { transform: 'none' }],
+      { duration: 360, easing: 'cubic-bezier(.22,1,.36,1)' });
+    flight.onfinish = flight.oncancel = done;
+    window.addEventListener('ycchat-change', function () { flight.cancel(); }, { once: true });
+  }
+
   // Narrow screens only (the CSS ignores .is-away elsewhere): the floating
   // stone leaves while the page scrolls down and returns on the way up, at the
   // end of the page, or with the chat open.
@@ -1699,6 +1919,7 @@
     els.btn.setAttribute('aria-label', t('openAria'));
     els.btn.addEventListener('click', toggle);
     window.addEventListener('yc-langchange', applyLang);
+    window.addEventListener('ycchat-change', function (e) { if (e.detail.open) labelToTitle(); });
     window.addEventListener('resize', function () { if (state.open) positionPanel(); });
   }
 

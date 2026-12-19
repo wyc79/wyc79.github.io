@@ -208,6 +208,20 @@ process.stdout.write(JSON.stringify({ before: before, launchers: document.body.c
         self.assertEqual(got["destroyed"], 1)
 
 
+class LabelMovesToTheTitle(unittest.TestCase):
+    """Opening the chat moves "Ask AI" from the stone to the panel's title."""
+
+    def test_the_title_is_the_label_in_both_languages(self):
+        labels = re.findall(r"askLabel: '([^']+)'", WIDGET)
+        self.assertEqual(labels, ["Ask AI", "问 AI"])
+        self.assertEqual(re.findall(r"\bheader: '([^']+)'", WIDGET), labels)
+
+    def test_an_open_chat_takes_the_label_off_the_stone_but_not_off_a_text_button(self):
+        css = (ROOT / "styles.css").read_text(encoding="utf-8")
+        self.assertIn(""".ycchat-btn.is-stone[aria-expanded="true"] .ycchat-btn-label{visibility:hidden;}""", WIDGET)
+        self.assertIn('.p3-object:not(.no-stone) .p3-stone[aria-expanded="true"] .p3-stone-label { visibility: hidden; }', css)
+
+
 RENDERER = (SCRIPTS / "stone-renderer.js").read_text(encoding="utf-8")
 
 

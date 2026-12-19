@@ -1905,6 +1905,9 @@ html[lang="zh"] .p3-label { line-height: 1.02; }
 }
 .p3-stone:focus-visible { outline: none; }
 .p3-stone:focus-visible .p3-stone-label { outline: 2px solid var(--accent-ui); outline-offset: 3px; }
+/* Chat open: the words are the panel's title now (chat-widget.js). */
+.p3-object:not(.no-stone) .p3-stone[aria-expanded="true"] .p3-stone-label { visibility: hidden; }
+.p3-object:not(.no-stone) .p3-stone[aria-expanded="true"]:focus-visible { outline: 2px solid var(--accent-ui); outline-offset: 3px; }
 /* No WebGL: the label becomes the site's usual text button, and the
    metadata drops back under it. */
 .p3-object.no-stone canvas { display: none; }

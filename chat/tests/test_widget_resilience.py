@@ -11,7 +11,13 @@ import re
 import pytest
 
 from portfolio_rag.config import settings
-from tests._node_harness import extract_js_function, extract_js_var, node_available, run_node_json
+from tests._node_harness import (
+    extract_js_function,
+    extract_js_object,
+    extract_js_var,
+    node_available,
+    run_node_json,
+)
 
 WIDGET_PATH = settings.site_root / "scripts" / "chat-widget.js"
 BACKEND_PATH = settings.chat_root / "functions" / "tencent" / "index.py"
@@ -598,20 +604,23 @@ def test_warming_notice_fires_well_before_the_embed_deadline_gives_up() -> None:
     assert warming_ms < embed_ms, "the warming notice must fire well before the deadline gives up"
 
 
-def _run_prewarm(worker_url_js: str, times: int) -> dict:
+def _run_prewarm(worker_url_js: str, times: int, offline_js: str = "false") -> dict:
     src = _widget_src()
     script = (
         "var calls = [];\n"
         "var WORKER_URL = " + worker_url_js + ";\n"
         "var EMBED_TIMEOUT_MS = " + extract_js_var(src, "EMBED_TIMEOUT_MS") + ";\n"
-        "var state = { prewarmed: false, backendWarm: false };\n"
+        "var state = { prewarmed: false, backendWarm: false, offline: " + offline_js + " };\n"
+        "var shown = [];\n"
+        "function showServer() { shown.push(state.connecting); }\n"
         "function fetchWithTimeout(url, opts, ms) {\n"
         "  calls.push({ url: url, ms: ms });\n"
         "  return Promise.resolve({ res: { ok: true }, done: function () {} });\n"
         "}\n"
         + extract_js_function(src, "function prewarm(") + "\n"
         + "\n".join(["prewarm();"] * times) + "\n"
-        "process.stdout.write(JSON.stringify({ count: calls.length, calls: calls }));\n"
+        "setTimeout(function () { process.stdout.write(JSON.stringify({\n"
+        "  count: calls.length, calls: calls, shown: shown, warm: state.backendWarm })); }, 20);\n"
     )
     return run_node_json(script)
 
@@ -649,6 +658,7 @@ def test_prewarm_swallows_a_rejected_fetch_without_an_unhandled_rejection() -> N
         "var WORKER_URL = 'http://example.invalid';\n"
         "var EMBED_TIMEOUT_MS = " + extract_js_var(src, "EMBED_TIMEOUT_MS") + ";\n"
         "var state = { prewarmed: false, backendWarm: false };\n"
+        "function showServer() {}\n"
         "function fetchWithTimeout() { return Promise.reject(new Error('down')); }\n"
         + extract_js_function(src, "function prewarm(") + "\n"
         "prewarm();\n"
@@ -841,3 +851,142 @@ def test_a_source_card_shows_a_score_only_when_one_was_measured() -> None:
     assert "(" not in recommended["tail"], (
         "a recommendation card has no score to report -- it must not render one"
     )
+
+
+# ── The server button: a visitor can cut the connection on purpose ────────
+
+
+@pytest.mark.skipif(not node_available(), reason="node not on PATH -- cannot execute the JS copy")
+def test_the_server_button_reports_only_what_is_known() -> None:
+    """"Online" must mean the backend answered, never an assumption: until it
+    has, the button shows that it is still connecting or got no answer."""
+    src = _widget_src()
+    script = (
+        "var REMOTE_DOWN_TTL_MS = " + extract_js_var(src, "REMOTE_DOWN_TTL_MS") + ";\n"
+        "var state;\n"
+        + extract_js_function(src, "function remoteEmbedDown(") + "\n"
+        + extract_js_function(src, "function serverStatus(") + "\n"
+        "function at(s) { state = s; return serverStatus(); }\n"
+        "process.stdout.write(JSON.stringify({\n"
+        "  waking: at({ connecting: true, backendWarm: false }),\n"
+        "  answered: at({ connecting: false, backendWarm: true }),\n"
+        "  noAnswer: at({ connecting: false, backendWarm: false }),\n"
+        "  failedSince: at({ connecting: false, backendWarm: true, remoteEmbedDownAt: Date.now() }),\n"
+        "  cut: at({ offline: true, connecting: true, backendWarm: true }),\n"
+        "}));\n"
+    )
+    assert run_node_json(script) == {
+        "waking": "wait", "answered": "on", "noAnswer": "down", "failedSince": "down", "cut": "off",
+    }
+
+
+@pytest.mark.skipif(not node_available(), reason="node not on PATH -- cannot execute the JS copy")
+def test_prewarm_shows_the_wait_and_then_the_result() -> None:
+    got = _run_prewarm("'http://example.invalid'", 1)
+
+    assert got["shown"] == [True, False], "pending while the request is out, settled after it"
+    assert got["warm"] is True
+
+
+@pytest.mark.skipif(not node_available(), reason="node not on PATH -- cannot execute the JS copy")
+def test_a_disconnected_visitor_never_wakes_the_backend() -> None:
+    assert _run_prewarm("'http://example.invalid'", 2, offline_js="true")["count"] == 0
+
+
+@pytest.mark.skipif(not node_available(), reason="node not on PATH -- cannot execute the JS copy")
+def test_a_disconnected_turn_is_not_logged_to_the_backend() -> None:
+    """The chat tells the visitor that questions stay in the browser. That
+    covers the backend's /log, and the question text analytics would get."""
+    src = _widget_src()
+    script = (
+        "var sent = [], ga = [];\n"
+        "var WORKER_URL = 'http://example.invalid';\n"
+        "var window = { location: { pathname: '/' }, gtag: function (a, b, p) { ga.push(p); } };\n"
+        "console.debug = function () {};\n"
+        "global.fetch = function (url) { sent.push(url); return Promise.resolve(); };\n"
+        "var state = { session: 's', offline: false };\n"
+        + extract_js_function(src, "function logTurn(") + "\n"
+        "logTurn({ mode: 'degraded-local', question: 'online question' });\n"
+        "state.offline = true;\n"
+        "logTurn({ mode: 'degraded-local', question: 'private question' });\n"
+        "process.stdout.write(JSON.stringify({ sent: sent, ga: ga }));\n"
+    )
+    got = run_node_json(script)
+
+    assert got["sent"] == ["http://example.invalid/log"], "only the connected turn may be sent"
+    assert got["ga"][0]["chat_question"] == "online question"
+    assert got["ga"][1]["chat_question"] == "", "the question text must not leave the browser"
+    assert got["ga"][0]["chat_mode"] != got["ga"][1]["chat_mode"], (
+        "a chosen disconnect must not look like an outage in analytics"
+    )
+
+
+@pytest.mark.skipif(not node_available(), reason="node not on PATH -- cannot execute the JS copy")
+def test_a_disconnected_question_is_answered_without_the_backend() -> None:
+    """Drive the REAL send(): while disconnected it must go straight to the
+    offline path, with no /embed or /chat attempt and no waking notice."""
+    src = _widget_src()
+    script = (
+        "var calls = [];\n"
+        "var WORKER_URL = 'http://example.invalid';\n"
+        "var WARMING_NOTICE_MS = 0;\n"
+        "var window = { dispatchEvent: function () {} };\n"
+        "function CustomEvent() {}\n"
+        "var els = { input: { value: '', focus: function () {} }, send: {} };\n"
+        "var state = { offline: true, role: 'visitor', history: [], meta: {}, backendWarm: false };\n"
+        "function addMsg() { return { classList: { add: function () {}, remove: function () {} } }; }\n"
+        "function pushLog() {}\n"
+        "function showServer() {}\n"
+        "function logTurn(r) { calls.push('log:' + r.event); }\n"
+        "function stripName() { return ''; }\n"
+        "function gateForm(q) { return q; }\n"
+        "function t(k) { calls.push('t:' + k); return k; }\n"
+        "function embedQuery() { calls.push('embed'); return Promise.resolve({ gate: { pass: true } }); }\n"
+        "function askWorker() { calls.push('chat'); return Promise.resolve({ answer: 'x' }); }\n"
+        "function degradedTurn(q) { calls.push('offline:' + q); return Promise.resolve(); }\n"
+        + extract_js_function(src, "async function send(") + "\n"
+        "send('What did he build?').then(function () {\n"
+        "  process.stdout.write(JSON.stringify({ calls: calls, busy: state.busy }));\n"
+        "});\n"
+    )
+    got = run_node_json(script)
+
+    assert got["calls"] == ["offline:What did he build?"]
+    assert got["busy"] is False
+
+
+@pytest.mark.skipif(not node_available(), reason="node not on PATH -- cannot execute the JS copy")
+def test_a_chosen_disconnect_is_never_described_as_an_outage() -> None:
+    """Every sentence that blames an unreachable service has a second wording
+    for a visitor who disconnected on purpose, and t() picks between them."""
+    src = _widget_src()
+    script = (
+        "var current = 'en';\n"
+        "var window = { YCI18N: { current: function () { return current; } } };\n"
+        "var state = { offline: false };\n"
+        "var STR = " + extract_js_object(src, "STR") + ";\n"
+        + extract_js_function(src, "function lang(") + "\n"
+        + extract_js_function(src, "function t(") + "\n"
+        "var out = {};\n"
+        "['en', 'zh'].forEach(function (l) {\n"
+        "  current = l; out[l] = {};\n"
+        "  Object.keys(STR.en).filter(function (k) { return !/Cut$/.test(k); }).forEach(function (k) {\n"
+        "    state.offline = false; var online = t(k, 1);\n"
+        "    state.offline = true; out[l][k] = [online, t(k, 1)];\n"
+        "  });\n"
+        "});\n"
+        "out.sameKeys = JSON.stringify(Object.keys(STR.en)) === JSON.stringify(Object.keys(STR.zh));\n"
+        "process.stdout.write(JSON.stringify(out));\n"
+    )
+    got = run_node_json(script)
+
+    assert got["sameKeys"], "every string needs both languages"
+    outage = re.compile(r"unreachable|暂时无法连接")
+    blamed = 0
+    for code in ("en", "zh"):
+        for key, (online, cut) in got[code].items():
+            if key in ("srvDown", "backDown"):
+                continue  # these report a real missing answer, whatever the mode
+            blamed += bool(outage.search(online))
+            assert not outage.search(cut), f"{code}.{key} blames an outage on a chosen disconnect: {cut!r}"
+    assert blamed >= 12, "the online wording must still say the service is unreachable"
