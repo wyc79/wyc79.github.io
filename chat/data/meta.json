@@ -6,10 +6,10 @@
   "chunks_file": "chunks_e5.json",
   "gate_remote": true,
   "gate_stat": "top",
-  "gate_threshold": 0.2029,
-  "gate_margin": 0.0168,
-  "built_at": "2026-12-19T21:27:54+00:00",
-  "index_version": "caab06b898f5",
+  "gate_threshold": 0.2024,
+  "gate_margin": 0.0151,
+  "built_at": "2026-12-21T10:24:09+00:00",
+  "index_version": "900545a9a094",
   "dim": 384,
-  "chunk_count": 618
+  "chunk_count": 668
 }

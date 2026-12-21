@@ -301,17 +301,29 @@ link: pages/hold-the-gate.html
 
 ## AI 与大模型项目
 link: pages/only-fights.html
-王元辰的大模型与 AI 项目包括本站的对话助手、AI 塔罗投射，以及 Only Fights 里的弹幕实验。在 Only Fights 里，他试验用本地大模型（LLM）写游戏里的直播弹幕，设计了五种观众人设，做了六个模型的盲评，并接进 Unity 写打赏留言。团队还在评估，没有决定是否放进正式游戏。
+王元辰的大模型与 AI 项目包括 PalimTeX（面向 Mac 和 VS Code 的本地优先 LaTeX 审阅工具）、本站的对话助手、AI 塔罗投射，以及 Only Fights 里的弹幕实验。在 Only Fights 里，他试验用本地大模型（LLM）写游戏里的直播弹幕，设计了五种观众人设，做了六个模型的盲评，并接进 Unity 写打赏留言。团队还在评估，没有决定是否放进正式游戏。
 
 ## 最近在做的项目
 link: pages/only-fights.html
-王元辰最近在做什么、最近有什么新项目：他最新的作品是 2026 年 10 月开始独立开发的 Steam Launch Window（仍在开发中），以及同月和队友为 Ludum Dare 60 做的 Hold the Gate；从 2026 年 6 月起，他还担任南加州大学 MFA 团队游戏 Only Fights 的工程负责人，项目也在开发中。
+王元辰最近在做什么、最近有什么新项目：他最新的作品是 2026 年 11 月开始独立开发的 PalimTeX，以及 2026 年 10 月开始的 Steam Launch Window 和为 Ludum Dare 60 做的 Hold the Gate；从 2026 年 6 月起，他还担任南加州大学 MFA 团队游戏 Only Fights 的工程负责人。
 
 ## 2026 年的项目
 link: pages/projects.html
-2026 年，王元辰一边在南加州大学读硕士，一边在 5 月完成了 Cemented Dreams 和 Prime Engine，做了本站的 AI 聊天助手；6 月起担任团队游戏 Only Fights 的工程负责人，至今仍在开发；8 到 9 月独立完成了 AI 塔罗投射；10 月为 Ludum Dare 60 做了 Hold the Gate，并开始开发 Steam Launch Window。
+2026 年，王元辰一边在南加州大学读硕士，一边在 5 月完成了 Cemented Dreams 和 Prime Engine，做了本站的 AI 聊天助手；6 月起担任团队游戏 Only Fights 的工程负责人；8 到 9 月独立完成了 AI 塔罗投射；10 月为 Ludum Dare 60 做了 Hold the Gate 并开始开发 Steam Launch Window；11 月起开始开发 PalimTeX，12 月发布 Mac 预览版 0.1.1。
+
+## PalimTeX 简介
+link: pages/palimtex.html
+PalimTeX 是王元辰从 2026 年 11 月起独立开发的本地优先 LaTeX 审阅工具，源码在 GitHub（wyc79/palimtex）。它直接打开本地论文文件夹，支持文档视图、SyncTeX PDF 视图和类似 Word 的修订模式，不上传云端。
+
+## PalimTeX Mac 应用与 VS Code 扩展
+link: pages/palimtex.html
+PalimTeX 同时提供独立的 Electron Mac 应用（Apple 芯片预览版 0.1.1）和 VS Code 扩展，共用同一个 TypeScript 核心（@palimtex/core）与 CLI。Mac 应用还内置了 Pi 智能体，API 密钥加密保存在 macOS 钥匙串里。
+
+## PalimTeX 的安全 AI 修订机制
+link: pages/palimtex.html
+在 PalimTeX 中，内置 Pi 智能体和配套 palimtex-review 技能的外部 Agent 通过结构化提案或隔离暂存区提交修改建议；在人工接受前，原稿的 .tex、.bib 和图片都不会改动，含 TODO 等备注的提案会被拒绝。
 
 ## 经历时间线
 link: pages/projects.html
 pinned: true
-王元辰的经历按时间顺序：2017–2021 年在罗切斯特大学读本科，2021 年春季做了 Aegis Sword CAD 复刻；2021–2022 年在哈佛医学院读生物医学信息学硕士，2022 年秋季做了自动微分工具；2024 年 10 月做了 Gyrotris；在 Brackeys Game Jam 2025.1 做了 Nothing Can Go Wrong；2025 年 8 月起在南加州大学读计算机硕士，2025 年秋季完成了 3D 渲染项目、CTIN 488 游戏设计工作坊和 Codebreaker（9 到 12 月）；2025 年 12 月到 2026 年 5 月做了 Cemented Dreams；2026 年 1 到 5 月做了 Prime Engine；2026 年做了本站的 AI 聊天助手；2026 年 6 月至今担任 Only Fights 的工程负责人；2026 年 8 到 9 月做了 AI 塔罗投射；2026 年 10 月做了 Hold the Gate，并开始开发 Steam Launch Window。
+王元辰的经历按时间顺序：2017–2021 年在罗切斯特大学读本科，2021 年春季做了 Aegis Sword CAD 复刻；2021–2022 年在哈佛医学院读生物医学信息学硕士，2022 年秋季做了自动微分工具；2024 年 10 月做了 Gyrotris；在 Brackeys Game Jam 2025.1 做了 Nothing Can Go Wrong；2025 年 8 月起在南加州大学读计算机硕士，2025 年秋季完成了 3D 渲染项目、CTIN 488 游戏设计工作坊和 Codebreaker（9 到 12 月）；2025 年 12 月到 2026 年 5 月做了 Cemented Dreams；2026 年 1 到 5 月做了 Prime Engine；2026 年做了本站的 AI 聊天助手；2026 年 6 月至今担任 Only Fights 的工程负责人；2026 年 8 到 9 月做了 AI 塔罗投射；2026 年 10 月做了 Hold the Gate，并开始开发 Steam Launch Window；2026 年 11 月起开发 PalimTeX（12 月发布 Mac 预览版 0.1.1）。

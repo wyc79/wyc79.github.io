@@ -20,7 +20,7 @@ class AgentsPage(unittest.TestCase):
             "then-me": "npx skills add https://github.com/wyc79/then-me-skill --skill '*'",
             "skill-skill": "npx skills add wyc79/skill-skill",
             "build-essential": "npx skills add wyc79/build-essential-skill",
-            "palimtex": "npx skills add wyc79/palimtex --skill palimtex-review",
+            "palimtex-review": "npx skills add wyc79/palimtex --skill palimtex-review",
         }
         found = {}
         for body in items(self.HTML):
@@ -46,7 +46,7 @@ class AgentsPage(unittest.TestCase):
         self.assertEqual(got, [
             ("Meta", "元技能", ["skill-skill", "build-essential", "agent-delegation"]),
             ("Problem solving", "解决问题", ["oa-practice", "code-winnow", "cheatsheet-creator", "research-viz",
-                                         "palimtex", "calendar-creator"]),
+                                         "palimtex-review", "calendar-creator"]),
             ("Exploring &amp; fun", "探索与趣味", ["then-me"]),
         ])
         self.assertEqual(sum(len(g[2]) for g in got), len(items(self.HTML)))   # every skill is in a group

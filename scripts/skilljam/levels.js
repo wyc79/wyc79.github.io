@@ -52,7 +52,7 @@
     spawners: [], fixedLanes: [], scripts: { loop: '', oneway: '' },
     lot: {
       width: 7, height: 6, cars: [
-        { skill: 'CSS', color: 'B', x: 2, y: 2, dir: 'E' },
+        { skill: 'CSS', color: 'B', x: 2, y: 2, dir: 'N' },
         { skill: 'Java', color: 'O', x: 5, y: 4, dir: 'N' },
         { skill: 'C', color: 'G', x: 5, y: 2, dir: 'N' },
         { skill: 'MATLAB', color: 'Y', x: 4, y: 1, dir: 'W' },

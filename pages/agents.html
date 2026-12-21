@@ -243,28 +243,28 @@
 
             <details class="agent-item">
               <summary>
-                <a class="agent-name" href="https://github.com/wyc79/palimtex" target="_blank" rel="noopener">palimtex</a>
+                <a class="agent-name" href="https://github.com/wyc79/palimtex" target="_blank" rel="noopener">palimtex-review</a>
                 <span class="agent-pitch">
-                  <span data-lang="en">Review LaTeX papers in VS Code with Word-style Track Changes; agents comment and suggest edits, and nothing changes until you accept.</span>
-                  <span data-lang="zh">在 VS Code 里用类似 Word 修订的方式审阅 LaTeX 论文；Agent 可以批注、提出修改建议，但在你接受之前，原稿一个字都不会变。</span>
+                  <span data-lang="en">Teach coding agents to review LaTeX papers through the <code>palimtex</code> CLI without touching your <code>.tex</code>, <code>.bib</code>, or image files.</span>
+                  <span data-lang="zh">让编程 Agent 通过 <code>palimtex</code> 命令行审阅 LaTeX 论文，不改动原稿的 <code>.tex</code>、<code>.bib</code> 或图片文件。</span>
                 </span>
               </summary>
               <div class="agent-body">
                 <p class="agent-highlights">
-                  <span class="pill"><span data-lang="en">VS Code extension</span><span data-lang="zh">VS Code 扩展</span></span>
-                  <span class="pill"><span data-lang="en">Track Changes</span><span data-lang="zh">修订模式</span></span>
-                  <span class="pill"><span data-lang="en">Shadow PDF builds</span><span data-lang="zh">影子 PDF 编译</span></span>
-                  <span class="pill"><span data-lang="en">Headless CLI</span><span data-lang="zh">无界面命令行</span></span>
-                  <span class="pill"><span data-lang="en">Anchored comments</span><span data-lang="zh">锚定批注</span></span>
-                  <span class="pill"><span data-lang="en">Source never touched</span><span data-lang="zh">不改动原稿</span></span>
+                  <span class="pill"><span data-lang="en">Zero-mutation edits</span><span data-lang="zh">不改原稿</span></span>
+                  <span class="pill"><span data-lang="en">Contradiction checks</span><span data-lang="zh">矛盾检查</span></span>
+                  <span class="pill"><span data-lang="en">Editorial memory</span><span data-lang="zh">历史记忆</span></span>
+                  <span class="pill"><span data-lang="en">Anchored questions</span><span data-lang="zh">锚定提问</span></span>
+                  <span class="pill"><span data-lang="en">Staged sessions</span><span data-lang="zh">隔离暂存区</span></span>
+                  <span class="pill"><span data-lang="en">No TODOs in source</span><span data-lang="zh">禁止写入 TODO</span></span>
                 </p>
                 <p>
-                  <span data-lang="en">It is a VS Code extension, a <code>palimtex</code> CLI and the <code>palimtex-review</code> skill, all sharing one TypeScript core. The Document View shows a <code>.tex</code> file as readable prose with equations, tables and figures rendered; select text to comment on it, or type in Suggesting mode for Word-style redlines. Render PDF builds a timestamped PDF with your pending changes applied, without touching the source. Through the CLI, an agent reads the open comments, checks earlier rounds for decisions and rejected suggestions, flags comments that contradict each other, leaves its questions as comments anchored beside the passage, and proposes edits that appear as marked suggestions in the PDF. Your <code>.tex</code>, <code>.bib</code> and image files change only when you accept, and an edit that slips a TODO into the source is refused. Use it for a revision round with co-authors or reviewers&rsquo; comments.</span>
-                  <span data-lang="zh">它由一个 VS Code 扩展、一个 <code>palimtex</code> 命令行工具和 <code>palimtex-review</code> 技能组成，共用同一个 TypeScript 核心。文档视图把 <code>.tex</code> 文件显示成好读的正文，公式、表格和插图都渲染出来；选中文字就能批注，也可以切到“建议”模式直接打字，留下类似 Word 的修订标记。“渲染 PDF”会生成一份带时间戳、已经套用待定修改的 PDF，不动原稿。Agent 通过命令行读取还没解决的批注，查看前几轮的决定和被拒绝的建议，指出互相矛盾的批注，把自己的问题批注在相关段落旁边，再提出修改建议，这些建议在 PDF 里都有标记。只有你接受之后，<code>.tex</code>、<code>.bib</code> 和图片文件才会变；想把 TODO 之类的备注塞进原稿的修改会被拒绝。适合和合作者一起改稿，或者逐条处理审稿意见。</span>
+                  <span data-lang="en">A skill for Claude Code, Codex, Gemini CLI, and Antigravity that adds review rules on top of the <code>palimtex</code> CLI. Comment-driven changes go through <code>palimtex revisions propose</code> (with a <code>--dry-run</code> first), while broader prose or figure edits happen inside an isolated <code>session start</code> / <code>capture</code> staging workspace. Before proposing edits, the agent cross-checks open comments for duplicates and contradictions, and searches earlier rounds (<code>history search</code>) so past decisions and rejected suggestions are respected and cited. Open questions are left as anchored inline comments (<code>comments add --actor-kind agent</code>) instead of long bullet lists in chat, and author follow-ups use <code>--suggest-todo</code> so note markers like <code>% TODO</code> or <code>\fixme</code> never reach your source. Agents cannot pass <code>--human-confirm</code>; they accept or reject only when given a person&rsquo;s explicit quoted instruction (unless delegated decisions are turned off). Follows the <code>skill-skill</code> layout with a 20-case and 20-trigger evaluation suite.</span>
+                  <span data-lang="zh">给 Claude Code、Codex、Gemini CLI 和 Antigravity 用的审阅技能，配合 <code>palimtex</code> 命令行约束改稿流程。针对批注的改动走 <code>palimtex revisions propose</code>（先跑 <code>--dry-run</code>）；涉及大段重写或插图的改动放进隔离的 <code>session start</code>／<code>capture</code> 暂存区。提建议前，Agent 会先检查未解决批注里有没有重复或互相矛盾的要求，并检索前几轮的历史记录（<code>history search</code>），遵守并引用已有的决定和被拒绝过的建议。需要作者确认的问题会挂成正文旁的锚定批注（<code>comments add --actor-kind agent</code>），而不是在对话框里列一长串问题清单；待办事项用 <code>--suggest-todo</code> 标记，避免把 <code>% TODO</code> 或 <code>\fixme</code> 写进原稿。技能禁止 Agent 传入 <code>--human-confirm</code>，只有在人明确授权并引用原话时才能代为接受或拒绝（除非项目关闭了委托决定）。仓库按 <code>skill-skill</code> 的结构组织，带 20 个用例和 20 个触发词评测。</span>
                 </p>
                 <p class="meta">
-                  <span data-lang="en">It is not on the VS Code Marketplace yet. There are two halves: clone and build the repository for the extension and the <code>palimtex</code> CLI (Node.js 20+; <code>latexmk</code> for PDFs), then add the skill, which needs the CLI to do anything.</span>
-                  <span data-lang="zh">目前还没上架 VS Code 扩展市场。安装分两步：先克隆并构建仓库，得到扩展和 <code>palimtex</code> 命令行工具（需要 Node.js 20+，生成 PDF 还需要 <code>latexmk</code>）；再装技能。没有命令行工具，技能什么也做不了。</span>
+                  <span data-lang="en">Companion skill for the <a href="palimtex.html">PalimTeX Mac app and VS Code extension</a>. It needs the <code>palimtex</code> CLI (bundled in the Mac app or built from the repo, Node.js 20+; optional <code>latexmk</code> for shadow builds).</span>
+                  <span data-lang="zh">它是 <a href="palimtex.html">PalimTeX Mac 应用和 VS Code 扩展</a>的配套技能，依赖 <code>palimtex</code> 命令行工具（Mac 应用内置，或从仓库构建，需 Node.js 20+；影子编译需可选的 <code>latexmk</code>）。</span>
                 </p>
                 <div class="agent-install">
                   <code data-install>npx skills add wyc79/palimtex --skill palimtex-review</code>

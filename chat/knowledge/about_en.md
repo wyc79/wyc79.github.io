@@ -131,11 +131,12 @@ the same third-person action game.
 
 ## How the projects page is organized
 link: pages/projects.html
-The projects page is split into a games section (Cemented Dreams, Nothing
-Can Go Wrong, Hold the Gate, Code Breaker, Gyrotris), an agentic AI section (AI Tarot
-Projection and the chat agent), and an "other game related works" section
-covering Steam Launch Window, Prime Engine, physical game prototypes, the 3D
-rendering project, Aegis Sword, and the automatic differentiation toolbox.
+The projects page is split into a games section (Only Fights, Cemented Dreams,
+Nothing Can Go Wrong, Hold the Gate, Code Breaker, Gyrotris, Mini Games), an
+agentic AI section (PalimTeX, AI Tarot Projection, and the chat agent), and an
+"other game related works" section covering Steam Launch Window, Prime Engine,
+physical game prototypes, the 3D rendering project, Aegis Sword, and the
+automatic differentiation toolbox.
 
 ## Shipped games versus supporting engineering work
 link: pages/projects.html
@@ -491,36 +492,54 @@ hooked them into the Unity game.
 
 ## AI and LLM projects
 link: pages/only-fights.html
-His AI and LLM projects include this site's retrieval-augmented chat agent,
-AI Tarot Projection, and an experiment in Only Fights: a local language
-model, prototyped in Unity, that generates the simulated live-stream chat in
-five chatter personas. Model selection used a blind review of six models.
-The prototype is still under evaluation.
+His AI and LLM projects include PalimTeX (a local-first LaTeX review tool for
+Mac and VS Code with built-in and external agent workflows), this site's
+retrieval-augmented chat agent, AI Tarot Projection, and an experiment in Only
+Fights: a local language model, prototyped in Unity, that generates the
+simulated live-stream chat in five chatter personas. Model selection used a
+blind review of six models. The prototype is still under evaluation.
 
 ## Recent work
 link: pages/only-fights.html
-Most recently he has been engineering lead on Only Fights, a USC MFA team
-game in development since June 2026. In October 2026 he also started Steam
-Launch Window, which he is still building, and made Hold the Gate with a
-team for Ludum Dare 60.
+Most recently he started PalimTeX, a local-first LaTeX review tool for Mac
+and VS Code, in November 2026 (Mac preview 0.1.1 released in December 2026).
+He has also been engineering lead on Only Fights, a USC MFA team game in
+development since June 2026. In October 2026 he started Steam Launch Window,
+which he is still building, and made Hold the Gate with a team for Ludum Dare
+60.
 
 ## His projects in 2026
 link: pages/projects.html
 In 2026, while studying at USC, he finished Cemented Dreams and Prime
 Engine in May, built this site's chat agent, has been engineering lead on
-Only Fights since June, made AI Tarot Projection alone in August and September, then in October made Hold the Gate for Ludum Dare
-60 and started Steam Launch Window.
+Only Fights since June, made AI Tarot Projection alone in August and September,
+then in October made Hold the Gate for Ludum Dare 60 and started Steam Launch
+Window, and in November began PalimTeX.
+
+## PalimTeX Mac app and VS Code extension
+link: pages/palimtex.html
+PalimTeX ships as a standalone Electron Mac app (Apple silicon preview 0.1.1,
+December 2026) and a VS Code extension that also runs in Cursor, Antigravity,
+and VSCodium. Both run the same extension bundle on one TypeScript core
+(@palimtex/core) and headless CLI. The Mac app adds a paper-first workbench
+and a built-in Pi agent whose API keys stay encrypted in macOS Keychain.
+
+## Zero-mutation AI review in PalimTeX
+link: pages/palimtex.html
+In PalimTeX, the built-in Pi agent and external agents using the
+palimtex-review skill propose edits via structured proposals or isolated
+staging sessions, leaving .tex, .bib, and image files unchanged until a human
+accepts. Agents cannot pass --human-confirm, and proposals that slip note
+markers like % TODO into source files are refused.
 
 ## A timeline of his work so far
 link: pages/projects.html
 pinned: true
-His education and projects in date order: Rochester bachelor's degrees 2017
-to 2021, with the Aegis Sword CAD replica in spring 2021; Harvard biomedical
-informatics master's 2021 to 2022, with the automatic differentiation
-toolbox in fall 2022; Gyrotris in October 2024; Nothing Can Go Wrong for
-Brackeys Game Jam 2025.1; USC computer science master's from August 2025;
-fall 2025: the 3D rendering project, the CTIN 488 game design workshop, and
-Codebreaker (September to December); Cemented Dreams, December 2025 to May
-2026; Prime Engine, January to May 2026; this site's chat agent in 2026; AI
-Tarot Projection, August to September 2026; Only Fights as engineering lead,
-June 2026 onward; Hold the Gate and Steam Launch Window, October 2026.
+Dates in order: Rochester bachelor's 2017–2021, Aegis Sword CAD (spring 2021);
+Harvard biomedical informatics master's 2021–2022, AD toolbox (fall 2022);
+Gyrotris (Oct 2024); Nothing Can Go Wrong (Brackeys 2025.1); USC CS master's
+from Aug 2025; fall 2025: 3D rendering, CTIN 488 workshop, Codebreaker
+(Sep–Dec); Cemented Dreams (Dec 2025–May 2026); Prime Engine (Jan–May 2026);
+this site's chat agent (2026); AI Tarot Projection (Aug–Sep 2026); Only
+Fights as engineering lead (Jun 2026 onward); Hold the Gate and Steam Launch
+Window (Oct 2026); PalimTeX (Nov 2026 onward, Mac preview 0.1.1 in Dec 2026).

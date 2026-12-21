@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en" data-theme="auto">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title data-en="PalimTeX: Local-First LaTeX Review for Mac &amp; VS Code | Yuanchen Wang" data-zh="PalimTeX：本地优先的 Mac 与 VS Code LaTeX 审阅工具 | 王元辰">PalimTeX: Local-First LaTeX Review for Mac &amp; VS Code | Yuanchen Wang</title>
+  <meta name="description" content="PalimTeX is a local-first LaTeX review tool for Mac and VS Code with Word-style Track Changes, a SyncTeX-linked PDF View, and a headless CLI. Built-in Pi or external coding agents propose edits and anchored comments without changing your .tex, .bib, or image files until you accept them." data-zh="PalimTeX 是一款本地优先的 LaTeX 审阅工具，提供 Mac 桌面应用和 VS Code 扩展，支持类似 Word 的修订模式、与源码联动的 SyncTeX PDF 视图和命令行工具。内置 Pi 智能体或外部编程 Agent 都可以提出修改建议和锚定批注，但在你接受之前，原稿的 .tex、.bib 和图片文件都不会改动。" />
+  <meta name="page-title" content="PalimTeX" data-zh="PalimTeX" />
+  <link rel="icon" type="image/png" href="../images/wyc.png" />
+  <link rel="preload" href="../fonts/bebas-neue-latin.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="stylesheet" href="../styles.css" />
+  <script src="../scripts/analytics.js" data-ga-id="G-C9FHKV9CXJ"></script>
+  <script src="../scripts/page-header.js"></script>
+  <script src="../scripts/i18n.js"></script>
+  <script src="../scripts/project-hero.js"></script>
+  <script src="../scripts/theme.js"></script>
+  <script src="../scripts/stone-renderer.js" defer></script>
+  <script src="../scripts/chat-widget.js" defer></script>
+  <script src="../scripts/stone-exp.js" defer></script>
+</head>
+
+<body>
+  <div class="wrap">
+    <header class="page-head" data-page-header></header>
+
+    <main>
+      <!-- HERO -->
+      <section class="project-hero">
+        <span class="sr-only" role="img" aria-label="PalimTeX Mac desktop app showing Document View with inline red and green tracked changes, a figure card, and the Review panel listing pending suggestions and comments." data-al-en="PalimTeX Mac desktop app showing Document View with inline red and green tracked changes, a figure card, and the Review panel listing pending suggestions and comments." data-al-zh="PalimTeX Mac 桌面应用界面：中间是带红绿行内修订标记和插图卡片的文档视图，右侧是列出待审建议与批注的 Review 面板。"></span>
+        <div class="project-hero__content">
+          <h2 class="project-hero__title"><span data-lang="en">PalimTeX<span class="pc-sep"> - </span><span class="title-sub">Local-First LaTeX Review for Mac &amp; VS Code</span></span><span data-lang="zh">PalimTeX<span class="pc-sep"> - </span><span class="title-sub">本地优先的 Mac 与 VS Code LaTeX 审阅工具</span></span></h2>
+          <div class="project-hero__meta">
+            <div class="project-hero__meta-item"><span data-lang="en">Role: Solo Developer - Core Engine, Mac App, VS Code Extension &amp; CLI</span><span data-lang="zh">职责：独立开发者 - 核心引擎、Mac 应用、VS Code 扩展与命令行</span></div>
+            <div class="project-hero__meta-item"><span data-lang="en">Tools: TypeScript, Electron, VS Code API, ProseMirror, KaTeX, PDF.js, CodeMirror 6, Node.js, LaTeX / SyncTeX</span><span data-lang="zh">工具：TypeScript、Electron、VS Code API、ProseMirror、KaTeX、PDF.js、CodeMirror 6、Node.js、LaTeX／SyncTeX</span></div>
+            <div class="project-hero__meta-item"><span data-lang="en">Duration: Nov 2026 - present</span><span data-lang="zh">周期：2026 年 11 月至今</span></div>
+          </div>
+        </div>
+        <figure class="project-hero__media"><img src="../images/palimtex/document-review.png" alt="PalimTeX Document View with inline tracked changes, a figure card, and the Review panel" data-al-en="PalimTeX Document View with inline tracked changes, a figure card, and the Review panel" data-al-zh="PalimTeX 文档视图：显示行内修订标记、插图卡片与右侧审阅面板" /></figure>
+      </section>
+
+      <section class="project-body">
+
+        <p class="meta">
+          <a href="https://github.com/wyc79/palimtex/releases/tag/app-v0.1.1" target="_blank" rel="noopener"><span data-lang="en">Download for Mac (0.1.1 preview)</span><span data-lang="zh">下载 Mac 版（0.1.1 预览）</span></a> &middot;
+          <a href="https://github.com/wyc79/palimtex/blob/main/docs/guide.md" target="_blank" rel="noopener"><span data-lang="en">User &amp; Developer Guide</span><span data-lang="zh">用户与开发指南</span></a> &middot;
+          <a href="https://github.com/wyc79/palimtex/blob/main/docs/architecture/system-design.md" target="_blank" rel="noopener"><span data-lang="en">Architecture</span><span data-lang="zh">系统架构</span></a> &middot;
+          <a href="agents.html"><span data-lang="en">palimtex-review skill</span><span data-lang="zh">palimtex-review 技能</span></a> &middot;
+          <a href="https://github.com/wyc79/palimtex" target="_blank" rel="noopener"><span data-lang="en">Source on GitHub</span><span data-lang="zh">在 GitHub 查看源码</span></a>
+        </p>
+
+        <!-- TOP: What | Main Achievements + Highlights -->
+        <section class="project-block">
+          <div class="two-col">
+            <div>
+              <h3><span data-lang="en">What</span><span data-lang="zh">做了什么</span></h3>
+              <p class="meta"><span data-lang="en">Revising a LaTeX paper usually means bouncing between raw <code>.tex</code> diffs, a separate PDF viewer, and coding agents that overwrite source files directly. PalimTeX opens your paper folder straight off disk with no cloud upload and no special LaTeX macros. You work across a formatted Document View, a typeset PDF View synced via SyncTeX, and raw Source.</span><span data-lang="zh">改 LaTeX 论文时，通常要在满屏原始 <code>.tex</code> diff、独立的 PDF 阅读器和直接改写源文件的 Agent 之间来回切。PalimTeX 直接打开本地的论文文件夹，不上传云端，也不用往稿子里加任何专用宏；你可以在排版后的文档视图、通过 SyncTeX 联动的 PDF 视图和原始源码之间切换。</span></p>
+              <p class="meta"><span data-lang="en">It ships in two ways: a standalone Mac desktop app (Electron, Apple silicon <code>0.1.1</code> preview) and a VS Code extension (which also runs in Cursor, Antigravity, and VSCodium). Both sit on one TypeScript core (<code>@palimtex/core</code>) and one headless <code>palimtex</code> CLI.</span><span data-lang="zh">它有两种形态：独立的 Mac 桌面应用（Electron，Apple 芯片 <code>0.1.1</code> 预览版）和 VS Code 扩展（Cursor、Antigravity 和 VSCodium 也能装）。两边共用同一个 TypeScript 核心（<code>@palimtex/core</code>）和同一个无界面 <code>palimtex</code> 命令行工具。</span></p>
+              <p class="meta"><span data-lang="en">Leave comments on text or PDF regions, or type in Suggesting mode for Word-style redlines. Then send waiting items to the desktop app&rsquo;s built-in Pi agent (with your own account or API key) or to an external agent such as Claude Code, Codex, Gemini CLI, or Antigravity using the <a href="agents.html"><code>palimtex-review</code> skill</a>. Your <code>.tex</code>, <code>.bib</code>, and image files stay untouched until you accept a change. Editing, commenting, Suggesting mode, redlines, and PDF review all work offline with no AI configured.</span><span data-lang="zh">你可以在正文或 PDF 区域上批注，也可以在&ldquo;建议&rdquo;模式下直接打字留下类似 Word 的修订标记。待处理的内容可以发给桌面应用内置的 Pi 智能体（用你自己的账号或 API 密钥），也可以通过命令行交给 Claude Code、Codex、Gemini CLI 或 Antigravity 等外部 Agent（配合 <a href="agents.html"><code>palimtex-review</code> 技能</a>使用）。在你接受修改之前，<code>.tex</code>、<code>.bib</code> 和图片文件都不会变。不配任何 AI 时，编辑、批注、建议模式、修订对比和 PDF 审阅也能完全离线使用。</span></p>
+
+              <h3><span data-lang="en">Highlights</span><span data-lang="zh">亮点</span></h3>
+              <p class="pill-list">
+                <span class="pill">Mac Desktop App (Electron)</span>
+                <span class="pill">VS Code Extension</span>
+                <span class="pill">Local-first</span>
+                <span class="pill">Track Changes</span>
+                <span class="pill">ProseMirror + KaTeX</span>
+                <span class="pill">PDF.js + SyncTeX</span>
+                <span class="pill">Headless JSON CLI</span>
+                <span class="pill">Built-in Pi Agent</span>
+                <span class="pill">Append-only JSONL + WAL</span>
+                <span class="pill">Shadow PDF builds</span>
+                <span class="pill">TypeScript</span>
+              </p>
+            </div>
+            <div>
+              <h3><span data-lang="en">Main Achievements</span><span data-lang="zh">主要成果</span></h3>
+              <ul>
+                <li data-lang="en">Built a pure TypeScript core (<code>@palimtex/core</code>) shared by the Mac app, the VS Code extension, and the CLI, covering block projection, anchor rebasing, revisions, staging sessions, history, and verification with zero VS Code or DOM dependencies.</li>
+                <li data-lang="zh">实现纯 TypeScript 核心（<code>@palimtex/core</code>），由 Mac 应用、VS Code 扩展和 CLI 共用，涵盖块级投影、锚点重定位、修订、暂存会话、历史记录与校验，不依赖 VS Code 或 DOM。</li>
+                <li data-lang="en">Ran the unchanged VS Code extension inside an Electron Mac app (<code>app-v0.1.1</code>) over a custom VS Code API layer (<code>src/host/vscode</code>), with a paper-first workbench and a built-in Pi (<code>1.10.0</code>) agent. Sign-ins and API keys are stored encrypted via Electron <code>safeStorage</code> (macOS Keychain).</li>
+                <li data-lang="zh">自己写了一层 VS Code API 适配（<code>src/host/vscode</code>），把同一份 VS Code 扩展包直接跑在 Electron Mac 应用（<code>app-v0.1.1</code>）里，加上面向论文的工作台和内置 Pi（<code>1.10.0</code>）智能体；登录凭证和 API 密钥通过 Electron <code>safeStorage</code>（macOS 钥匙串）加密保存。</li>
+                <li data-lang="en">Built a ProseMirror + KaTeX Document View and a PDF.js + SyncTeX PDF View with atomic protection for math, citations, and custom macros, so prose edits cannot accidentally break braces or citations.</li>
+                <li data-lang="zh">做了 ProseMirror + KaTeX 文档视图和 PDF.js + SyncTeX PDF 视图，把行内公式、引用和自定义宏当成不可拆分的原子节点，防止改正文时不小心删坏花括号或引用。</li>
+                <li data-lang="en">Designed two zero-mutation agent workflows: structured proposals (<code>revisions propose</code>) for comment-driven edits, and isolated staging workspaces (<code>session start</code> / <code>capture</code>) for multi-file and figure changes. Both emit the same <code>Revision</code> objects and block note markers such as <code>% TODO</code> from entering canonical files.</li>
+                <li data-lang="zh">设计了两条不改原稿的 Agent 协作路径：针对批注的结构化提案（<code>revisions propose</code>），以及用于多文件和插图改动的隔离暂存区（<code>session start</code>／<code>capture</code>）。两条路径生成同一种 <code>Revision</code> 对象，并拒绝把 <code>% TODO</code> 之类备注写进原稿。</li>
+                <li data-lang="en">Backed review state with an append-only JSONL event log (per-collaborator streams), advisory file locking, and a write-ahead journal (<code>tx-journal.json</code>) that recovers incomplete multi-file and figure acceptances on startup.</li>
+                <li data-lang="zh">审阅状态存在只追加的 JSONL 事件日志里（按协作者分流），配合文件锁和预写日志（<code>tx-journal.json</code>），如果接受多文件或插图修改时中途崩溃，下次启动会自动恢复备份。</li>
+                <li data-lang="en">Added shadow PDF compilation with automatic TeX engine resolution (<code>pdflatex</code>, <code>xelatex</code>, <code>lualatex</code>), named checkpoints, <code>latexdiff --flatten</code> redlines (including BibTeX and <code>git:&lt;ref&gt;</code>), and venue submission exports with word and page checks.</li>
+                <li data-lang="zh">加入影子 PDF 编译，自动识别 TeX 引擎（<code>pdflatex</code>、<code>xelatex</code>、<code>lualatex</code>），支持命名检查点、带 BibTeX 和 <code>git:&lt;ref&gt;</code> 对比的 <code>latexdiff --flatten</code> 修订稿，以及带字数/页数核验的投稿版本导出。</li>
+              </ul>
+            </div>
+          </div>
+        </section>
+
+        <!-- HOW -->
+        <section class="project-block">
+          <h3><span data-lang="en">How</span><span data-lang="zh">如何实现</span></h3>
+
+          <h4><span data-lang="en">One core, two hosts: Mac desktop app and VS Code extension</span><span data-lang="zh">一个核心，两个宿主：Mac 桌面应用与 VS Code 扩展</span></h4>
+          <p class="meta"><span data-lang="en">All domain logic lives in <code>@palimtex/core</code>: project discovery, lossless LaTeX block partitioning, offset-checked <code>SourceOp</code> patches, anchor creation and rebasing, event logs, and deterministic verification. Manual Suggesting edits, popover replacements, CLI proposals, and captured staging sessions all go through the same <code>Revision</code> type.</span><span data-lang="zh">所有领域逻辑都放在 <code>@palimtex/core</code> 里：项目发现、无损 LaTeX 块拆分、带偏移校验的 <code>SourceOp</code> 补丁、锚点创建与重定位、事件日志和确定性检查。手动在&ldquo;建议&rdquo;模式里打字、弹窗替换、CLI 提案和暂存区捕获，最终都变成同一种 <code>Revision</code>。</span></p>
+          <p class="meta"><span data-lang="en">The VS Code extension exposes Document View, PDF View, the Review sidebar, Threads, History, and Settings inside VS Code (or Cursor, Antigravity, and VSCodium). The Electron Mac app runs that same extension bundle on top of its own VS Code API layer (<code>src/host/vscode</code>), so fixes apply to both surfaces at once. Around it, the Mac app adds a paper-first workbench: one window per paper, Paper/Files on the left, Document/PDF/Source in the center (with a CodeMirror 6 source editor and formatted Markdown notes), and Review, Agent, Threads, History, and an integrated Terminal on the right with the bundled <code>palimtex</code> CLI first on <code>PATH</code>. Its built-in Agent tab runs Pi (<code>@earendil-works/pi-coding-agent</code> <code>1.10.0</code>) with your own ChatGPT plan, OpenRouter login, or provider API key encrypted in the macOS Keychain via Electron <code>safeStorage</code>.</span><span data-lang="zh">VS Code 扩展在 VS Code（以及 Cursor、Antigravity、VSCodium）里提供文档视图、PDF 视图、审阅侧边栏、Threads、History 和设置页。Electron Mac 应用在自己的 VS Code API 层（<code>src/host/vscode</code>）上直接运行同一份扩展包，两边共用实现，修一次问题两端同步生效。外层工作台针对写论文做了布局：每篇论文一个独立窗口，左侧是 Paper/Files，中间是 Document/PDF/Source（源码用 CodeMirror 6，Markdown 笔记支持就地排版），右侧是 Review、Agent、Threads、History 和内置终端，打包好的 <code>palimtex</code> CLI 默认放在终端的 <code>PATH</code> 最前面。内置 Agent 标签页跑的是 Pi（<code>@earendil-works/pi-coding-agent</code> <code>1.10.0</code>），支持用你自己的 ChatGPT 订阅、OpenRouter 登录或各家 API 密钥，凭证经 Electron <code>safeStorage</code> 存在 macOS 钥匙串里。</span></p>
+
+          <h4><span data-lang="en">Document View, PDF View, and Track Changes</span><span data-lang="zh">文档视图、PDF 视图与修订模式</span></h4>
+          <p class="meta"><span data-lang="en">Document View is built with ProseMirror and KaTeX. It renders headings, paragraphs, lists, equations, tables, and figure cards while mapping every block back to byte-exact offsets in the <code>.tex</code> file. Inline math, citations (<code>\cite</code>), cross-references (<code>\ref</code>, <code>\eqref</code>), and configured macros stay atomic so a backspace cannot leave half a command behind. Three modes cover the editing cycle: Editing writes directly to the buffer, Suggesting intercepts typing and groups contiguous keystrokes within 1500 ms into pending revisions, and Reviewing makes the prose read-only for commenting and accept/reject passes. Switching modes never discards pending revisions.</span><span data-lang="zh">文档视图基于 ProseMirror 和 KaTeX，把标题、段落、列表、公式、表格和插图卡片渲染出来，同时给每个块保留精确到字符的 <code>.tex</code> 偏移量。行内公式、文献引用（<code>\cite</code>）、交叉引用（<code>\ref</code>、<code>\eqref</code>）和配置的自定义宏都作为原子节点保护，按退格键不会把命令删一半。三种模式对应不同阶段：Editing 直接写回缓冲区；Suggesting 拦截输入，把 1500 ms 内连续的键入合并成待审修订；Reviewing 把正文设成只读，方便批注和逐条接受/拒绝。切换模式不会丢掉待审修订。</span></p>
+          <p class="meta"><span data-lang="en">PDF View uses PDF.js with SyncTeX links back to the source. It supports column-aware text selection, rectangular region selection over figures, tables, or equations, and switching between Original, Proposed (with green change marks and amber comment highlights), and Redline builds. Opening a PDF outside any project starts Reader Mode, saving comments as standard PDF annotations and keeping backups in the machine&rsquo;s app data folder instead of cluttering the folder around the PDF.</span><span data-lang="zh">PDF 视图使用 PDF.js 并通过 SyncTeX 跳回源码，支持分栏友好的文字选择、框选插图/表格/公式区域，以及在 Original、Proposed（带绿色修改标记和琥珀色批注高亮）和 Redline 之间切换。打开项目外的 PDF 会进入阅读模式：批注存成标准 PDF 注释，历史备份放在系统应用数据目录里，不会往 PDF 所在文件夹塞杂物。</span></p>
+
+          <div class="figure">
+            <img src="../images/palimtex/pdf-review.png" alt="PalimTeX PDF View showing a two-column typeset PDF with green proposed-change underlines, an amber comment highlight, and the Review panel" data-al-en="PalimTeX PDF View showing a two-column typeset PDF with green proposed-change underlines, an amber comment highlight, and the Review panel" data-al-zh="PalimTeX PDF 视图：双栏排版的 Proposed PDF 上显示绿色建议修改下划线和琥珀色批注高亮，右侧为 Review 面板" />
+            <div class="figure-caption">
+              <p class="meta"><span data-lang="en">Proposed PDF in the Mac app (<code>0.1.1</code> preview, captured on a copy of the invented <code>tests/fixtures/basic-paper</code> fixture). Green underlines mark pending suggestions and amber highlights mark an open comment, matching the cards in the Review panel.</span><span data-lang="zh">Mac 应用（<code>0.1.1</code> 预览版）中的 Proposed PDF 视图，数据来自仓库里虚构的测试论文 <code>tests/fixtures/basic-paper</code>。绿色下划线对应待审建议，琥珀色高亮对应未解决批注，与右侧 Review 面板一一对应。</span></p>
+            </div>
+          </div>
+
+          <h4><span data-lang="en">Zero-mutation agent workflows</span><span data-lang="zh">不改原稿的智能体协作</span></h4>
+          <p class="meta"><span data-lang="en">Both the built-in Pi agent and external coding agents talk to PalimTeX through the same JSON CLI. Comment-driven edits use <code>palimtex revisions propose</code>, which checks <code>expectedOriginal</code> offsets before storing a pending revision and supports <code>--dry-run --compile --render</code> before anything reaches the user. Broader prose or figure edits use isolated staging workspaces: <code>palimtex session start</code> snapshots the project with hardlinked assets, the agent edits and compiles inside the snapshot, and <code>palimtex session capture</code> diffs text and binary assets into a named pending batch while canonical files stay untouched.</span><span data-lang="zh">内置的 Pi 智能体和外部编程 Agent 都通过同一个 JSON 命令行和 PalimTeX 交互。基于批注的修改走 <code>palimtex revisions propose</code>，写入待审修订前会校验 <code>expectedOriginal</code> 偏移量，也支持先跑 <code>--dry-run --compile --render</code> 做预演。涉及多文件或新增插图的大改走隔离暂存区：<code>palimtex session start</code> 用硬链接快照复制项目，Agent 在里面改稿和编译，<code>palimtex session capture</code> 再把文本和二进制资源差异捕获成一批待审修订，全程不碰原稿。</span></p>
+          <p class="meta"><span data-lang="en">Agents cannot pass <code>--human-confirm</code>; they can accept or reject only when given a person&rsquo;s explicit quoted instruction (and projects can disable delegated decisions altogether in <code>palimtex/config.json</code>). Context bundles wrap LaTeX passages and comments in data delimiters against prompt injection. Proposals that add note markers such as <code>% TODO</code>, <code>\todo</code>, <code>\fixme</code>, or <code>[CITATION NEEDED]</code> into <code>.tex</code> or <code>.bib</code> files are rejected; author follow-ups go on anchored comments instead, via the companion <a href="agents.html"><code>palimtex-review</code> skill</a>.</span><span data-lang="zh">Agent 不能传入 <code>--human-confirm</code>；只有在人明确授权、并把原话作为 <code>--instruction</code> 记录下来时，才能代为接受或拒绝（项目也可以在 <code>palimtex/config.json</code> 里彻底关掉委托决定）。上下文输出会把 LaTeX 原文和批注放进数据分隔符里，防提示注入。如果提案试图往 <code>.tex</code> 或 <code>.bib</code> 里塞 <code>% TODO</code>、<code>\todo</code>、<code>\fixme</code> 或 <code>[CITATION NEEDED]</code>，会被直接拒绝；需要作者确认的事项只能挂在锚定批注上，配合 <a href="agents.html"><code>palimtex-review</code> 技能</a>约束。</span></p>
+
+          <h4><span data-lang="en">Event log, crash recovery, and shadow builds</span><span data-lang="zh">事件日志、崩溃恢复与影子编译</span></h4>
+          <p class="meta"><span data-lang="en">State lives in two folders next to your paper: <code>rendered_pdfs/</code> holds only the newest PDFs you open or submit, and <code>palimtex/</code> holds everything else. Every comment, revision, decision, and build appends to JSONL event logs under <code>palimtex/history/</code>, split per collaborator (<code>users/&lt;actor&gt;.jsonl</code> plus readable <code>.diff.md</code>) so Git, Google Drive, OneDrive, and Dropbox handle concurrent work cleanly when kept offline. Writes acquire an advisory lock (<code>events.lock</code>), and unsaved VS Code buffers publish fingerprints so the CLI warns before proposing against stale disk text. Accepting a multi-file or figure batch goes through a write-ahead journal (<code>tx-journal.json</code>); on startup, any incomplete transaction restores <code>.tex</code> backups and cleans up half-copied assets.</span><span data-lang="zh">项目里只多出两个文件夹：<code>rendered_pdfs/</code> 只放最新的 PDF（方便打开、复制和提交），其余记录都在 <code>palimtex/</code> 下。每条批注、修订、决定和编译记录都追加进 <code>palimtex/history/</code> 的 JSONL 日志，默认按协作者拆成 <code>users/&lt;actor&gt;.jsonl</code> 和可读的 <code>.diff.md</code>，放在 Git 或 Google Drive／OneDrive／Dropbox（设为离线可用）里也不容易冲突。写入会拿文件锁（<code>events.lock</code>），VS Code 里未保存的缓冲区也会写出指纹，避免 CLI 对着磁盘上的旧内容提建议。接受多文件或插图批次会走预写日志（<code>tx-journal.json</code>），如果中途崩溃，下次启动会自动回滚未完成的事务并清掉拷了一半的资源文件。</span></p>
+          <p class="meta"><span data-lang="en">Every PDF build compiles in a scratch directory (or system temp for cloud-synced folders) rather than cluttering the manuscript folder. A single engine resolver reads <code>config.json</code>, <code>% !TEX program</code>, <code>latexmkrc</code>, preamble packages such as <code>fontspec</code>, and LaTeX Workshop recipes, retrying once with XeLaTeX if a package demands it. Checkpoints record named snapshots, Redline builds run <code>latexdiff --flatten</code> (including BibTeX changes) against checkpoints, daily versions, folders, or <code>git:&lt;ref&gt;</code>, and submission export packages a venue copy with figure checks and a word/page proof against the Original PDF.</span><span data-lang="zh">每次编译 PDF 都在临时工作目录里完成（网盘同步目录会改用系统临时目录），不会把稿件目录弄乱。统一的引擎解析器会读取 <code>config.json</code>、<code>% !TEX program</code>、<code>latexmkrc</code>、导言区宏包（如 <code>fontspec</code>）以及 LaTeX Workshop 的 recipe；遇到需要 XeTeX/LuaTeX 的宏包会自动用 XeLaTeX 重试一次。检查点可以存命名快照；Redline 模式用 <code>latexdiff --flatten</code>（含 BibTeX 改动）对比检查点、每日版本、文件夹或 <code>git:&lt;ref&gt;</code>；投稿导出会打包符合会议要求的副本，并附上插图检查和相对 Original PDF 的字数/页数核对。</span></p>
+
+          <div class="figure">
+            <img src="../images/palimtex/history.png" alt="PalimTeX History tab showing a rejected suggestion with a Bring back button and an accepted suggestion with a Revert button" data-al-en="PalimTeX History tab showing a rejected suggestion with a Bring back button and an accepted suggestion with a Revert button" data-al-zh="PalimTeX History 标签页：列出已拒绝的建议（带 Bring back 按钮）和已接受的建议（带 Revert 按钮）" />
+            <div class="figure-caption">
+              <p class="meta"><span data-lang="en">The History tab on the same test fixture. Accepted changes can be reverted and rejected suggestions brought back without digging through Git history.</span><span data-lang="zh">同一份测试论文的 History 标签页。已接受的修改可以撤回（Revert），已拒绝的建议也能重新拉回（Bring back），不用去翻 Git 记录。</span></p>
+            </div>
+          </div>
+
+          <h4><span data-lang="en">Current status and license</span><span data-lang="zh">当前进展与许可</span></h4>
+          <p class="meta"><span data-lang="en"><code>app-v0.1.1</code> is a preview build for Apple silicon Macs (declares macOS 13+; checked on macOS 26). It is not notarized or signed with a Developer ID yet, and Windows builds, Intel Mac builds, automatic updates, and VS Code Marketplace publication are still ahead. In the desktop app, Claude Code and Codex run in the integrated Terminal tab for now rather than the built-in Agent chat tab. Local-first applies to storage: PalimTeX has no cloud backend or telemetry, though running the built-in agent or an external coding agent still sends selected passages and history to whichever model provider you configured. The code is MIT licensed.</span><span data-lang="zh"><code>app-v0.1.1</code> 是面向 Apple 芯片 Mac 的预览版（声明 macOS 13+，目前在 macOS 26 上验证过），还没有公证和 Developer ID 签名；Windows 版、Intel Mac 版、自动更新和 VS Code 市场发布都还在后续计划里。桌面应用里，Claude Code 和 Codex 目前先在内置终端标签页里运行，尚未接进内置 Agent 聊天页。这里的&ldquo;本地优先&rdquo;指的是存储：PalimTeX 没有云端后端，也没有遥测；但如果使用内置智能体或外部编程 Agent，选中的段落和相关历史仍会发往你配置的模型服务商。代码采用 MIT 许可。</span></p>
+        </section>
+
+        <p class="page-links">
+          <a href="projects.html"><span data-lang="en">← Back to Projects</span><span data-lang="zh">← 返回项目</span></a>
+        </p>
+      </section>
+    </main>
+
+    <footer>
+      <p><span data-lang="en">© 2025–2026 Yuanchen Wang - HTML portfolio. Last updated 2026-12-21.</span><span data-lang="zh">© 2025–2026 Yuanchen Wang - 网页作品集。最后更新于 2026-12-21。</span></p>
+    </footer>
+  </div>
+</body>
+</html>

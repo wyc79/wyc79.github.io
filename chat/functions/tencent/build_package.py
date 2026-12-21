@@ -175,7 +175,7 @@ def download_wheels(py_version: str, wheel_dir: Path) -> list[Path]:
         cmd = [sys.executable, "-m", "pip", "download", *packages, *options]
         subprocess.run(cmd, check=required)
 
-    pip_download(["onnxruntime", "tokenizers", "numpy"], required=True)
+    pip_download(["onnxruntime", "tokenizers>=0.15,<1.0", "numpy"], required=True)
     # onnxruntime's own runtime deps (--no-deps skips them; pure-python, small)
     pip_download(
         ["coloredlogs", "flatbuffers", "packaging", "protobuf", "sympy", "humanfriendly", "mpmath"],
